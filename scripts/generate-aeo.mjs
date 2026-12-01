@@ -45,7 +45,7 @@ function validate(source) {
   }
   assert(typeof source.data_principles?.headline === "string" && source.data_principles.headline.trim(),
     "Data principles need a headline.");
-  assert(source.product.headline === "Productive AI Teammate for Every Marketer",
+  assert(source.product.headline === "AI Outbound Agent for Marketing Teams",
     "The product headline must match the approved English H1.");
   assert(source.problem.headline === "AI is there. Using it is still their job." &&
     source.solution.headline === "Don't ask AI. Jin AI prepares it before anyone asks, right when you need it." &&
@@ -313,6 +313,7 @@ function renderJsonLd(source) {
       legalName: source.identity.legal_name,      url: source.canonical_url,
       logo: "https://jinai.md/brand/jin-mark.svg",
       description: source.product.description,
+      disambiguatingDescription: source.identity.disambiguation,
       sameAs: source.identity.same_as,
       founder: source.founders.map((founder) => ({ "@id": `${source.canonical_url}#${founder.name === "Yu Asano" ? "yu-asano" : "tomoya-kato"}` }))
     },
@@ -343,6 +344,7 @@ function renderJsonLd(source) {
       applicationCategory: "BusinessApplication",
       applicationSubCategory: source.product.category,
       description: source.product.description,
+      disambiguatingDescription: source.identity.disambiguation,
       audience: {
         "@type": "Audience",
         audienceType: source.audience.primary

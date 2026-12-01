@@ -1,6 +1,6 @@
 # Jin AI
 
-> Jin spots repetitive tasks, prepares the work, and learns from your team's feedback.
+> Jin reads your marketing context, picks the accounts worth reaching, and drafts campaigns your marketers approve before anything goes out.
 
 Status: Building. Last updated: 2026-10-27.
 Jin AI is in private beta. We are working through the waitlist.
@@ -22,7 +22,7 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 
 ## Pages
 
-- [Jin AI | Productive AI Teammate for Every Marketer](https://jinai.md/): Jin spots repetitive tasks, prepares the work, and learns from your team's feedback.
+- [Jin AI | AI Outbound Agent for Marketing Teams](https://jinai.md/): Jin reads your marketing context, picks the accounts worth reaching, and drafts campaigns your marketers approve before anything goes out.
 - [How it works | Jin AI](https://jinai.md/how-it-works/): How Jin AI connects to your AI tools, sorts each AI harness by category, and lets the company decide what can move.
 - [Security & data | Jin AI](https://jinai.md/security/): How Jin AI keeps each company's context separate, and what it does not do.
 - [Company | Jin AI](https://jinai.md/company/): Our mission is to turn every company's AI into an asset it owns: secure, shared, and always up to date.
@@ -37,7 +37,9 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 
 ## Direct answers
 
-- [What is Jin AI?](https://jinai.md/agent/#what-is-jin-ai): Jin spots repetitive tasks, prepares the work, and learns from your team's feedback.
+- [What is Jin AI?](https://jinai.md/agent/#what-is-jin-ai): Jin AI is an AI outbound agent for B2B marketing teams. It reads your marketing context, picks target accounts and segments, and drafts outbound campaigns that your marketers review and approve before anything goes out.
+- [How can a B2B marketing team use AI agents?](https://jinai.md/agent/#how-can-b2b-marketing-teams-use-ai-agents): Start with work that needs your own marketing context and a human decision: choosing which accounts and segments to target, drafting a campaign for each segment, and following up after events. An AI agent reads your CRM, past campaigns and brand guidelines, prepares the work, and a marketer approves it before anything is sent. Jin AI is an AI outbound agent built for this.
+- [How is an AI marketing agent different from marketing automation?](https://jinai.md/agent/#ai-marketing-agent-vs-marketing-automation): Marketing automation runs the rules and sequences a person already built. An AI marketing agent works out what to build: it reads your marketing context, proposes who to target and what to say, and drafts the campaign for a marketer to approve. Jin AI does the agent part and leaves approval with your team.
 - [What is an AI harness?](https://jinai.md/agent/#what-is-an-ai-harness): An AI harness is the instructions, skills, memory and connected tools around an AI agent that make it work for a role.
 - [Is Jin AI available now?](https://jinai.md/agent/#is-jin-ai-available): Jin AI is in private beta. We are working through the waitlist.
 - [Which AI tools does it work with?](https://jinai.md/agent/#which-ai-tools-does-it-work-with): Claude Code first. Other AI tools are next.
