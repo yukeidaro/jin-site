@@ -369,7 +369,7 @@ check(home.includes(`<title>${homeTitle}</title>`), "Root must use the approved 
 for (const [attribute, name] of [["property", "og:title"], ["name", "twitter:title"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeTitle}">`), `Root must use the approved ${name}.`);
 }
-const homeDescription = "Jin spots repetitive tasks, prepares the work, and learns from your team's feedback.";
+const homeDescription = "Jin AI is an autonomous AI agent for marketing teams. It builds your marketing context, plans campaigns and drafts outbound your team approves.";
 for (const [attribute, name] of [["name", "description"], ["property", "og:description"], ["name", "twitter:description"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeDescription}">`), `Root must use the approved ${name}.`);
 }
@@ -1621,7 +1621,8 @@ check(cssBlock(englishCss, ".hero-eyebrow {").includes("display: block") &&
   "Hero label and muted tools note must use the shared theme.");
 check(content.product.headline === "Productive AI Teammate for Every Marketer" &&
   content.product.description === "Jin spots repetitive tasks, prepares the work, and learns from your team's feedback." &&
-  content.direct_answers.find(answer => answer.id === "what-is-jin-ai")?.answer === content.product.description &&
+  content.direct_answers.find(answer => answer.id === "what-is-jin-ai")?.answer === content.product.entity_description &&
+  content.product.meta_description === homeDescription &&
   content.product.availability === "Jin AI is in private beta. We are working through the waitlist." &&
   content.direct_answers.find(answer => answer.id === "is-jin-ai-available")?.answer === content.product.availability,
   "Product facts must use the proactive headline, description and private-beta availability.");

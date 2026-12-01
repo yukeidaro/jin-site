@@ -20,6 +20,8 @@ How it works, Security and Company still carry the earlier harness positioning u
 
 The old consumer and visual-workspace positioning is retired. Do not reintroduce it.
 
+AEO entity fields (Yu, 2026-12-01): the visible hero stays as above. Machine-readable surfaces define Jin AI with `product.category` (**Autonomous AI agent for marketing teams**), `product.entity_description` (Organization, WebSite and SoftwareApplication JSON-LD, the What is Jin AI answer, llms.txt), `product.meta_description` (home meta/og/twitter description and WebPage JSON-LD) and `identity.disambiguation` (disambiguatingDescription). Edit them in `agent/content.json` only.
+
 ## Page scope
 
 The home page (`index.html`) contains only the hero, the inbox demo, problem, solution, how it works, trust and control (retaining `#data` / `#privacy`), and the waitlist. Do not show pricing or founders on the home page. Founders and direct answers belong in the Agent reference.
