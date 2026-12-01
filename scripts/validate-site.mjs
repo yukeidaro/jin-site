@@ -9,7 +9,7 @@ const site = path.join(root, "_site");
 const errors = [];
 const approvedCompanySolution = "Context, instructions, tools, and workflows stay with the company, not with one person. Even when someone leaves, the setup keeps working and the next person can continue from there.";
 const approvedHomeSentenceHeadings = new Set([
-  "AI Outbound Agent for Marketing Teams",
+  "Productive AI Teammate for Every Marketer",
   "AI is there. Using it is still their job.",
   "Don't ask AI. Jin AI prepares it before anyone asks, right when you need it.",
   "Jin learns how your team works.",
@@ -362,14 +362,14 @@ check(homeSections.length === 6 && homeSections[0]?.[1].includes('class="hero"')
   homeSections.slice(1).map((match) => match[1].match(/\bid="([^"]+)"/)?.[1]).join() === homeSectionOrder,
   "Root must contain only hero, problem, solution, how, data and demo sections, in order.");
 check(count(home, /<h1\b/g) === 1 &&
-  home.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "") === "AI Outbound Agent for Marketing Teams",
+  home.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "") === "Productive AI Teammate for Every Marketer",
   "Root must use the approved H1 once.");
-const homeTitle = "Jin AI | AI Outbound Agent for Marketing Teams";
+const homeTitle = "Jin AI | Productive AI Teammate for Every Marketer";
 check(home.includes(`<title>${homeTitle}</title>`), "Root must use the approved title.");
 for (const [attribute, name] of [["property", "og:title"], ["name", "twitter:title"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeTitle}">`), `Root must use the approved ${name}.`);
 }
-const homeDescription = "Jin reads your marketing context, picks the accounts worth reaching, and drafts campaigns your marketers approve before anything goes out.";
+const homeDescription = "Jin AI is an autonomous AI agent for marketing teams. It builds your marketing context, plans campaigns and drafts outbound your team approves.";
 for (const [attribute, name] of [["name", "description"], ["property", "og:description"], ["name", "twitter:description"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeDescription}">`), `Root must use the approved ${name}.`);
 }
@@ -1619,12 +1619,13 @@ for (const [language, source, introduction, note] of [
 check(cssBlock(englishCss, ".hero-eyebrow {").includes("display: block") &&
   cssBlock(englishCss, ".hero-note {").includes("color: var(--text-3)"),
   "Hero label and muted tools note must use the shared theme.");
-check(content.product.headline === "AI Outbound Agent for Marketing Teams" &&
-  content.product.description === "Jin reads your marketing context, picks the accounts worth reaching, and drafts campaigns your marketers approve before anything goes out." &&
-  content.direct_answers.find(answer => answer.id === "what-is-jin-ai")?.answer.startsWith("Jin AI is an AI outbound agent for B2B marketing teams.") &&
+check(content.product.headline === "Productive AI Teammate for Every Marketer" &&
+  content.product.description === "Jin spots repetitive tasks, prepares the work, and learns from your team's feedback." &&
+  content.direct_answers.find(answer => answer.id === "what-is-jin-ai")?.answer === content.product.entity_description &&
+  content.product.meta_description === homeDescription &&
   content.product.availability === "Jin AI is in private beta. We are working through the waitlist." &&
   content.direct_answers.find(answer => answer.id === "is-jin-ai-available")?.answer === content.product.availability,
-  "Product facts must use the outbound-agent headline, description and private-beta availability.");
+  "Product facts must use the proactive headline, description and private-beta availability.");
 
 const bodyStructure = (source, japaneseHome = false) => {
   const body = source.match(/<body\b[^>]*>([\s\S]*?)<\/body>/)?.[1] || "";

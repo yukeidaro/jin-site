@@ -45,7 +45,7 @@ function validate(source) {
   }
   assert(typeof source.data_principles?.headline === "string" && source.data_principles.headline.trim(),
     "Data principles need a headline.");
-  assert(source.product.headline === "AI Outbound Agent for Marketing Teams",
+  assert(source.product.headline === "Productive AI Teammate for Every Marketer",
     "The product headline must match the approved English H1.");
   assert(source.problem.headline === "AI is there. Using it is still their job." &&
     source.solution.headline === "Don't ask AI. Jin AI prepares it before anyone asks, right when you need it." &&
@@ -312,7 +312,7 @@ function renderJsonLd(source) {
       name: source.product.name,
       legalName: source.identity.legal_name,      url: source.canonical_url,
       logo: "https://jinai.md/brand/jin-mark.svg",
-      description: source.product.description,
+      description: source.product.entity_description,
       disambiguatingDescription: source.identity.disambiguation,
       sameAs: source.identity.same_as,
       founder: source.founders.map((founder) => ({ "@id": `${source.canonical_url}#${founder.name === "Yu Asano" ? "yu-asano" : "tomoya-kato"}` }))
@@ -332,7 +332,7 @@ function renderJsonLd(source) {
       "@id": `${source.canonical_url}#website`,
       url: source.canonical_url,
       name: source.product.name,
-      description: source.product.description,
+      description: source.product.entity_description,
       inLanguage: ["en", "ja"],
       publisher: { "@id": `${source.canonical_url}#organization` }
     },
@@ -343,7 +343,7 @@ function renderJsonLd(source) {
       url: source.canonical_url,
       applicationCategory: "BusinessApplication",
       applicationSubCategory: source.product.category,
-      description: source.product.description,
+      description: source.product.entity_description,
       disambiguatingDescription: source.identity.disambiguation,
       audience: {
         "@type": "Audience",
@@ -356,7 +356,7 @@ function renderJsonLd(source) {
       "@id": `${source.canonical_url}#webpage`,
       url: source.canonical_url,
       name: `${source.product.name} | ${source.product.headline}`,
-      description: source.product.description,
+      description: source.product.meta_description,
       dateModified: source.last_updated,
       inLanguage: source.language,
       isPartOf: { "@id": `${source.canonical_url}#website` },
@@ -542,7 +542,7 @@ async function renderLlms(source) {
 
   return decodeHtmlReferences(`# ${source.product.name}
 
-> ${source.product.description}
+> ${source.product.entity_description}
 
 Status: ${statusLabels[source.product.status]}. Last updated: ${source.last_updated}.
 ${source.product.availability}
