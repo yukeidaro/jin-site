@@ -75,6 +75,24 @@ Several agent sessions (Claude Code, Copilot CLI) work on this repo at the same 
 - After the PR merges, remove it: `git worktree remove .claude/worktrees/<task>`.
 - Do not use bare `git stash`; the stash is shared by every worktree.
 
+## Jin Phone pages (Yu, 2026-12-06)
+
+`/ja/phone/`, its application and welcome pages, and the English-only `/phone/`
+redirect follow `.copilot-runs/jin-phone/BRIEF.md`. Only these product pages
+override the no-pricing, B2B-audience and bilingual-pair rules: Jin Phone is for
+individuals and is Japanese-only. Use the shared black/orange tokens with warm
+light body sections, scoped to `ja/phone/phone.css`. Do not alter existing pages
+or add links from them without Yu's review.
+
+Jin Phone is before launch; advance applications are open. Identity verification
+and number issuance are guided in order after launch, never immediately.
+Keep `pricingConfirmed: false` and display no amounts until Yu confirms prices.
+Local pricing previews and mock APIs must work only on localhost or 127.0.0.1.
+Keep application and welcome pages noindex and out of the sitemap. CJK remains
+restricted to `/ja/` (apart from the existing verified LLM Pages index exception).
+Retain the number-source, accessibility, writing and selectable-email rules.
+Record checks and copy awaiting review in `.copilot-runs/jin-phone/build-report.md`.
+
 ## Before you finish
 
 Run and report the result of:

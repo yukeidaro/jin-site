@@ -388,7 +388,7 @@ ${JSON.stringify({
 </script>`;
 }
 
-function renderPageJsonLd(source, document, language) {
+function renderPageJsonLd(source, document, language, about = `${source.canonical_url}#software`) {
   assert(["en", "ja"].includes(language), "WebPage JSON-LD needs a supported page language.");
   const url = document.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
   const title = document.match(/<title>([^<]+)<\/title>/)?.[1];
@@ -406,7 +406,7 @@ ${JSON.stringify({
     description,
     inLanguage: language,
     isPartOf: { "@id": `${source.canonical_url}#website` },
-    about: { "@id": `${source.canonical_url}#software` },
+    about: { "@id": about },
     publisher: { "@id": `${source.canonical_url}#organization` }
   }, null, 2).replaceAll("<", "\\u003c")}
 </script>`;
@@ -664,6 +664,11 @@ for (const route of ["how-it-works", "security", "company"]) {
     ["JSON_LD", document => renderPageJsonLd(data, document, "ja")]
   ]);
 }
+
+// Jin Phone is a Japanese-only product, separate from the Jin AI software entity.
+await updateGeneratedFile(path.join(root, "ja", "phone", "index.html"), [
+  ["JSON_LD", document => renderPageJsonLd(data, document, "ja", "https://jinai.md/ja/phone/#service")]
+]);
 
 await updateGeneratedFile(path.join(root, "agent", "index.html"), [
   ["JSON_LD", renderFaqJsonLd(data)],

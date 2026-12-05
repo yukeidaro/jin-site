@@ -1,0 +1,917 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import vm from "node:vm";
+
+const root = new URL("../", import.meta.url);
+const [configSource, applySource, phoneSource, applyHtml, phoneHtml, welcomeHtml] = await Promise.all(
+  ["ja/phone/config.js", "ja/phone/apply.js", "ja/phone/phone.js", "ja/phone/apply/index.html",
+    "ja/phone/index.html", "ja/phone/welcome/index.html"].map(file => readFile(new URL(file, root), "utf8"))
+);
+
+// A small DOM fixture runs the shipped controllers against their actual HTML.
+// It does not measure browser layout or replace a visual browser check.
+function documentFixture(html) {
+  let document;
+  class Element {
+    constructor(tag, attributes = {}) {
+      this.tagName = tag.toUpperCase();
+      this.attributes = { ...attributes };
+      this.children = [];
+      this.listeners = new Map();
+      this.style = {};
+      this.hidden = Object.hasOwn(attributes, "hidden");
+      this.disabled = Object.hasOwn(attributes, "disabled");
+      this.checked = Object.hasOwn(attributes, "checked");
+      this.value = attributes.value || "";
+      this.ownText = "";
+      this.rect = { top: 10, bottom: 100, left: 10, right: 500 };
+    }
+    get id() { return this.attributes.id; }
+    get className() { return this.attributes.class || ""; }
+    set className(value) { this.attributes.class = value; }
+    get classList() {
+      return {
+        add: name => { this.className = [...new Set([...this.className.split(/\s+/).filter(Boolean), name])].join(" "); },
+        remove: name => { this.className = this.className.split(/\s+/).filter(value => value !== name).join(" "); },
+        contains: name => this.className.split(/\s+/).includes(name)
+      };
+    }
+    get dataset() {
+      const attribute = name => `data-${name.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`;
+      return new Proxy({}, {
+        get: (_, name) => this.attributes[attribute(name)],
+        set: (_, name, value) => { this.attributes[attribute(name)] = String(value); return true; }
+      });
+    }
+    get textContent() { return this.ownText + this.children.map(child => child.textContent).join(""); }
+    set textContent(value) { this.ownText = String(value); this.children = []; }
+    get isConnected() { return true; }
+    get elements() { return { namedItem: name => this.querySelector(`[name="${name}"]`) }; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] ?? null; }
+    removeAttribute(name) { delete this.attributes[name]; }
+    append(...children) {
+      children.forEach(child => {
+        if (this.tagName === "SELECT" && !this.children.length) this.value = child.value;
+        child.parent = this;
+        this.children.push(child);
+      });
+    }
+    replaceChildren(...children) { this.children = []; this.ownText = ""; this.append(...children); }
+    matches(selector) {
+      if (selector.includes(":not(:disabled)") && this.disabled) return false;
+      selector = selector.replace(":not(:disabled)", "");
+      if (selector.includes(":checked") && !this.checked) return false;
+      selector = selector.replace(":checked", "");
+      const tag = selector.match(/^[a-z]+/i)?.[0];
+      if (tag && this.tagName !== tag.toUpperCase()) return false;
+      const id = selector.match(/#([\w-]+)/)?.[1];
+      if (id && this.id !== id) return false;
+      const className = selector.match(/\.([\w-]+)/)?.[1];
+      if (className && !(this.attributes.class || "").split(/\s+/).includes(className)) return false;
+      return [...selector.matchAll(/\[([\w-]+)(?:=["']?([^"'\]]+)["']?)?\]/g)]
+        .every(([, name, value]) => Object.hasOwn(this.attributes, name) &&
+          (value === undefined || this.attributes[name] === value));
+    }
+    querySelectorAll(selector) {
+      const selectors = selector.split(",").map(part => part.trim());
+      const result = [];
+      const walk = element => element.children.forEach(child => {
+        if (selectors.some(part => child.matches(part))) result.push(child);
+        walk(child);
+      });
+      walk(this);
+      return result;
+    }
+    querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+    addEventListener(name, listener) {
+      const listeners = this.listeners.get(name) || [];
+      listeners.push(listener);
+      this.listeners.set(name, listeners);
+    }
+    async dispatch(name, values = {}) {
+      const event = { target: this, preventDefault() { this.prevented = true; }, ...values };
+      for (const listener of this.listeners.get(name) || []) await listener(event);
+      return event;
+    }
+    focus() { document.activeElement = this; }
+    scrollIntoView(options) { this.scrolledIntoView = options; }
+    reset() {
+      this.querySelectorAll("input, select").forEach(input => {
+        input.checked = Object.hasOwn(input.attributes, "checked");
+        input.value = input.attributes.value || "";
+      });
+    }
+    reportValidity() { this.validityReported = true; }
+    getClientRects() {
+      for (let element = this; element; element = element.parent) if (element.hidden) return [];
+      return [this.rect];
+    }
+    getBoundingClientRect() { return this.rect; }
+    showModal() { this.open = true; }
+    close() { this.open = false; return this.dispatch("close"); }
+  }
+  document = new Element("document");
+  const stack = [document];
+  const voidTags = new Set(["meta", "link", "img", "input", "br", "hr", "source"]);
+  const clean = html.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+  for (const match of clean.matchAll(/<\/?([a-z][\w-]*)\b([^>]*?)>|([^<]+)/gi)) {
+    if (match[3]) { stack.at(-1).ownText += match[3]; continue; }
+    const name = match[1].toLowerCase();
+    if (match[0].startsWith("</")) {
+      const index = stack.findLastIndex(element => element.tagName === name.toUpperCase());
+      if (index > 0) stack.length = index;
+      continue;
+    }
+    const attributes = Object.fromEntries([...match[2].matchAll(/([\w-]+)(?:="([^"]*)")?/g)]
+      .map(([, key, value]) => [key, value ?? ""]));
+    const element = new Element(name, attributes);
+    stack.at(-1).append(element);
+    if (!voidTags.has(name)) stack.push(element);
+  }
+  document.documentElement = document.querySelector("html");
+  document.body = document.querySelector("body");
+  document.activeElement = document.body;
+  document.getElementById = id => document.querySelectorAll("[id]").find(element => element.id === id) || null;
+  document.createElement = tag => new Element(tag);
+  document.createTextNode = text => {
+    const element = new Element("#text");
+    element.textContent = text;
+    return element;
+  };
+  document.documentElement.scrollHeight = 4000;
+  return document;
+}
+
+function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false } = {}) {
+  const document = documentFixture(html);
+  if (html === phoneHtml) {
+    // Fixtures must distinguish offscreen section links from the hero action.
+    document.getElementById("main").querySelectorAll("a[data-cta]").forEach(link => {
+      link.rect = { top: 5000, bottom: 5100 };
+    });
+    document.getElementById("hero-apply").rect = { top: 10, bottom: 100 };
+    document.querySelector(".phone-header").rect = { top: 0, bottom: 68 };
+    document.getElementById("faq").rect = { top: 5000, bottom: 6000 };
+    document.getElementById("pricing").rect = { top: 5000, bottom: 6000 };
+    document.getElementById("final-cta").rect = { top: 5000, bottom: 6000 };
+  }
+  const route = html === phoneHtml ? "ja/phone/" : html === welcomeHtml ? "ja/phone/welcome/" : "ja/phone/apply/";
+  const location = new URL(`http://${host}/${route}${query}`);
+  const destinations = [];
+  location.assign = url => destinations.push(url);
+  const timers = new Map();
+  const logs = [];
+  const requests = [];
+  let sequence = 0;
+  const window = documentFixture("<html><body></body></html>");
+  Object.assign(window, {
+    innerHeight: 800, innerWidth: width, scrollY: 0, document, location,
+    localStorage: new Map(), sessionStorage: new Map()
+  });
+  window.scrollTo = options => { window.scrollY = options.top; };
+  for (const name of ["localStorage", "sessionStorage"]) {
+    window[name].getItem = key => window[name].get(key) ?? null;
+    window[name].setItem = (key, value) => window[name].set(key, value);
+  }
+  const context = vm.createContext({
+    window, document, location, URL, URLSearchParams, AbortController,
+    crypto: { randomUUID: () => `00000000-0000-4000-8000-${String(++sequence).padStart(12, "0")}` },
+    console: { warn: (...args) => logs.push(args), error: (...args) => logs.push(args) },
+    setTimeout: (work, delay) => { const id = ++sequence; timers.set(id, { work, delay }); return id; },
+    clearTimeout: id => timers.delete(id),
+    requestAnimationFrame: work => work(),
+    matchMedia: query => ({
+      matches: query.includes("prefers-reduced-motion") ? reducedMotion : width >= Number(query.match(/min-width:\s*(\d+)px/)?.[1] || 0) &&
+        width <= Number(query.match(/max-width:\s*(\d+)px/)?.[1] || Infinity) &&
+        (!query.includes("hover: hover") || desktop)
+    }),
+    FormData: class {
+      constructor(form) {
+        this.values = new Map(form.querySelectorAll("[name]").filter(element =>
+          element.attributes.type !== "radio" || element.checked).map(element => [element.attributes.name, element.value]));
+      }
+      get(name) { return this.values.get(name); }
+    },
+    fetch: async (url, options) => {
+      requests.push({ url, options, payload: JSON.parse(options.body) });
+      if (!fetchImpl) throw new Error("Unexpected network request in mock test.");
+      return fetchImpl(url, options);
+    }
+  });
+  vm.runInContext(confirmed ? configSource.replace("pricingConfirmed: false", "pricingConfirmed: true") : configSource, context);
+  const run = source => vm.runInContext(source, context);
+  const get = id => document.getElementById(id);
+  return { document, window, location, context, get, run, timers, logs, requests, destinations };
+}
+function fill(f, changes = {}) {
+  for (const [id, value] of Object.entries({
+    useCase: "reserve", aiTool: "claude", name: "テスト 利用者",
+    email: "phone+test@example.com", note: "", ...changes
+  })) f.get(id).value = value;
+  f.get("consent").checked = true;
+}
+const response = (status, data) => ({ status, json: async () => data });
+const application = { ok: true, applicationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", paymentsEnabled: false };
+
+test("production ignores previews and mock APIs; only exact loopback hosts enable them", () => {
+  for (const host of ["jinai.md", "localhost.jinai.md", "127.0.0.2"]) {
+    const f = fixture({ host, query: "?pricing=preview&api=mock&mock=ok" });
+    assert.equal(f.window.JIN_PHONE.pricingConfirmed, false);
+    assert.equal(f.window.JIN_PHONE.mock, false);
+    assert.equal(f.window.JIN_PHONE.applyUrl("hero"), "/ja/phone/apply/?from=hero");
+  }
+  for (const host of ["localhost", "127.0.0.1"]) {
+    const f = fixture({ host, query: "?pricing=preview&api=mock&mock=nopay" });
+    assert.equal(f.window.JIN_PHONE.plans[0].monthlyYenTaxIncluded, 980);
+    assert.equal(f.window.JIN_PHONE.mockState, "nopay");
+    const url = new URL(f.window.JIN_PHONE.applyUrl("quiz", { use: "reserve", ai: "gemini" }), f.location);
+    assert.deepEqual([...url.searchParams.keys()], ["from", "use", "ai", "pricing", "api", "mock"]);
+  }
+});
+
+test("quiz choices prefill the form; unknown values and personal URL fields are ignored", () => {
+  const f = fixture({ query: "?use=callback&ai=none&from=quiz&email=private@example.com" });
+  f.run(applySource);
+  assert.equal(f.get("useCase").value, "callback");
+  assert.equal(f.get("aiTool").value, "none");
+  assert.equal(f.get("email").value, "");
+  assert.equal(f.get("plan-field").hidden, true);
+  assert.equal(f.get("phone-prefill").hidden, false);
+  assert.doesNotMatch(f.get("phone-pricing").textContent, /[円¥]/);
+  const invalid = fixture({ query: "?use=bad&ai=bad&from=private" });
+  invalid.run(applySource);
+  assert.equal(invalid.get("useCase").value, "");
+  assert.equal(invalid.get("aiTool").value, "");
+  assert.equal(invalid.get("phone-prefill").hidden, true);
+});
+
+test("all mock application states retain data and never call the API", async () => {
+  for (const state of ["ok", "nopay", "error"]) {
+    const f = fixture({ query: `?api=mock&mock=${state}` });
+    f.run(applySource);
+    fill(f);
+    await f.get("phone-form").dispatch("submit");
+    assert.equal(f.requests.length, 0);
+    assert.equal(f.get("phone-complete").hidden, state === "error");
+    assert.equal(f.get("phone-pay").hidden, true);
+    assert.equal(f.get("email").value, "phone+test@example.com");
+    if (state === "error") {
+      assert.match(f.get("phone-status").textContent, /もう一度『申し込みを送る』/);
+      assert.equal(f.get("phone-status").dataset.state, "error");
+      assert.equal(f.document.activeElement, f.get("phone-status"));
+      assert.equal(f.get("phone-status").scrolledIntoView.block, "center");
+      assert.ok(f.get("phone-status").getClientRects().length);
+    } else {
+      assert.equal(f.get("complete-email").textContent, "phone+test@example.com");
+      assert.equal(f.get("application-intro").hidden, true);
+      assert.equal(f.get("application-notice").hidden, true);
+      assert.equal(f.get("complete-heading").tagName, "H1");
+      assert.ok(f.get("complete-heading").getClientRects().length);
+      assert.equal(f.get("complete-heading").textContent, "先行申込を受け付けました");
+      assert.equal(f.document.title, "先行申込を受け付けました | Jin Phone");
+      assert.equal(f.document.querySelector(".phone-form-layout").dataset.state, "complete");
+      assert.equal(f.get("payment-status").textContent, "");
+      assert.match(f.get("complete-payment-note").textContent, /いまお支払いは必要ありません/);
+      assert.equal(f.get("phone-complete").querySelector(".phone-application-flow").querySelectorAll("li").length, 5);
+    }
+  }
+});
+
+test("validation identifies the field and honeypot blocks sending", async () => {
+  const f = fixture({ query: "?api=mock" });
+  f.run(applySource);
+  fill(f, { email: "invalid" });
+  await f.get("phone-form").dispatch("submit");
+  assert.equal(f.get("email").getAttribute("aria-invalid"), "true");
+  assert.equal(f.document.activeElement, f.get("email"));
+  assert.equal(f.get("phone-complete").hidden, true);
+  fill(f, { note: "あ".repeat(501) });
+  await f.get("phone-form").dispatch("submit");
+  assert.match(f.get("note-error").textContent, /500/);
+  fill(f);
+  f.get("consent").checked = false;
+  await f.get("phone-form").dispatch("submit");
+  assert.equal(f.document.activeElement, f.get("consent"));
+  f.get("website").value = "bot";
+  await f.get("phone-form").dispatch("submit");
+  assert.match(f.get("phone-status").textContent, /送信できません/);
+  assert.equal(f.requests.length, 0);
+});
+
+test("failed submissions reuse the request ID; changed inputs get a new ID and exact API payload", async () => {
+  const f = fixture({ query: "?from=sticky", fetch: () => response(500, { ok: false, error: "storage_error" }) });
+  f.run(applySource);
+  fill(f);
+  await f.get("phone-form").dispatch("submit");
+  await f.get("phone-form").dispatch("submit");
+  assert.equal(f.requests[0].payload.requestId, f.requests[1].payload.requestId);
+  f.get("note").value = "変更";
+  await f.get("phone-form").dispatch("submit");
+  assert.notEqual(f.requests[1].payload.requestId, f.requests[2].payload.requestId);
+  assert.deepEqual(Object.keys(f.requests[0].payload).sort(),
+    ["requestId", "name", "email", "useCase", "aiTool", "plan", "note", "consentVersion", "from", "website"].sort());
+  assert.equal(f.requests[0].payload.plan, null);
+  assert.equal(f.requests[0].payload.from, "sticky");
+  assert.equal(f.requests[0].options.headers["Content-Type"], "application/json");
+  assert.equal(f.requests[0].payload.consentVersion, "phone-preorder-v1");
+});
+
+test("sending is locked and timeout preserves fields and enables retry", async () => {
+  const f = fixture({ fetch: (_, options) => new Promise((resolve, reject) => {
+    options.signal.addEventListener("abort", () => reject(Object.assign(new Error("Timeout"), { name: "AbortError" })));
+  }) });
+  f.run(applySource);
+  fill(f);
+  const pending = f.get("phone-form").dispatch("submit");
+  assert.equal(f.get("phone-form").querySelectorAll("fieldset[data-step]").every(step => step.disabled), true);
+  await f.get("phone-form").dispatch("submit");
+  assert.equal(f.requests.length, 1);
+  [...f.timers.values()].find(timer => timer.delay === 20000).work();
+  await pending;
+  assert.match(f.get("phone-status").textContent, /時間切れ/);
+  assert.equal(f.get("phone-form").querySelectorAll("fieldset[data-step]").some(step => step.disabled), false);
+  assert.equal(f.get("email").value, "phone+test@example.com");
+});
+
+test("server field errors, rate limiting and malformed success are explicit and retryable", async () => {
+  for (const [status, data, expected] of [
+    [400, { ok: false, error: "invalid_email" }, /入力内容/],
+    [400, { ok: false, error: "invalid_request" }, /送信内容/],
+    [429, { ok: false, error: "busy" }, /混み合って/],
+    [200, { ok: true, applicationId: "bad", paymentsEnabled: false }, /通信できません/]
+  ]) {
+    const f = fixture({ fetch: () => response(status, data) });
+    f.run(applySource);
+    fill(f);
+    await f.get("phone-form").dispatch("submit");
+    assert.match(f.get("phone-status").textContent, expected);
+    assert.equal(f.get("phone-complete").hidden, true);
+    if (data.error === "invalid_email") assert.equal(f.document.activeElement, f.get("email"));
+  }
+});
+
+test("preview pricing and payments both gate checkout; local success opens the mock welcome page", async () => {
+  const f = fixture({ query: "?pricing=preview&api=mock&mock=ok" });
+  f.run(applySource);
+  fill(f);
+  assert.match(f.get("phone-pricing").textContent, /980\s*円/);
+  assert.equal(f.get("plan-field").hidden, false);
+  await f.get("phone-form").dispatch("submit");
+  assert.equal(f.get("phone-pay").hidden, false);
+  assert.match(f.get("payment-plan").textContent, /スタンダード 月額 980円/);
+  assert.equal(f.get("payment-notice").hidden, false);
+  assert.equal(f.get("payment-source").hidden, false);
+  assert.match(f.get("payment-source").textContent, /仮料金/);
+  await f.get("phone-pay").dispatch("click");
+  assert.match(f.destinations[0], /\/ja\/phone\/welcome\/\?api=mock/);
+  assert.equal(f.requests.length, 0);
+  const nopay = fixture({ query: "?pricing=preview&api=mock&mock=nopay" });
+  nopay.run(applySource);
+  fill(nopay);
+  await nopay.get("phone-form").dispatch("submit");
+  assert.equal(nopay.get("phone-pay").hidden, true);
+});
+
+test("Stripe checkout uses saved IDs; unconfigured payments and untrusted redirects retain the saved application", async () => {
+  for (const checkout of [
+    response(200, { ok: true, url: "https://checkout.stripe.com/c/pay/example" }),
+    response(503, { ok: false, error: "payments_not_configured" }),
+    response(200, { ok: true, url: "https://checkout.stripe.com.evil.example/pay" }),
+    response(200, { ok: true, url: "http://checkout.stripe.com/pay" })
+  ]) {
+    const f = fixture({ confirmed: true, fetch: url => url.endsWith("/phone-apply") ?
+      response(200, { ...application, paymentsEnabled: true }) : checkout });
+    f.run(applySource);
+    fill(f);
+    await f.get("phone-form").dispatch("submit");
+    await f.get("phone-pay").dispatch("click");
+    assert.equal(f.requests[1].payload.applicationId, application.applicationId);
+    assert.equal(f.requests[1].payload.requestId, f.requests[0].payload.requestId);
+    assert.equal(f.requests[1].payload.plan, "standard");
+    if (checkout.status === 200 && (await checkout.json()).url === "https://checkout.stripe.com/c/pay/example") {
+      assert.equal(f.destinations.length, 1);
+    } else {
+      assert.equal(f.destinations.length, 0);
+      assert.match(f.get("payment-status").textContent, /先行申込は受け付けました/);
+    }
+  }
+});
+
+test("tabs, sticky visibility, scroll-triggered quiz, focus trap and seven-day dismissal", async () => {
+  const f = fixture({ html: phoneHtml });
+  f.get("hero-apply").rect = { top: -100, bottom: -20 };
+  f.get("final-cta").rect = { top: 5000, bottom: 6000 };
+  f.run(phoneSource);
+  assert.equal(f.get("phone-sticky").hidden, false);
+  await f.get("tab-reserve").dispatch("keydown", { key: "ArrowRight" });
+  assert.equal(f.get("scene-reserve").hidden, true);
+  assert.equal(f.get("scene-callback").hidden, false);
+  f.document.body.focus();
+  f.window.scrollY = 1200;
+  await f.window.dispatch("scroll");
+  assert.equal(f.get("phone-quiz").open, true);
+  assert.equal(f.document.documentElement.style.overflow, undefined);
+  assert.equal(f.document.body.style.position, "fixed");
+  assert.equal(f.document.body.style.top, "-1200px");
+  assert.equal(f.document.body.classList.contains("phone-modal-open"), true);
+  assert.equal(f.get("phone-sticky").hidden, true);
+  const close = f.get("phone-quiz").querySelector("[data-close]");
+  close.focus();
+  await f.get("phone-quiz").dispatch("keydown", { key: "Tab", shiftKey: true });
+  assert.notEqual(f.document.activeElement, close);
+  await f.get("phone-quiz").dispatch("cancel");
+  assert.equal(f.get("phone-quiz").open, false);
+  assert.equal(f.document.body.classList.contains("phone-modal-open"), false);
+  assert.equal(f.document.body.style.position, undefined);
+  assert.equal(f.window.scrollY, 1200);
+  assert.equal(f.get("phone-float").hidden, true);
+  assert.equal(f.window.sessionStorage.getItem("jin-phone-quiz-seen"), "1");
+  const until = Number(f.window.localStorage.getItem("jin-phone-dismiss-until"));
+  assert.ok(until - Date.now() > 6.9 * 24 * 60 * 60 * 1000);
+  f.get("final-cta").rect = { top: 500, bottom: 1000 };
+  await f.window.dispatch("scroll");
+  assert.equal(f.get("phone-sticky").hidden, true);
+});
+
+test("timer opens only once; exit intent is desktop-only and suppressed after quiz exposure", async () => {
+  const timed = fixture({ html: phoneHtml });
+  timed.get("final-cta").rect = { top: 5000, bottom: 6000 };
+  timed.run(phoneSource);
+  [...timed.timers.values()].find(timer => timer.delay === 25000).work();
+  assert.equal(timed.get("phone-quiz").open, true);
+  for (const desktop of [true, false]) {
+    const f = fixture({ html: phoneHtml, desktop });
+    f.run(phoneSource);
+    await f.document.dispatch("mouseout", { relatedTarget: null, clientY: 0 });
+    assert.equal(f.get("phone-exit").open === true, desktop);
+  }
+  await timed.document.dispatch("mouseout", { relatedTarget: null, clientY: 0 });
+  assert.notEqual(timed.get("phone-exit").open, true);
+});
+
+test("quiz result includes both choices and forwards only permitted selections", async () => {
+  const f = fixture({ html: phoneHtml });
+  f.get("final-cta").rect = { top: 5000, bottom: 6000 };
+  f.run(phoneSource);
+  await f.get("float-open").dispatch("click");
+  await f.get("quiz-start").dispatch("click");
+  const quiz = f.get("quiz-form");
+  quiz.querySelector('input[name="use"][value="callback"]').checked = true;
+  await f.get("quiz-next").dispatch("click");
+  assert.equal(f.get("quiz-progress").textContent, "2 / 2");
+  quiz.querySelector('input[name="ai"][value="gemini"]').checked = true;
+  await quiz.dispatch("submit");
+  assert.match(f.get("quiz-suggestion").textContent, /折り返し/);
+  assert.match(f.get("quiz-suggestion").textContent, /選んだ AI で使えるかどうか/);
+  assert.doesNotMatch(f.get("quiz-suggestion").textContent, /Gemini|対応予定/);
+  assert.equal(f.get("quiz-progress").textContent, "結果");
+  assert.match(f.get("quiz-result-title").textContent, /折り返し/);
+  assert.equal(f.get("quiz-result-title").querySelectorAll(".ja-phrase").length, 2);
+  assert.equal(f.get("quiz-result-image").getAttribute("src"), "/ja/phone/img/scene-callback.webp");
+  const url = new URL(f.get("quiz-apply").href, f.location);
+  assert.deepEqual([...url.searchParams], [["from", "quiz"], ["use", "callback"], ["ai", "gemini"]]);
+});
+
+test("quiz can restart from its result and preserves none as a distinct application choice", async () => {
+  const f = fixture({ html: phoneHtml, width: 375 });
+  f.run(phoneSource);
+  await f.get("float-open").dispatch("click");
+  await f.get("quiz-start").dispatch("click");
+  const form = f.get("quiz-form");
+  const choose = async () => {
+    form.querySelector('input[name="use"][value="undecided"]').checked = true;
+    await f.get("quiz-next").dispatch("click");
+    form.querySelector('input[name="ai"][value="none"]').checked = true;
+    await form.dispatch("submit");
+  };
+  await choose();
+  assert.match(f.get("quiz-apply").href, /ai=none/);
+  assert.equal(f.get("quiz-result-image").getAttribute("src"), "/ja/phone/img/hero.webp");
+  const applicationFixture = fixture({ query: new URL(f.get("quiz-apply").href, f.location).search });
+  applicationFixture.run(applySource);
+  assert.equal(applicationFixture.get("aiTool").value, "none");
+  assert.equal(applicationFixture.get("phone-prefill").hidden, false);
+  await f.get("quiz-restart").dispatch("click");
+  assert.equal(f.get("quiz-result").hidden, true);
+  assert.equal(f.get("quiz-use").hidden, false);
+  assert.equal(form.querySelector('input[name="ai"]:checked'), null);
+  await choose();
+  await f.get("phone-quiz").dispatch("cancel");
+  await f.get("float-open").dispatch("click");
+  assert.equal(f.get("quiz-result").hidden, true);
+  assert.equal(f.get("quiz-intro").hidden, true);
+  assert.equal(f.get("quiz-use").hidden, false);
+  assert.equal(form.querySelector('input[name="use"]:checked'), null);
+});
+
+test("automatic diagnosis waits while pricing, final or inline application actions are visible", async () => {
+  for (const target of ["pricing", "final-cta", "campaign"]) {
+    const f = fixture({ html: phoneHtml });
+    const blocker = target === "campaign" ? f.document.querySelector('a[data-cta="campaign"]') : f.get(target);
+    blocker.rect = { top: 400, bottom: 600 };
+    f.run(phoneSource);
+    [...f.timers.values()].find(timer => timer.delay === 25000).work();
+    assert.notEqual(f.get("phone-quiz").open, true, target);
+    assert.equal(f.window.sessionStorage.getItem("jin-phone-quiz-seen"), null);
+    blocker.rect = { top: 5000, bottom: 6000 };
+    f.window.scrollY = 1200;
+    await f.window.dispatch("scroll");
+    assert.equal(f.get("phone-quiz").open, true, "the deferred quiz still opens away from application actions");
+  }
+});
+
+test("mobile header and sticky bar avoid stacking over section application actions", async () => {
+  const f = fixture({ html: phoneHtml, width: 375 });
+  f.run(phoneSource);
+  const headerLink = f.document.querySelector(".phone-header").querySelector('a[data-cta="header"]');
+  assert.equal(headerLink.hidden, false);
+  f.get("hero-apply").rect = { top: -100, bottom: -20 };
+  await f.window.dispatch("scroll");
+  assert.equal(headerLink.hidden, true);
+  assert.equal(f.get("phone-sticky").hidden, false);
+  const sectionLink = f.get("scenes").querySelector('a[data-cta="scenes"]');
+  assert.equal(sectionLink.href, "/ja/phone/apply/?from=scenes");
+  sectionLink.rect = { top: 500, bottom: 560 };
+  await f.window.dispatch("scroll");
+  assert.equal(f.get("phone-sticky").hidden, true);
+  sectionLink.rect = { top: -100, bottom: 20 };
+  await f.window.dispatch("scroll");
+  assert.equal(f.get("phone-sticky").hidden, false);
+  const desktop = fixture({ html: phoneHtml, width: 1024 });
+  desktop.get("hero-apply").rect = { top: -100, bottom: -20 };
+  desktop.run(phoneSource);
+  assert.equal(desktop.document.querySelector(".phone-header").querySelector('a[data-cta="header"]').hidden, false);
+});
+
+test("canceled checkout is neutral, retains the saved application and returns to the LP", () => {
+  const f = fixture({ html: welcomeHtml, query: "?canceled=1" });
+  f.run(phoneSource);
+  assert.match(f.get("welcome-heading").textContent, /完了していません/);
+  assert.match(f.get("welcome-message").textContent, /先行申込は受け付け済み/);
+  assert.doesNotMatch(f.get("welcome-message").textContent, /完了していません/);
+  assert.equal(f.get("welcome-link").getAttribute("href"), "/ja/phone/");
+  assert.match(f.document.title, /お支払いは完了していません/);
+  assert.match(f.get("welcome-art").querySelector("path").getAttribute("d"), /a20 20/);
+});
+
+test("step navigation renders a safe review and a failed request can succeed on retry", async () => {
+  let attempts = 0;
+  const f = fixture({ fetch: () => ++attempts === 1 ?
+    response(500, { ok: false, error: "storage_error" }) : response(200, application) });
+  f.run(applySource);
+  fill(f, { name: "<img src=x onerror=alert(1)>", note: "任意のメモ" });
+  const steps = f.get("phone-form").querySelectorAll("fieldset[data-step]");
+  await steps[0].querySelector("[data-next]").dispatch("click");
+  assert.equal(steps[1].hidden, false);
+  await steps[1].querySelector("[data-next]").dispatch("click");
+  assert.match(f.get("phone-review").textContent, /<img src=x onerror=alert\(1\)>/);
+  assert.equal(f.get("phone-review").querySelector("img"), null);
+  await steps[2].querySelector("[data-back]").dispatch("click");
+  assert.equal(f.get("note").value, "任意のメモ");
+  await f.get("phone-form").dispatch("submit");
+  await f.get("phone-form").dispatch("submit");
+  assert.equal(f.requests[0].payload.requestId, f.requests[1].payload.requestId);
+  assert.equal(f.get("phone-complete").hidden, false);
+});
+
+test("dismissal persists across visits, expires after seven days and backdrop clicks restore focus", async () => {
+  const f = fixture({ html: phoneHtml });
+  f.get("final-cta").rect = { top: 5000, bottom: 6000 };
+  f.run(phoneSource);
+  f.get("float-open").focus();
+  await f.get("float-open").dispatch("click");
+  await f.get("phone-quiz").dispatch("click", { clientX: 0, clientY: 0 });
+  assert.equal(f.get("phone-quiz").open, false);
+  assert.equal(f.document.activeElement, f.get("hero-apply"));
+  const until = f.window.localStorage.getItem("jin-phone-dismiss-until");
+  const revisit = fixture({ html: phoneHtml });
+  revisit.get("final-cta").rect = { top: 5000, bottom: 6000 };
+  revisit.window.localStorage.setItem("jin-phone-dismiss-until", until);
+  revisit.run(phoneSource);
+  assert.equal(revisit.get("phone-float").hidden, true);
+  [...revisit.timers.values()].find(timer => timer.delay === 25000).work();
+  assert.notEqual(revisit.get("phone-quiz").open, true);
+  const expired = fixture({ html: phoneHtml, width: 1680 });
+  expired.get("final-cta").rect = { top: 5000, bottom: 6000 };
+  expired.document.querySelector(".phone-hero").rect = { top: -900, bottom: -10 };
+  expired.window.localStorage.setItem("jin-phone-dismiss-until", String(Date.now() - 1));
+  expired.run(phoneSource);
+  assert.equal(expired.get("phone-float").hidden, false);
+});
+
+test("floating card waits for the hero, requires its desktop rail and stays hidden from FAQ onward", async () => {
+  for (const width of [375, 768, 1024, 1280, 1366, 1679, 1680, 1920]) {
+    const f = fixture({ html: phoneHtml, width });
+    f.get("final-cta").rect = { top: 6000, bottom: 7000 };
+    f.run(phoneSource);
+    assert.equal(f.get("phone-float").hidden, true, "the illustration is unobstructed initially");
+    f.document.querySelector(".phone-hero").rect = { top: -900, bottom: -10 };
+    f.get("hero-apply").rect = { top: -500, bottom: -400 };
+    await f.window.dispatch("scroll");
+    assert.equal(f.get("phone-float").hidden, width < 1680);
+    assert.equal(f.get("phone-sticky").hidden, false);
+    f.get("faq").rect = { top: 700, bottom: 1600 };
+    await f.window.dispatch("resize");
+    assert.equal(f.get("phone-float").hidden, true);
+    f.get("faq").rect = { top: -1000, bottom: -200 };
+    await f.window.dispatch("scroll");
+    assert.equal(f.get("phone-float").hidden, true, "the card does not return over the footer");
+  }
+});
+
+test("sticky bar yields to visible application links and allows deliberate diagnosis after dismissal", async () => {
+  const f = fixture({ html: phoneHtml, width: 768 });
+  f.get("hero-apply").rect = { top: -100, bottom: -20 };
+  f.get("final-cta").rect = { top: 6000, bottom: 7000 };
+  f.run(phoneSource);
+  const pricingLink = f.get("pricing").querySelector('a[data-cta="pricing"]');
+  pricingLink.rect = { top: 650, bottom: 714 };
+  await f.window.dispatch("scroll");
+  assert.equal(f.get("phone-sticky").hidden, true);
+  pricingLink.rect = { top: 5000, bottom: 5064 };
+  await f.window.dispatch("scroll");
+  assert.equal(f.get("phone-sticky").hidden, false);
+  const trigger = f.get("phone-sticky").querySelector("[data-quiz-open]");
+  trigger.focus();
+  await trigger.dispatch("click");
+  await f.get("phone-quiz").dispatch("cancel");
+  assert.equal(f.document.activeElement, trigger);
+  assert.ok(Number(f.window.localStorage.getItem("jin-phone-dismiss-until")) > Date.now());
+  await trigger.dispatch("click");
+  assert.equal(f.get("phone-quiz").open, true, "dismissal suppresses automation, not a deliberate click");
+  const returnLink = f.get("quiz-result").querySelector("[data-close]");
+  await returnLink.dispatch("click");
+  assert.equal(f.get("phone-quiz").open, false);
+  f.get("final-cta").rect = { top: 600, bottom: 1200 };
+  await f.window.dispatch("scroll");
+  assert.equal(f.get("phone-sticky").hidden, true);
+  f.get("final-cta").rect = { top: -600, bottom: 60 };
+  await f.window.dispatch("scroll");
+  assert.equal(f.get("phone-sticky").hidden, false, "a final CTA behind the header no longer hides the bar");
+});
+
+test("quiz begins with an explicit start or return, then preserves the two-question funnel and dismissal", async () => {
+  const f = fixture({ html: phoneHtml, width: 375 });
+  f.run(phoneSource);
+  await f.get("float-open").dispatch("click");
+  assert.equal(f.get("quiz-intro").hidden, false);
+  assert.equal(f.get("quiz-form").hidden, true);
+  await f.get("quiz-intro").querySelector("[data-close]").dispatch("click");
+  assert.equal(f.get("phone-quiz").open, false);
+  assert.ok(Number(f.window.localStorage.getItem("jin-phone-dismiss-until")) > Date.now());
+  await f.get("float-open").dispatch("click");
+  await f.get("quiz-start").dispatch("click");
+  assert.equal(f.get("quiz-intro").hidden, true);
+  assert.equal(f.get("quiz-form").hidden, false);
+  assert.equal(f.get("quiz-use").hidden, false);
+  assert.equal(f.get("quiz-ai").hidden, true);
+  assert.equal(f.get("quiz-progress").textContent, "1 / 2");
+  assert.equal(f.document.activeElement, f.get("quiz-use").querySelector("legend"));
+});
+
+test("advance-application banners share factual copy, omit unset offers and dates, and preserve attribution", async () => {
+  const f = fixture({ html: phoneHtml });
+  f.run(phoneSource);
+  const banners = f.document.querySelectorAll("[data-phone-campaign]");
+  assert.equal(banners.length, 1);
+  for (const banner of banners) {
+    assert.equal(banner.querySelector("[data-campaign-title]").textContent, f.window.JIN_PHONE.campaign.title);
+    assert.deepEqual(banner.querySelector("[data-campaign-title]").querySelectorAll(".ja-phrase").map(span => span.textContent),
+      ["先行申込の順に、", "メールでご案内します"]);
+    assert.equal(banner.querySelector("[data-campaign-extraBenefit]").hidden, true);
+    assert.equal(banner.querySelector("[data-campaign-period]").hidden, true);
+    assert.doesNotMatch(banner.textContent, /優先|いちばん|キャンペーン|割引|[円¥]/);
+    assert.equal(banner.querySelector('a[data-cta="campaign"]').href, "/ja/phone/apply/?from=campaign");
+  }
+  f.window.JIN_PHONE_CONFIG.campaign.enabled = false;
+  banners.forEach(f.window.JIN_PHONE.renderCampaign);
+  assert.ok(banners.every(banner => banner.hidden));
+  const applicationFixture = fixture({ query: "?from=campaign", fetch: () => response(200, application) });
+  applicationFixture.run(applySource);
+  fill(applicationFixture);
+  await applicationFixture.get("phone-form").dispatch("submit");
+  assert.equal(applicationFixture.requests[0].payload.from, "campaign");
+});
+
+test("numeric specifications use section footnotes, including the rendered preview plan", () => {
+  const f = fixture({ html: phoneHtml, query: "?pricing=preview" });
+  f.run(phoneSource);
+  for (const id of ["how", "features", "safety", "pricing", "faq"]) {
+    const section = f.get(id);
+    const sources = section.querySelectorAll("p").filter(p => p.getAttribute("class") === "phone-source" || p.className === "phone-source");
+    assert.equal(sources.length, 1, `${id} has one source footnote`);
+    assert.match(sources[0].textContent, /Jin Phone の仕様|Jin Phone の仕様です|仮料金/);
+  }
+  assert.equal(f.document.querySelector(".phone-connection").querySelectorAll(".phone-source").length, 0);
+  assert.equal(f.get("phone-float").querySelectorAll(".phone-source").length, 0);
+  const number = f.get("phone-pricing").querySelector("strong");
+  assert.equal(number.textContent, "980");
+  const live = fixture({ html: phoneHtml, host: "jinai.md", query: "?pricing=preview" });
+  live.run(phoneSource);
+  assert.equal(live.get("phone-pricing").querySelector("table"), null);
+  assert.doesNotMatch(live.get("phone-pricing").textContent, /[円¥]/);
+});
+
+test("correcting a field clears only its own error without moving focus", async () => {
+  for (const [id, invalid, valid, event] of [
+    ["useCase", "", "callback", "change"], ["aiTool", "", "none", "change"],
+    ["name", " ", "テスト", "input"], ["email", "invalid", "valid@example.com", "input"],
+    ["note", "あ".repeat(501), "メモ", "input"], ["consent", false, true, "change"]
+  ]) {
+    const f = fixture({ query: "?api=mock" });
+    f.run(applySource);
+    fill(f);
+    if (id === "consent") f.get(id).checked = invalid;
+    else f.get(id).value = invalid;
+    await f.get("phone-form").dispatch("submit");
+    assert.equal(f.get(id).getAttribute("aria-invalid"), "true");
+    assert.match(f.get(`${id}-error`).textContent, /^入力エラー: /);
+    f.document.body.focus();
+    if (id === "consent") f.get(id).checked = valid;
+    else f.get(id).value = valid;
+    await f.get(id).dispatch(event);
+    assert.equal(f.get(id).getAttribute("aria-invalid"), null);
+    assert.equal(f.get(`${id}-error`).textContent, "");
+    assert.equal(f.document.activeElement, f.document.body);
+  }
+  const f = fixture();
+  f.run(applySource);
+  await f.get("phone-form").querySelector("[data-next]").dispatch("click");
+  f.get("useCase").value = "reserve";
+  await f.get("useCase").dispatch("change");
+  assert.equal(f.get("useCase-error").textContent, "");
+  assert.equal(f.get("aiTool").getAttribute("aria-invalid"), "true");
+});
+
+test("quiz errors are associated with each radio group and clear when corrected", async () => {
+  const f = fixture({ html: phoneHtml });
+  f.run(phoneSource);
+  await f.get("float-open").dispatch("click");
+  await f.get("quiz-start").dispatch("click");
+  await f.get("quiz-next").dispatch("click");
+  assert.equal(f.get("quiz-use").getAttribute("aria-describedby"), "quiz-error");
+  assert.equal(f.get("quiz-use").getAttribute("aria-invalid"), "true");
+  const use = f.get("quiz-use").querySelector('input[value="reserve"]');
+  use.checked = true;
+  await use.dispatch("change");
+  assert.equal(f.get("quiz-use").getAttribute("aria-invalid"), null);
+  assert.equal(f.get("quiz-error").textContent, "");
+  await f.get("quiz-next").dispatch("click");
+  await f.get("quiz-form").dispatch("submit");
+  assert.equal(f.get("quiz-ai").getAttribute("aria-invalid"), "true");
+  assert.equal(f.get("quiz-ai").getAttribute("aria-describedby"), "quiz-ai-error");
+  const ai = f.get("quiz-ai").querySelector('input[value="claude"]');
+  ai.checked = true;
+  await ai.dispatch("change");
+  assert.equal(f.get("quiz-ai").getAttribute("aria-invalid"), null);
+  assert.equal(f.get("quiz-ai-error").textContent, "");
+  await f.get("quiz-form").dispatch("submit");
+  assert.match(f.get("quiz-suggestion").textContent, /Claude とつなぐ手順/);
+});
+
+test("automatic promotions preserve keyboard focus and reduced motion while manual diagnosis remains available", async () => {
+  for (const mode of ["focused", "keyboard", "reduced"]) {
+    const f = fixture({ html: phoneHtml, width: 375, reducedMotion: mode === "reduced" });
+    f.document.querySelector(".phone-hero").rect = { top: -900, bottom: -10 };
+    f.get("hero-apply").rect = { top: -500, bottom: -400 };
+    f.run(phoneSource);
+    if (mode === "focused") f.get("tab-reserve").focus();
+    if (mode === "keyboard") await f.document.dispatch("keydown", { key: "Tab" });
+    const before = f.document.activeElement;
+    [...f.timers.values()].find(timer => timer.delay === 25000).work();
+    f.window.scrollY = 1200;
+    await f.window.dispatch("scroll");
+    assert.notEqual(f.get("phone-quiz").open, true, mode);
+    assert.equal(f.document.activeElement, before);
+    assert.equal(f.get("phone-float").hidden, false);
+    assert.equal(f.get("phone-float").dataset.prompt, "true");
+    assert.equal(f.window.sessionStorage.getItem("jin-phone-quiz-seen"), null);
+    await f.get("float-open").dispatch("click");
+    assert.equal(f.get("phone-quiz").open, true);
+  }
+  const exit = fixture({ html: phoneHtml, desktop: true });
+  exit.run(phoneSource);
+  exit.get("tab-reserve").focus();
+  await exit.document.dispatch("mouseout", { relatedTarget: null, clientY: 0 });
+  assert.notEqual(exit.get("phone-exit").open, true);
+  assert.equal(exit.document.activeElement, exit.get("tab-reserve"));
+});
+
+test("pricing avoids repeated pending copy and uses a distinct confirmed heading without changing the funnel", () => {
+  const f = fixture({ html: phoneHtml, query: "?pricing=preview" });
+  f.run(phoneSource);
+  assert.equal(f.get("pricing-heading").textContent, "月額料金");
+  assert.equal(f.get("pricing-pending-note"), null);
+  assert.match(f.get("pricing").querySelector('a[data-cta="pricing"]').textContent, /無料/);
+  const live = fixture({ html: phoneHtml, host: "jinai.md" });
+  live.run(phoneSource);
+  assert.match(live.get("pricing-heading").textContent, /先行申込は/);
+  assert.equal(live.get("pricing").querySelector(".phone-pricing-points").querySelectorAll("li").length, 2);
+  assert.equal(live.get("pricing").textContent.split("料金は提供開始前にメールでご案内します。").length - 1, 1);
+});
+
+test("quiz results keep application controls outside scrollable copy and reset that copy", async () => {
+  for (const use of ["reserve", "callback", "inquiry", "undecided"]) {
+    const f = fixture({ html: phoneHtml, width: 375 });
+    f.run(phoneSource);
+    await f.get("scenes").querySelector("[data-quiz-open]").dispatch("click");
+    await f.get("quiz-start").dispatch("click");
+    const form = f.get("quiz-form");
+    form.querySelector(`input[name="use"][value="${use}"]`).checked = true;
+    await f.get("quiz-next").dispatch("click");
+    form.querySelector('input[name="ai"][value="claude"]').checked = true;
+    const copy = f.get("quiz-result-copy");
+    copy.scrollTop = 200;
+    await form.dispatch("submit");
+    assert.equal(copy.scrollTop, 0);
+    assert.equal(copy.querySelector("#quiz-apply"), null);
+    const footer = f.get("quiz-result").querySelector(".phone-result-footer");
+    assert.equal(footer.querySelector("#quiz-apply"), f.get("quiz-apply"));
+    assert.equal(footer.querySelector("#quiz-restart"), f.get("quiz-restart"));
+    assert.ok(f.get("quiz-apply").getClientRects().length);
+    assert.equal(new URL(f.get("quiz-apply").href, f.location).searchParams.get("use"), use);
+    await f.get("quiz-restart").dispatch("click");
+    assert.equal(f.get("quiz-result").hidden, true);
+    assert.equal(f.get("quiz-use").hidden, false);
+  }
+});
+
+test("reduced inline quiz triggers preserve every application source and the sticky diagnosis", async () => {
+  const f = fixture({ html: phoneHtml, width: 375 });
+  f.get("hero-apply").rect = { top: -100, bottom: -20 };
+  f.run(phoneSource);
+  assert.equal(f.get("main").querySelectorAll("[data-quiz-open]").length, 2);
+  for (const source of ["scenes", "how", "features", "safety", "pricing", "flow", "faq", "final"]) {
+    const link = f.get("main").querySelector(`a[data-cta="${source}"]`);
+    assert.equal(link.href, `/ja/phone/apply/?from=${source}`);
+    if (["how", "safety"].includes(source)) assert.equal(link.classList.contains("phone-text-link"), true);
+  }
+  const stickyQuiz = f.get("phone-sticky").querySelector("[data-quiz-open]");
+  assert.equal(stickyQuiz.hidden, false);
+  await stickyQuiz.dispatch("click");
+  assert.equal(f.get("phone-quiz").open, true);
+});
+
+test("welcome never asserts payment without a session, including local mock and no-JavaScript markup", async () => {
+  assert.doesNotMatch(welcomeHtml, /お支払いを確認しました|お支払い後のご案内/);
+  for (const query of ["", "?api=mock&mock=ok", "?session_id=%20"]) {
+    const f = fixture({ html: welcomeHtml, query });
+    f.run(phoneSource);
+    assert.doesNotMatch(f.get("welcome-heading").textContent, /確認しました/);
+    assert.match(f.get("welcome-message").textContent, /手続きのあと/);
+    assert.equal(f.get("welcome-apply").hidden, false);
+    assert.equal(f.requests.length, 0);
+  }
+  const canceled = fixture({ html: welcomeHtml, query: "?canceled=1&session_id=cs_test" });
+  canceled.run(phoneSource);
+  assert.equal(canceled.requests.length, 0);
+  assert.equal(canceled.get("welcome-apply").hidden, true);
+});
+
+test("welcome verifies payment via the status API and handles unpaid, invalid, malformed and failed responses", async () => {
+  for (const [status, data, state] of [
+    [200, { ok: true, paid: true }, "paid"], [200, { ok: true, paid: false }, "pending"],
+    [400, { ok: false, error: "invalid_request" }, "unavailable"],
+    [404, { ok: false, error: "invalid_request" }, "unavailable"],
+    [200, { ok: true, paid: "true" }, "error"],
+    [500, { ok: false, error: "storage_error" }, "error"]
+  ]) {
+    const f = fixture({ html: welcomeHtml, host: "jinai.md",
+      query: "?session_id=cs_test&api=mock&mock=ok", fetch: () => response(status, data) });
+    f.run(phoneSource);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.requests.length, 1);
+    assert.match(f.requests[0].url, /\/phone-checkout-status$/);
+    assert.deepEqual(f.requests[0].payload, { sessionId: "cs_test" });
+    assert.equal(f.requests[0].options.headers["Content-Type"], "application/json");
+    assert.equal(f.get("welcome-message").dataset.state, state);
+    assert.equal(f.get("welcome-message").getAttribute("aria-busy"), "false");
+    assert.equal(f.get("welcome-heading").textContent.includes("確認しました"), state === "paid");
+    assert.equal(f.document.title.includes("確認しました"), state === "paid");
+    if (state === "pending") assert.match(f.get("welcome-message").textContent, /確認が取れしだいメール/);
+    if (state === "error") assert.match(f.get("welcome-message").textContent, /確認できませんでした/);
+    if (state === "unavailable") assert.equal(f.get("welcome-apply").hidden, false);
+  }
+});
+
+test("welcome mock states and status timeout never misreport a completed payment", async () => {
+  for (const state of ["ok", "nopay", "error"]) {
+    const f = fixture({ html: welcomeHtml, query: `?session_id=mock_session&api=mock&mock=${state}` });
+    f.run(phoneSource);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.requests.length, 0);
+    assert.equal(f.get("welcome-heading").textContent.includes("確認しました"), state === "ok");
+    assert.equal(f.get("welcome-message").dataset.state, { ok: "paid", nopay: "pending", error: "error" }[state]);
+  }
+  const timeout = fixture({ html: welcomeHtml, query: "?session_id=cs_test",
+    fetch: (_, options) => new Promise((resolve, reject) => {
+      options.signal.addEventListener("abort", () => reject(Object.assign(new Error("Timeout"), { name: "AbortError" })));
+    }) });
+  timeout.run(phoneSource);
+  [...timeout.timers.values()].find(timer => timer.delay === 20000).work();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(timeout.get("welcome-message").dataset.state, "error");
+  assert.match(timeout.get("welcome-message").textContent, /完了している場合は、メール/);
+});

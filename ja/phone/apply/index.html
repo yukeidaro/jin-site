@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>先行申込 | Jin Phone</title>
+<meta name="description" content="Jin Phone の無料の先行申込。任せたい電話と連絡先をお知らせください。本人確認と番号の発行は提供開始後にご案内します。">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://jinai.md/ja/phone/apply/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400&family=Noto+Sans+JP:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/theme-en.css">
+<link rel="stylesheet" href="/theme-ja.css">
+<link rel="stylesheet" href="/ja/phone/phone.css">
+<script src="/copy.js" defer></script>
+<script src="/ja/phone/config.js" defer></script>
+<script src="/ja/phone/apply.js" defer></script>
+</head>
+<body class="phone-page">
+<a class="phone-skip" href="#main">本文へ移動</a>
+<header class="phone-header">
+  <div class="wrap phone-nav">
+    <a class="brand" href="/ja/"><img src="/brand/jin-mark-white.svg" width="24" height="24" alt="">Jin AI</a>
+    <a class="phone-product" href="/ja/phone/">Jin Phone</a>
+    <nav aria-label="Jin Phone ナビゲーション"><a href="/ja/phone/#pricing">料金</a><a href="/ja/phone/#how">しくみ</a><a href="/ja/phone/#faq">よくある質問</a></nav>
+  </div>
+</header>
+<main id="main" class="phone-form-main wrap">
+  <p class="phone-eyebrow">Jin Phone</p>
+  <h1 id="complete-heading" tabindex="-1">Jin Phone の先行申込（無料）</h1>
+  <div id="application-intro">
+    <p class="phone-form-intro">任せたい電話と連絡先を教えてください。</p>
+    <p class="phone-form-short-note">無料です。本人確認とお支払いは、ここでは行いません。電話番号・住所・生年月日もお聞きしません。</p>
+    <p class="phone-form-short-note" id="phone-plan-summary" hidden></p>
+    <p class="phone-form-prefill" id="phone-prefill" hidden>診断の結果を入力してあります。変更もできます。</p>
+  </div>
+  <div class="phone-form-layout">
+  <div>
+  <ol class="phone-progress" aria-label="先行申込の手順"><li data-number="1" aria-current="step">任せたい電話</li><li data-number="2">連絡先</li><li data-number="3">確認して送信</li></ol>
+  <form id="phone-form" novalidate>
+    <fieldset data-step="0">
+      <legend tabindex="-1">任せたい電話を<br class="phone-mobile-break">教えてください</legend>
+      <div class="phone-field"><label for="useCase">任せたい電話（必須）</label><select id="useCase" name="useCase" required aria-describedby="useCase-error"><option value="">選んでください</option><option value="reserve">予約・変更・キャンセル</option><option value="callback">折り返しの電話</option><option value="inquiry">問い合わせ</option><option value="undecided">まだ決めていない</option></select><p class="phone-error" id="useCase-error" aria-live="polite"></p></div>
+      <div class="phone-field"><label for="aiTool">使っている AI（必須）</label><select id="aiTool" name="aiTool" required aria-describedby="aiTool-error"><option value="">選んでください</option><option value="claude">Claude</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option><option value="other">その他</option><option value="none">まだ使っていない</option></select><p class="phone-error" id="aiTool-error" aria-live="polite"></p></div>
+      <p class="phone-note">どの AI で使いたいかを伺うための質問です。選んだ AI で使えるかどうかは、提供開始前にご案内します。</p>
+      <div class="phone-field" id="plan-field" hidden><label for="plan">プラン（必須）</label><select id="plan" name="plan" aria-describedby="plan-error"></select><p class="phone-error" id="plan-error" aria-live="polite"></p></div>
+      <button class="btn btn-p btn-xl" type="button" data-next hidden>連絡先へ</button>
+    </fieldset>
+    <fieldset data-step="1">
+      <legend tabindex="-1">ご案内をお送りする連絡先</legend>
+      <div class="phone-field"><label for="name">お名前（必須）</label><input id="name" name="name" autocomplete="name" maxlength="100" required aria-describedby="name-error"><p class="phone-error" id="name-error" aria-live="polite"></p></div>
+      <div class="phone-field"><label for="email">メールアドレス（必須）</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-error"><p class="phone-error" id="email-error" aria-live="polite"></p></div>
+      <div class="phone-field"><label for="note">ひとこと（任意）</label><textarea id="note" name="note" rows="4" maxlength="500" aria-describedby="note-help note-error"></textarea><p class="phone-note" id="note-help">本人確認の情報や、通話相手の個人情報は書かないでください。</p><p class="phone-error" id="note-error" aria-live="polite"></p></div>
+      <div class="phone-actions"><button class="btn phone-secondary" type="button" data-back hidden>任せたい電話に戻る</button><button class="btn btn-p btn-xl" type="button" data-next hidden>内容を確認</button></div>
+    </fieldset>
+    <fieldset data-step="2">
+      <legend tabindex="-1">内容を確認して送信</legend>
+      <dl class="phone-review" id="phone-review"></dl>
+      <p class="phone-note">お名前とメールアドレスは、Jin Phone のご案内をお送りするために使います。先行申込の管理やサービスの改善にも使います。</p>
+      <div class="phone-field"><label class="phone-consent" for="consent"><input id="consent" name="consent" type="checkbox" required aria-describedby="consent-error"><span><a href="/ja/phone/privacy/" target="_blank" rel="noopener">先行申込の個人情報の取り扱い<span class="phone-visually-hidden">（新しいタブで開きます）</span></a>に同意し、Jin Phone の提供開始に関する案内メールを受け取ります。</span></label><p class="phone-error" id="consent-error" aria-live="polite"></p></div>
+      <p class="phone-status" id="phone-status" role="status" aria-live="polite" tabindex="-1"></p>
+      <div class="phone-actions"><button class="btn phone-secondary" type="button" data-back hidden>連絡先に戻る</button><button class="btn btn-p btn-xl" type="submit" id="phone-submit" hidden>申し込みを送る</button></div>
+    </fieldset>
+    <div class="phone-honeypot" aria-hidden="true"><label for="website">ウェブサイト（入力しないでください）</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+  </form>
+  <section class="phone-complete" id="phone-complete" aria-labelledby="complete-heading" hidden>
+    <svg class="phone-welcome-art" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 43 11v13c0 10-10 16-19 20C15 40 5 34 5 24V11ZM14 24l7 7 14-15"/></svg>
+    <p>ご案内の送り先: <strong id="complete-email"></strong></p>
+    <ol class="phone-application-flow phone-complete-flow" aria-label="これからのご案内"><li><em>完了</em><strong>先行申込</strong><span>受け付けました</span></li><li aria-current="step"><em>次はここ</em><strong>案内メール</strong><span>提供開始の準備ができしだいご連絡</span></li><li><strong>本人確認</strong><span>提供開始後にご案内</span></li><li><strong>番号の発行</strong><span>本人確認後にご案内</span></li><li><strong>利用開始</strong><span>対応する AI アシスタントにつなぐ</span></li></ol>
+    <p id="complete-payment-note">料金は、提供開始前にメールでご案内します。いまお支払いは必要ありません。</p>
+    <p id="payment-plan" hidden></p>
+    <button class="btn btn-p btn-xl" type="button" id="phone-pay" hidden>お支払いに進む</button>
+    <p class="phone-note" id="payment-notice" hidden>お支払いは外部の決済ページ（Stripe）で行います。</p>
+    <p class="phone-source" id="payment-source" hidden></p>
+    <p id="payment-status" class="phone-status" role="status" aria-live="polite" tabindex="-1"></p>
+    <div class="phone-actions"><a class="btn btn-p btn-xl" href="/ja/phone/">Jin Phone のページに戻る</a><a class="btn phone-secondary" href="/ja/phone/#how">しくみを見る</a></div>
+  </section>
+  <noscript><p class="phone-status">このフォームの送信には JavaScript が必要です。有効にしてから申し込んでください。お問い合わせ: <span class="email-contact"><span class="email-address">hello@jinai.md</span> <button type="button" class="copy-email" data-copy="hello@jinai.md">コピー</button></span></p><a class="phone-text-link" href="/ja/phone/">Jin Phone のページに戻る</a></noscript>
+  </div>
+  <aside class="phone-form-summary" aria-labelledby="phone-summary-heading"><p class="phone-eyebrow">先行申込のあと</p><h2 id="phone-summary-heading">メールでご案内すること</h2><ul><li>提供開始のお知らせ</li><li>料金と利用条件</li><li>提供開始後の本人確認と番号発行の手順</li></ul><p class="phone-note">任せたい電話が決まっていなくても、申し込めます。先行申込に料金はかかりません。</p><a class="btn phone-secondary" href="/ja/phone/#application-flow">先行申込の流れを見る</a></aside>
+  </div>
+  <div class="phone-form-notice" id="application-notice"><p>現在は提供開始前です。本人確認と番号の発行は、提供開始後に順番にご案内します。</p><div id="phone-pricing"><p>料金は提供開始前にメールでご案内します。先行申込は無料です。</p></div></div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="footer-main">
+      <a class="brand" href="/ja/"><img src="/brand/jin-mark-white.svg" width="24" height="24" alt="">Jin AI</a>
+      <div class="footer-column"><h2>製品</h2><a href="/ja/phone/">Jin Phone</a><a href="/ja/">Jin AI</a></div>
+      <div class="footer-column"><h2>規約・方針</h2><a href="/ja/phone/privacy/"><span class="ja-phrase">個人情報の取り扱い</span><span class="ja-phrase">（先行申込）</span></a><a href="/ja/privacy/">プライバシーポリシー</a><a href="/ja/accessibility/">アクセシビリティ</a></div>
+      <div class="footer-column phone-footer-contact"><h2>会社</h2><a href="/ja/company/">会社情報</a><span class="email-contact"><span class="email-address">hello@jinai.md</span> <button type="button" class="copy-email" data-copy="hello@jinai.md">コピー</button></span></div>
+      <div class="footer-column"><h2>つながる</h2><a href="https://discord.gg/C5m4jGgKXD" target="_blank" rel="noopener">Discord<span class="phone-visually-hidden">（新しいタブで開きます）</span></a></div>
+    </div>
+    <div class="footer-bottom"><p>Jin Phone は Jin AI が運営する個人向けサービスです。</p><span>&copy; 2026 Jin AI</span></div>
+  </div>
+</footer>
+</body>
+</html>
