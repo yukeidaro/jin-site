@@ -81,18 +81,27 @@ Several agent sessions (Claude Code, Copilot CLI) work on this repo at the same 
 redirect follow `.copilot-runs/jin-phone/BRIEF.md`. Only these product pages
 override the no-pricing, B2B-audience, bilingual-pair and fixed black/orange
 rules: Jin Phone is for individuals and is Japanese-only. No stock photos.
-Owner-approved Round 7 (`.copilot-runs/jin-phone/review-r7.md`) supersedes all
-earlier Phone style rules. Use a Japanese campaign LP: gothic sans headings,
-buttons and large numbers at weight 800, an orange `#D9480F` hero with white
-large text and yellow `#FFD43B` CTAs, orange-strong `#B23A0A` for small text
-and filled buttons, pale orange `#FCEBDD`, cream `#FFF8EF`, white `#FFFFFF`,
-ink `#211D18`, muted `#6A6258` and marker yellow `#FFE08A`.
+Owner Round 9 (`.copilot-runs/jin-phone/review-r9.md`) supersedes Round 7's
+colors and decorations; preserve the Round 7 structure/funnel and Round 8 motion.
+Use gothic sans headings, buttons and large numbers at weight 800. Base black
+`#0A0A0B`, alternate sections `#121214`, raised surfaces `#161618` / `#1E1E21`,
+hairlines `#2C2C30`, text `#F4F2EE`, muted `#A9A49C`. One orange accent:
+filled CTAs `#E0703F` with bold `#111` text, hover `#C95F31`; orange text and
+numerals `#E8875B` or `#E0703F` where AA. No yellow, full orange fields,
+white-on-orange blocks, light section backgrounds or white shadowed cards.
 Scope variables and styles to `.phone-page` in `ja/phone/phone.css`.
-Rotate white, pale orange and cream sections, with 64 to 72px section padding.
-Safety is pale orange with white cards; only the footer may be ink.
-Use 16px cards with soft or solid offset shadows, 64 to 72px pill CTAs with
-a bottom shadow and arrow, chip tabs, pill labels, marker highlights,
-check lists, FAQ Q/A circles and STEP cards with overhanging, nonwrapping numerals.
+Header uses `/brand/jin-mark-white.svg`; footer, dialogs, corner card, sticky bar,
+apply, welcome and privacy share the dark system. Form fields are dark with
+light text, readable placeholders and orange focus rings. Measure/report AA
+body contrast and 3:1 large-bold contrast for every text/background pair.
+Separate sections by spacing, hairlines or black / `#121214`, with 80 to 96px
+desktop and 56 to 64px mobile padding; text width about 36em.
+Each viewport has one focal point, at most one box and two button-like shapes.
+No card shadows, double borders, repeated pill labels or Q/A circles. Plain
+orange section labels, one heading emphasis, underlined text tabs, plain
+number tiles, three numbered step items, hairline tables/FAQ and two-column
+safety and decision lists. Only the call example uses conversation bubbles.
+Keep pill CTAs and arrows; only hero/final are large, middle CTAs medium.
 No Mincho, vertical text, CSS gradients, glows, emoji or external fonts/assets.
 Use only the original six illustrations in `ja/phone/img/`, no stock photos:
 `hero.webp` (1600x1195) with `hero-800.webp` (800x598) in its srcset, the three
@@ -105,10 +114,20 @@ without a frame. Use descriptive Japanese alt
 text, a matching responsive hero preload, high fetch priority and sync decoding;
 lazy-load and async-decode the other illustrations. Publish these six
 illustration files; delete all six stock-photo files and `CREDITS.txt`.
-Keep the labelled example number overlapping the hero and plain transcript.
+Keep the labelled example number overlapping the hero illustration and the
+single-column transcript with request above, result below and a compact failure
+example. Hero contains only the plain advance-application label, rotating
+two-line headline, one supporting sentence, primary CTA, short payment/
+verification line, text quiz link and illustration/number plate. Combine all
+hero caveats into one small muted unboxed line. No speech bubbles, badges or
+offer boxes. Illustrations' cream panels and the white number plate are the
+only light windows on the page.
 Use exactly five in-page primary application CTAs, plus header and sticky bar,
-with context lines and `data-cta`/`from` attribution. Repeat the campaign banner
-three times. Preserve the two-question quiz, but never open it automatically:
+with `data-cta`/`from` attribution; context lines only when informative. Campaign
+banners appear twice (after hero and before final CTA): one dark raised band,
+one text line with orange "free", one button, no ribbons. Move the former middle
+banner CTA into the application-information section to retain five in-page CTAs.
+Preserve the two-question quiz, but never open it automatically:
 only the illustrated, closable corner card auto-shows, with seven-day suppression.
 Desktop exit dialogs show at most once per seven days.
 The one-row mobile sticky bar stays visible after the hero until the footer,
@@ -132,12 +151,15 @@ restricted to `/ja/` (apart from the existing verified LLM Pages index exception
 Retain the number-source, accessibility, writing and selectable-email rules.
 Record checks and copy awaiting review in `.copilot-runs/jin-phone/build-report.md`.
 
-Round 8 preserves the Round 7 campaign. Hero names are edited only in
+Hero names are edited only in
 `heroAiNames` in `config.js`, starting with AI; they do not promise launch support.
 Keep the static title/h1 and accessible name with AI, reserve the rotating slot's
 width, pause hidden tabs and stop rotation under reduced motion. The supporting
-line stays static. Use only local opacity/transform motion, progressive one-time
-reveals, stable counters and no libraries. Reduced motion shows everything
+line stays static. Names after AI are free-form; preserve the owner's list and
+fit its longest name at 375px without layout shift. Use only local opacity/
+transform motion, progressive one-time reveals, stable counters and no libraries.
+Keep entrance, count-up, tab cross-fade, conversation reveal and name rotation;
+remove pulsing/nudging CTA and floating illustration loops. Reduced motion shows everything
 immediately; unsupported observers and no JS must not hide reading content.
 
 ## Before you finish

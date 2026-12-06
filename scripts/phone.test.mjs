@@ -291,7 +291,9 @@ const application = { ok: true, applicationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa
 
 test("hero name list starts with AI; static title, heading and accessible name stay unchanged", () => {
   const f = fixture({ html: phoneHtml });
-  assert.deepEqual(Array.from(f.window.JIN_PHONE.heroAiNames), ["AI", "ChatGPT", "Claude", "Gemini", "Muse"]);
+  const names = Array.from(f.window.JIN_PHONE.heroAiNames);
+  assert.equal(names[0], "AI");
+  assert.ok(names.length > 1 && names.every(name => typeof name === "string" && name.trim()));
   assert.match(configSource, /heroAiNames/);
   const staticHeading = phoneHtml.match(/<h1\b[^>]*id="hero-heading"[^>]*>([\s\S]*?)<\/h1>/)[1];
   assert.equal(staticHeading.replace(/<[^>]*>/g, ""), "予約の電話、AI におまかせ。");
@@ -330,7 +332,7 @@ test("hero rotation cycles every configured name, pauses in hidden tabs and stop
   await f.document.dispatch("visibilitychange");
   fire(2220);
   fire(180);
-  assert.equal(word.textContent, "ChatGPT");
+  assert.equal(word.textContent, f.window.JIN_PHONE.heroAiNames[1]);
   f.media.matches = true;
   await f.document.dispatch("change");
   assert.equal(word.textContent, "AI");
@@ -343,13 +345,33 @@ test("hero rotation cycles every configured name, pauses in hidden tabs and stop
   assert.equal(reduced.document.querySelectorAll('[data-phone-reveal="pending"]').length, 0);
 });
 
+test("owner-added free-form names fit the reserved slot without changing its width during rotation", () => {
+  const f = fixture({ html: phoneHtml });
+  f.window.JIN_PHONE.heroAiNames.push("An owner-added assistant");
+  f.run(phoneSource);
+  const slot = f.document.querySelector(".phone-ai-slot");
+  const word = f.document.querySelector("[data-hero-ai-name]");
+  const width = slot.style.width;
+  for (const name of [...f.window.JIN_PHONE.heroAiNames.slice(1), "AI"]) {
+    for (const delay of [2220, 180]) {
+      const timer = [...f.timers].find(([, timer]) => timer.delay === delay);
+      assert.ok(timer);
+      f.timers.delete(timer[0]);
+      timer[1].work();
+    }
+    assert.equal(word.textContent, name);
+    assert.equal(slot.style.width, width);
+    assert.ok(Number(word.style["--phone-ai-scale"]) > 0 && Number(word.style["--phone-ai-scale"]) <= 1);
+  }
+});
+
 test("reveals and numeric tiles run once, keep final specifications and settle when motion is reduced", async () => {
   const f = fixture({ html: phoneHtml, observers: true });
   f.run(phoneSource);
   const observer = f.observed.find(observer => [...observer.targets].some(target => target.dataset.phoneReveal === "pending"));
   assert.ok(observer);
   const tiles = [...observer.targets].filter(target => target.parentElement.classList.contains("phone-number-tiles"));
-  assert.equal(tiles.length, 9);
+  assert.equal(tiles.length, 5);
   const originals = tiles.map(tile => tile.querySelector(".phone-counter")?.textContent);
   observer.callback(tiles.map(target => ({ target, isIntersecting: true })));
   assert.ok(tiles.every(tile => tile.dataset.phoneReveal === "shown" && !observer.targets.has(tile)));
@@ -882,7 +904,7 @@ test("advance-application banners share factual copy, omit unset offers and date
   const f = fixture({ html: phoneHtml });
   f.run(phoneSource);
   const banners = f.document.querySelectorAll("[data-phone-campaign]");
-  assert.equal(banners.length, 3);
+  assert.equal(banners.length, 2);
   for (const banner of banners) {
     assert.match(banner.textContent, /申込順にメールでご案内/);
     assert.match(banner.textContent, /無料/);
@@ -928,24 +950,25 @@ test("original local illustrations preserve the example, STEP cards and radio ch
       /^\/brand\/jin-mark(?:-white)?\.svg$/.test(image.getAttribute("src")) ||
       /^\/ja\/phone\/img\/(?:hero(?:-800)?|scene-(?:reserve|callback|inquiry)|steps)\.webp$/.test(image.getAttribute("src"))));
     assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
-    assert.equal(document.querySelector(".phone-header").querySelector("img").getAttribute("src"), "/brand/jin-mark.svg");
+    assert.equal(document.querySelector(".phone-header").querySelector("img").getAttribute("src"), "/brand/jin-mark-white.svg");
   }
   const f = fixture({ html: phoneHtml });
   const visual = f.document.querySelector(".phone-call-visual");
-  assert.ok(visual.children.some(child => child.tagName === "FIGCAPTION"));
+  assert.equal(visual.querySelector("figcaption"), null);
+  assert.match(f.document.querySelector(".phone-hero").textContent, /番号は例です/);
   assert.match(visual.querySelector("strong").textContent, /050-0000-0000.*例/);
   const script = f.get("call-example").querySelector(".phone-transcript");
   assert.equal(script.querySelectorAll("div").length, 6);
   assert.match(script.textContent, /AI アシスタントです/);
   assert.match(f.get("call-example").textContent, /満席/);
-  assert.equal(f.document.querySelector(".phone-hero-facts").tagName, "UL");
-  assert.equal(f.document.querySelector(".phone-hero-facts").querySelectorAll("li").length, 3);
+  assert.equal(f.document.querySelector(".phone-hero-facts"), null);
+  assert.equal(f.document.querySelector(".phone-hero-offer"), null);
+  assert.equal(f.document.querySelector(".phone-bubble"), null);
   const steps = f.document.querySelector(".phone-connection");
   assert.equal(steps.querySelectorAll("li").length, 3);
   assert.equal(steps.querySelectorAll(".phone-source").length, 0);
   assert.equal(steps.querySelectorAll("img").length, 0);
-  assert.deepEqual(steps.querySelectorAll(".phone-step-label").map(label => label.textContent.replace("STEP", "")), ["01", "02", "03"]);
-  assert.ok(steps.querySelectorAll(".phone-step-label").every(label => label.querySelector("small").textContent === "STEP"));
+  assert.deepEqual(steps.querySelectorAll(".phone-step-label").map(label => label.textContent), ["01", "02", "03"]);
   assert.equal(f.get("how").querySelectorAll("img").length, 1);
   assert.equal(f.get("how").querySelector("img").getAttribute("src"), "/ja/phone/img/steps.webp");
   assert.equal(f.document.querySelectorAll("img").filter(image =>
@@ -1104,7 +1127,7 @@ test("automatic promotions preserve keyboard focus and reduced motion while manu
   assert.equal(exit.document.activeElement, exit.get("tab-reserve"));
 });
 
-test("pricing keeps the decision table and adds plans only in confirmed or local preview mode", () => {
+test("pricing keeps the two decision lists and adds plans only in confirmed or local preview mode", () => {
   const f = fixture({ html: phoneHtml, query: "?pricing=preview" });
   f.run(phoneSource);
   assert.match(f.get("pricing-heading").textContent, /いま決まっていること/);
@@ -1113,7 +1136,10 @@ test("pricing keeps the decision table and adds plans only in confirmed or local
   const live = fixture({ html: phoneHtml, host: "jinai.md" });
   live.run(phoneSource);
   assert.match(live.get("pricing-heading").textContent, /これから決まること/);
-  assert.equal(live.get("pricing").querySelector(".phone-facts-table").querySelectorAll("th").length, 2);
+  const facts = live.get("pricing").querySelector(".phone-facts-list");
+  assert.equal(facts.querySelector("#facts-known").tagName, "H3");
+  assert.equal(facts.querySelector("#facts-pending").tagName, "H3");
+  assert.equal(facts.querySelectorAll("ul").length, 2);
   assert.equal(live.get("pricing").textContent.split("料金は提供開始前にメールでご案内します。").length - 1, 1);
 });
 
@@ -1143,7 +1169,7 @@ test("quiz results keep application controls outside scrollable copy and reset t
   }
 });
 
-test("five contextual primary CTAs and three click-only quiz entries preserve attribution", async () => {
+test("five primary CTAs and three click-only quiz entries preserve attribution without repeated context boxes", async () => {
   const f = fixture({ html: phoneHtml, width: 375 });
   passHero(f);
   f.run(phoneSource);
@@ -1154,8 +1180,9 @@ test("five contextual primary CTAs and three click-only quiz entries preserve at
     assert.equal(link.href, `/ja/phone/apply/?from=${source}`);
     assert.equal(link.classList.contains("btn-p"), true);
     assert.match(link.textContent, /無料で先行申込する/);
-    assert.ok(link.parent.querySelector("p"));
+    assert.equal(link.classList.contains("btn-xl"), ["hero", "final"].includes(source));
   }
+  assert.match(f.document.querySelector(".phone-hero-actions").textContent, /お支払い・本人確認は提供開始後/);
   assert.equal(f.get("phone-sticky").querySelectorAll("a").length, 1);
   assert.equal(f.get("phone-sticky").querySelector("[data-quiz-open]"), null);
   await f.get("consider").querySelector("[data-quiz-open]").dispatch("click");

@@ -2106,7 +2106,7 @@ check(/heroAiNames:\s*\[\s*"AI"/.test(phoneConfig) &&
   phoneClient.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
   phoneClient.includes('word.textContent = "AI"') && phoneClient.includes("clearRotation();") &&
   phoneStyles.includes("@media (prefers-reduced-motion: no-preference)"),
-  "Round 8 must keep static and accessible AI hero copy, an editable AI-first name list, the support caveat and reduced-motion-safe rotation.");
+  "Jin Phone must keep static and accessible AI hero copy, an editable AI-first name list, the support caveat and reduced-motion-safe rotation.");
 const phoneIllustrations = new Map([
   ["hero.webp", [1600, 1195]],
   ["hero-800.webp", [800, 598]],
@@ -2189,21 +2189,25 @@ for (const id of ["final-cta", "quiz-intro", "quiz-result", "phone-exit"]) {
     `Jin Phone ${id} must reuse the home or callback illustration, never a stock photo.`);
 }
 const phonePalette = new Map([
-  ["--phone-paper", "#FFF8EF"], ["--phone-white", "#FFFFFF"], ["--phone-ink", "#211D18"],
-  ["--phone-muted", "#6A6258"], ["--phone-pale", "#FCEBDD"], ["--phone-art", "#FBF3EA"],
-  ["--accent", "#D9480F"], ["--accent-strong", "#B23A0A"],
-  ["--phone-yellow", "#FFD43B"], ["--phone-marker", "#FFE08A"]
+  ["--phone-bg", "#0A0A0B"], ["--phone-section", "#121214"],
+  ["--phone-surface", "#161618"], ["--phone-surface-high", "#1E1E21"],
+  ["--phone-line", "#2C2C30"], ["--phone-text", "#F4F2EE"],
+  ["--phone-muted", "#A9A49C"], ["--phone-art", "#FBF3EA"],
+  ["--phone-white", "#FFFFFF"], ["--phone-ink", "#111"],
+  ["--accent", "#E0703F"], ["--accent-strong", "#E8875B"], ["--phone-hover", "#C95F31"]
 ]);
 const phonePageVariables = phoneStyles.match(/\.phone-page\s*\{([^}]+)\}/)?.[1] || "";
 check([...phonePalette].every(([name, value]) => phonePageVariables.includes(`${name}: ${value};`)) &&
-  [...phoneStyles.matchAll(/#[0-9a-f]{6}\b/gi)].every(([value]) => [...phonePalette.values()].includes(value)),
-  "Jin Phone must define and use the Round 7 palette and matching illustration cream in its scoped stylesheet.");
-check(/\.phone-page \.phone-header\s*\{[^}]*background: var\(--phone-white\);[^}]*color: var\(--phone-ink\);/.test(phoneStyles) &&
-  /\.phone-hero\s*\{[^}]*background: var\(--accent\);/.test(phoneStyles) &&
+  [...phoneStyles.matchAll(/#[0-9a-f]{3,6}\b/gi)].every(([value]) => [...phonePalette.values()].includes(value)) &&
+  !/phone-yellow|phone-pale|phone-paper|phone-float 6s|phone-arrow/.test(phoneStyles),
+  "Jin Phone must use the scoped Round 9 black and single-orange palette, with cream only for illustrations, and no looping CTA/illustration motion.");
+check(/\.phone-page \.phone-header\s*\{[^}]*background: var\(--phone-bg\);[^}]*color: var\(--phone-text\);/.test(phoneStyles) &&
+  /\.phone-hero\s*\{[^}]*background: var\(--phone-bg\);/.test(phoneStyles) &&
+  phonePages.every(([, source]) => /<header\b[\s\S]*?src="\/brand\/jin-mark-white\.svg"/.test(source)) &&
   /\.phone-illustration\s*\{[^}]*height: auto;[^}]*object-fit: contain;[^}]*background: var\(--phone-art\);[^}]*border: 0;/.test(phoneStyles) &&
   !/object-fit:\s*cover|aspect-ratio:|Mincho|writing-mode:/.test(phoneStyles) &&
   !/\.phone-hero-grid\s*\{[^}]*max-width: none;|\.phone-call-visual\s*\{[^}]*margin-inline: -/.test(phoneStyles),
-  "Jin Phone must use its orange campaign hero and whole unframed illustrations, without Mincho or vertical copy.");
+  "Jin Phone must use its black hero and white header mark, with whole unframed illustrations, without Mincho or vertical copy.");
 const phoneConnection = phoneHtml.match(/<ol class="phone-connection">([\s\S]*?)<\/ol>/)?.[1] || "";
 const phoneHowSection = phoneHtml.match(/<section\b[^>]*id="how"[\s\S]*?<\/section>/)?.[0] || "";
 check(phoneHtml.includes('class="phone-number-card"') &&
@@ -2214,7 +2218,7 @@ check(phoneHtml.includes('class="phone-number-card"') &&
   count(phoneHtml, /src="\/ja\/phone\/img\/steps\.webp"/g) === 1 &&
   phoneHowSection.includes('src="/ja/phone/img/steps.webp"') &&
   ["01", "02", "03"].every(number => phoneConnection.includes(`>${number}</span>`)),
-  "Jin Phone must retain its labelled number and example transcript, with one wide illustration accompanying three STEP cards.");
+  "Jin Phone must retain its labelled number and example transcript, with one wide illustration accompanying three numbered steps.");
 for (const id of ["numbers", "scenes", "call-example", "how", "features", "safety", "pricing", "application-flow", "faq", "consider", "final-cta"]) {
   check(phoneHtml.includes(`id="${id}"`), `Jin Phone must retain its ${id} section.`);
 }
@@ -2254,12 +2258,14 @@ check(count(phoneHtml, /<details\b/g) === 7 && count(phoneHtml, /<details open>/
   "Jin Phone must retain FAQ, accessible dismissible dialogs, seven-day suppression and reduced-motion behavior.");
 const phoneMain = phoneHtml.match(/<main\b[\s\S]*?<\/main>/)?.[0] || "";
 check(count(phoneMain, /<a\b[^>]*data-cta=/g) === 5 &&
-  count(phoneMain, /data-phone-campaign\b/g) === 3 &&
+  count(phoneMain, /data-phone-campaign\b/g) === 2 &&
   !phoneClient.includes("sectionApplications.some(visible)") &&
   !phoneClient.includes("openDialog(quiz);") &&
   phoneClient.includes('readStorage("localStorage", exitKey)') &&
-  phoneHtml.includes('id="safety"') && !phoneHtml.includes("phone-dark"),
-  "Round 7 requires five primary application CTAs, three banners, a persistent sticky bar, click-only diagnosis, seven-day exit suppression and pale safety.");
+  phoneHtml.includes('class="phone-safety-columns"') &&
+  phoneHtml.includes('class="phone-facts-list"') &&
+  !/phone-hero-offer|phone-hero-facts|phone-bubble|phone-campaign-compact/.test(phoneHtml),
+  "Round 9 requires five primary application CTAs, two dark bands, a decluttered hero, plain safety/facts lists, a persistent sticky bar, click-only diagnosis and seven-day exit suppression.");
 check(phoneFormClient.includes("crypto.randomUUID()") && phoneFormClient.includes("20000") &&
   phoneFormClient.includes('post("phone-apply"') && phoneFormClient.includes('post("phone-checkout"') &&
   phoneFormClient.includes('url.hostname === "checkout.stripe.com"') &&

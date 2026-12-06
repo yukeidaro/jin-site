@@ -440,7 +440,6 @@
   let rotationTimer;
   let swapTimer;
   let scales = [];
-  let widths = [];
   function fitNames() {
     const measure = document.createElement("span");
     measure.className = "phone-ai-measure";
@@ -452,10 +451,9 @@
       return Math.max(1, measure.getBoundingClientRect().width);
     });
     scales = natural.map(value => Math.min(1, width / value));
-    widths = natural.map(value => Math.ceil(Math.min(width, value)));
     measure.remove();
     word.style.setProperty("--phone-ai-scale", String(scales[nameIndex]));
-    slot.style.width = widths[nameIndex] + "px";
+    slot.style.width = Math.min(width, Math.max(...natural)) + "px";
   }
   function clearRotation() {
     clearTimeout(rotationTimer);
@@ -471,7 +469,6 @@
         nameIndex = (nameIndex + 1) % names.length;
         word.textContent = names[nameIndex];
         word.style.setProperty("--phone-ai-scale", String(scales[nameIndex]));
-        slot.style.width = widths[nameIndex] + "px";
         word.dataset.phase = "in";
         scheduleRotation();
       }, 180);
@@ -517,9 +514,9 @@
   let revealObserver;
   if (typeof IntersectionObserver === "function" && !motionPreference.matches) {
     const targets = [...document.querySelectorAll(
-      ".phone-section .phone-card, .phone-number-tiles > li, .phone-connection > li, .phone-safety-list > li, " +
+      ".phone-request, .phone-call-result, .phone-number-tiles > li, .phone-connection > li, .phone-safety-list > li, " +
       ".phone-application-flow > li, .phone-section tbody > tr, .phone-tabs > a, .phone-faq details, " +
-      ".phone-cannot, .phone-failure-example, .phone-requirements, .phone-steps-art, .phone-transcript > div"
+      ".phone-facts-list li, .phone-cannot, .phone-failure-example, .phone-requirements, .phone-steps-art, .phone-transcript > div"
     )];
     revealObserver = new IntersectionObserver(entries => {
       const groups = new Map();
@@ -588,7 +585,6 @@
       nameIndex = 0;
       word.textContent = "AI";
       word.style.setProperty("--phone-ai-scale", String(scales[0]));
-      slot.style.width = widths[0] + "px";
       revealObserver?.disconnect();
       document.querySelectorAll("[data-phone-reveal]").forEach(target => { target.dataset.phoneReveal = "shown"; });
       settleMotion();

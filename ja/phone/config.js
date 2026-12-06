@@ -2,7 +2,7 @@ window.JIN_PHONE_CONFIG = {
   apiBase: "https://vkfqeyjtrrliutruhdnh.supabase.co/functions/v1",
   pricingConfirmed: false,
   // 表示する名前はここで追加・削除できます。提供開始時の対応を示す一覧ではありません。
-  heroAiNames: ["AI", "ChatGPT", "Claude", "Gemini", "Muse"],
+  heroAiNames: ["AI", "Muse", "Grok Bot", "OpenClaw", "Claude", "ChatGPT", "Gemini"],
   plans: [
     { id: "standard", name: "スタンダード", monthlyYenTaxIncluded: 0, includes: ["050 番号 1つ", "AI による発信と着信", "通話の文字起こしと履歴"], notes: [] }
   ],
