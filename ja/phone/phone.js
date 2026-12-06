@@ -19,7 +19,7 @@
     const params = new URLSearchParams(location.search);
     if (params.get("canceled") === "1") {
       document.getElementById("welcome-heading").textContent = "お支払いは完了していません";
-      document.getElementById("welcome-message").textContent = "先行申込は受け付け済みです。お支払いの方法は、メールであらためてご案内します。";
+      document.getElementById("welcome-message").textContent = "先行申込は受け付け済みです。\nお支払いの方法は、メールであらためてご案内します。";
       document.getElementById("welcome-apply").hidden = true;
       document.title = "お支払いは完了していません | Jin Phone";
     } else if (params.get("session_id")?.trim()) {

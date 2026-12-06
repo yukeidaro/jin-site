@@ -706,7 +706,7 @@ test("quiz result includes both choices and forwards only permitted selections",
   assert.equal(f.get("quiz-progress").textContent, "結果");
   assert.match(f.get("quiz-result-title").textContent, /折り返し/);
   assert.equal(f.get("quiz-result-title").querySelectorAll(".ja-phrase").length, 2);
-  assert.equal(f.get("quiz-result-copy").querySelector("img").getAttribute("src"), "/ja/phone/img/scene-callback.webp");
+  assert.equal(f.get("quiz-result-copy").querySelector("img"), null);
   const url = new URL(f.get("quiz-apply").href, f.location);
   assert.deepEqual([...url.searchParams], [["from", "quiz"], ["use", "callback"], ["ai", "gemini"]]);
 });
@@ -946,7 +946,7 @@ test("original local illustrations preserve the example, STEP cards and radio ch
   const f = fixture({ html: phoneHtml });
   const visual = f.document.querySelector(".phone-call-visual");
   assert.equal(visual.querySelector("figcaption"), null);
-  assert.match(f.document.querySelector(".phone-hero").textContent, /番号は例です/);
+  assert.match(f.document.querySelector(".phone-hero").textContent, /現在は提供開始前です/);
   assert.match(visual.querySelector("strong").textContent, /050-0000-0000.*例/);
   const script = f.get("call-example").querySelector(".phone-transcript");
   assert.equal(script.querySelectorAll("div").length, 6);
@@ -966,12 +966,7 @@ test("original local illustrations preserve the example, STEP cards and radio ch
     image.getAttribute("src") === "/ja/phone/img/steps.webp").length, 1);
   assert.equal((phoneHtml.match(/Jin Phone の仕様です/g) || []).length, 1);
   for (const id of ["final-cta", "quiz-intro"]) assert.equal(f.get(id).querySelectorAll("img").length, 0);
-  for (const [id, image] of [
-    ["quiz-result", "scene-callback"], ["phone-exit", "scene-callback"]
-  ]) {
-    assert.equal(f.get(id).querySelectorAll(".phone-illustration").length, 1);
-    assert.equal(f.get(id).querySelector(".phone-illustration").getAttribute("src"), `/ja/phone/img/${image}.webp`);
-  }
+  for (const id of ["quiz-result", "phone-exit"]) assert.equal(f.get(id).querySelectorAll("img").length, 0);
   const choices = f.document.querySelectorAll(".phone-quiz-choices");
   assert.ok(choices.every(group => group.querySelectorAll("svg").length === 0));
   assert.ok(choices.every(group => group.querySelectorAll("label").every(label =>
@@ -989,7 +984,7 @@ test("illustrations retain their intrinsic dimensions, descriptive Japanese alte
     ["steps", [1800, 764, /左から.*本人確認.*カード.*番号.*スマートフォン.*AI.*電話/]]
   ]);
   const images = f.document.querySelectorAll(".phone-illustration");
-  assert.equal(images.length, 7);
+  assert.equal(images.length, 5);
   for (const image of images) {
     const name = image.getAttribute("src").match(/\/([a-z0-9-]+)\.webp$/)?.[1];
     assert.ok(illustrations.has(name), `unapproved illustration: ${image.getAttribute("src")}`);
@@ -1118,17 +1113,17 @@ test("scroll preserves keyboard focus and reduced motion while manual diagnosis 
 test("pricing keeps the two decision lists and adds plans only in confirmed or local preview mode", () => {
   const f = fixture({ html: phoneHtml, query: "?pricing=preview" });
   f.run(phoneSource);
-  assert.match(f.get("pricing-heading").textContent, /いま決まっていること/);
+  assert.equal(f.get("pricing-heading").textContent, "先行申込について");
   assert.equal(f.get("pricing-pending-note"), null);
   assert.match(f.get("main").querySelector('a[data-cta="how"]').textContent, /無料/);
   const live = fixture({ html: phoneHtml, host: "jinai.md" });
   live.run(phoneSource);
-  assert.match(live.get("pricing-heading").textContent, /これから決まること/);
+  assert.equal(live.get("pricing-heading").textContent, "先行申込について");
   const facts = live.get("pricing").querySelector(".phone-facts-list");
   assert.equal(facts.querySelector("#facts-known").tagName, "H3");
   assert.equal(facts.querySelector("#facts-pending").tagName, "H3");
   assert.equal(facts.querySelectorAll("ul").length, 2);
-  assert.equal(live.get("pricing").textContent.split("料金は提供開始前にメールでご案内します。").length - 1, 1);
+  assert.equal(live.get("phone-pricing").textContent, "");
 });
 
 test("quiz results keep application controls outside scrollable copy and reset that copy", async () => {

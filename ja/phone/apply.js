@@ -82,7 +82,7 @@
     const data = values();
     const messages = {
       name: data.name && data.name.length <= 100 ? "" : "お名前を入力してください。",
-      email: data.email && data.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) ? "" : "メールアドレスを正しく入力してください。",
+      email: data.email && data.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) ? "" : "メールアドレスを確認してください。",
       useCase: Object.hasOwn(settings.useCases, data.useCase) ? "" : "任せたい電話を選んでください。",
       aiTool: Object.hasOwn(settings.aiTools, data.aiTool) ? "" : "使っている AI を選んでください。",
       plan: !settings.pricingConfirmed || settings.plans.some(plan => plan.id === data.plan) ? "" : "プランを選んでください。",

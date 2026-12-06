@@ -2186,8 +2186,8 @@ for (const name of ["reserve", "callback", "inquiry"]) {
 }
 for (const id of ["quiz-result", "phone-exit"]) {
   const section = phoneHtml.slice(phoneHtml.indexOf(`id="${id}"`)).split(/<\/(?:section|dialog)>/)[0];
-  check(/<img\b[^>]*src="\/ja\/phone\/img\/scene-callback\.webp"/.test(section),
-    `Jin Phone ${id} must reuse the callback illustration, never a stock photo.`);
+  check(!/<img\b/.test(section),
+    `Round 11 keeps Jin Phone ${id} focused on its text and actions, without illustrations.`);
 }
 check(count(phoneHtml, /src="\/ja\/phone\/img\/hero(?:-800)?\.webp"/g) === 1 &&
   !/<section\b[^>]*id="final-cta"[\s\S]*?<img\b[\s\S]*?<\/section>/.test(phoneHtml),
