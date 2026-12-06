@@ -125,9 +125,6 @@
       tab.tabIndex = position === index ? 0 : -1;
       panels[position].hidden = position !== index;
     });
-    document.getElementById("scene-cta-context").textContent = [
-      "予約の電話を任せたい方へ", "折り返しの電話を任せたい方へ", "問い合わせの電話を任せたい方へ"
-    ][index];
     if (focus) tabs[index].focus();
     selectedPanel = panels[index];
   }
@@ -152,29 +149,22 @@
   const header = document.querySelector(".phone-header");
   const heroSection = document.querySelector(".phone-hero");
   const footer = document.querySelector("footer");
-  const final = document.getElementById("final-cta");
-  const faq = document.getElementById("faq");
   const sectionApplications = [...document.getElementById("main").querySelectorAll("a[data-cta]")]
     .filter(link => link !== hero);
   const sticky = document.getElementById("phone-sticky");
-  const float = document.getElementById("phone-float");
+  const headerApplication = document.querySelector('a[data-cta="header"]');
   const quiz = document.getElementById("phone-quiz");
   const exit = document.getElementById("phone-exit");
-  const dismissKey = "jin-phone-dismiss-until";
   const quizKey = "jin-phone-quiz-seen";
   const exitKey = "jin-phone-exit-seen";
   const dialogsAvailable = typeof quiz.showModal === "function";
-  let dismissedUntil = 0;
   let quizSeen = false;
   let exitUntil = 0;
   let activeDialog = null;
   let returnFocus = null;
   let previousBodyStyles;
   let dialogScrollY;
-  let automaticTimer;
   let keyboardNavigation = false;
-  let automaticPrompt = false;
-  const arrivedAt = Date.now();
   const canMoveFocus = () => document.activeElement === document.body && !keyboardNavigation &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.addEventListener("keydown", event => {
@@ -190,34 +180,23 @@
     try { window[storageName].setItem(key, value); }
     catch (error) { console.warn("Jin Phone cannot save promotion preferences.", error); }
   }
-  dismissedUntil = Number(readStorage("localStorage", dismissKey)) || 0;
   quizSeen = readStorage("sessionStorage", quizKey) === "1";
   exitUntil = Number(readStorage("localStorage", exitKey)) || 0;
   const exitSeen = () => exitUntil > Date.now();
-  const dismissed = () => dismissedUntil > Date.now();
   const visible = element => {
     if (!element.getClientRects().length) return false;
     const rect = element.getBoundingClientRect();
     return rect.bottom > header.getBoundingClientRect().bottom && rect.top < window.innerHeight;
   };
   function updatePromotions() {
+    const desktop = matchMedia("(min-width: 960px)").matches;
+    headerApplication.hidden = !desktop;
     const heroPassed = heroSection.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom;
-    const finalVisible = visible(final);
-    const faqReached = faq.getBoundingClientRect().top < window.innerHeight;
     const footerReached = footer.getBoundingClientRect().top < window.innerHeight;
-    sticky.hidden = !heroPassed || footerReached || activeDialog !== null;
-    float.dataset.prompt = String(automaticPrompt);
-    float.hidden = !dialogsAvailable || dismissed() || !heroPassed || !automaticPrompt ||
-      faqReached || finalVisible || footerReached || activeDialog !== null;
-  }
-  function dismissPromotions() {
-    dismissedUntil = Date.now() + 7 * 24 * 60 * 60 * 1000;
-    writeStorage("localStorage", dismissKey, String(dismissedUntil));
-    clearTimeout(automaticTimer);
-    updatePromotions();
+    sticky.hidden = desktop || !heroPassed || footerReached || sectionApplications.some(visible) || activeDialog !== null;
   }
   function openDialog(dialog, manual = false) {
-    if (!dialogsAvailable || activeDialog || (!manual && dismissed()) || document.hidden) return;
+    if (!dialogsAvailable || activeDialog || document.hidden) return;
     if (dialog === quiz && manual && !document.getElementById("quiz-result").hidden) restartQuiz(false);
     activeDialog = dialog;
     returnFocus = document.activeElement;
@@ -237,7 +216,6 @@
       exitUntil = Date.now() + 7 * 24 * 60 * 60 * 1000;
       writeStorage("localStorage", exitKey, String(exitUntil));
     }
-    clearTimeout(automaticTimer);
     dialog.showModal();
     dialog.querySelector("[data-close]").focus();
     updatePromotions();
@@ -272,12 +250,7 @@
       if (returnFocus?.isConnected && returnFocus.getClientRects().length) returnFocus.focus({ preventScroll: true });
       else hero.focus({ preventScroll: true });
     });
-    dialog.querySelectorAll("a[data-cta]").forEach(link => link.addEventListener("click", dismissPromotions));
   }
-  document.getElementById("float-close").addEventListener("click", () => {
-    dismissPromotions();
-    (sticky.hidden ? hero : sticky.querySelector("a")).focus({ preventScroll: true });
-  });
   document.querySelectorAll("[data-quiz-open]").forEach(button => {
     button.hidden = !dialogsAvailable;
     button.addEventListener("click", () => openDialog(quiz, true));
@@ -378,12 +351,6 @@
     resultTitle.focus({ preventScroll: true });
   });
 
-  function autoQuiz() {
-    if (!quizSeen && !exitSeen() && !dismissed() && !document.hidden) {
-      automaticPrompt = true;
-      updatePromotions();
-    }
-  }
   let scheduled = false;
   window.addEventListener("scroll", () => {
     if (scheduled) return;
@@ -391,45 +358,32 @@
     requestAnimationFrame(() => {
       scheduled = false;
       updatePromotions();
-      const available = document.documentElement.scrollHeight - window.innerHeight;
-      if (available > 0 && window.scrollY / available >= 0.35) autoQuiz();
     });
   }, { passive: true });
   window.addEventListener("resize", updatePromotions);
   if (typeof IntersectionObserver === "function") {
     const observer = new IntersectionObserver(updatePromotions);
-    [heroSection, footer, final, faq, ...sectionApplications].forEach(element => observer.observe(element));
+    [heroSection, footer, ...sectionApplications].forEach(element => observer.observe(element));
   }
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && Date.now() - arrivedAt >= 25000) autoQuiz();
-  });
   document.addEventListener("mouseout", event => {
-    if (!event.relatedTarget && event.clientY <= 0 && matchMedia("(min-width: 961px) and (hover: hover) and (pointer: fine)").matches &&
-        !quizSeen && !exitSeen() && !dismissed()) {
-      if (canMoveFocus()) openDialog(exit);
-      else {
-        automaticPrompt = true;
-        updatePromotions();
-      }
+    if (!event.relatedTarget && event.clientY <= 0 && matchMedia("(min-width: 960px) and (hover: hover) and (pointer: fine)").matches &&
+        !quizSeen && !exitSeen() && canMoveFocus()) {
+      openDialog(exit);
     }
   });
   window.addEventListener("storage", event => {
-    if (event.key === dismissKey) {
-      dismissedUntil = Number(event.newValue) || 0;
-      if (dismissed() && activeDialog) closeDialog(activeDialog);
-      updatePromotions();
-    }
     if (event.key === exitKey) exitUntil = Number(event.newValue) || 0;
   });
-  if (dialogsAvailable) {
-    automaticTimer = setTimeout(autoQuiz, 25000);
-  } else {
+  if (!dialogsAvailable) {
     console.warn("Jin Phone promotional dialogs are unavailable in this browser.");
   }
   updatePromotions();
 
   const word = document.querySelector("[data-hero-ai-name]");
   const slot = word.parentElement;
+  const headline = document.getElementById("hero-heading");
+  const keyword = document.querySelector(".phone-hero-keyword");
+  const suffix = document.querySelector(".phone-hero-suffix");
   const names = settings.heroAiNames;
   if (!Array.isArray(names) || names[0] !== "AI" || names.some(name => typeof name !== "string" || !name.trim())) {
     throw new Error("Jin Phone heroAiNames must start with AI and contain nonempty names.");
@@ -439,21 +393,32 @@
   let nameIndex = 0;
   let rotationTimer;
   let swapTimer;
-  let scales = [];
+  let widths = [];
+  function setName() {
+    word.textContent = names[nameIndex];
+    slot.style.width = widths[nameIndex] + "px";
+  }
   function fitNames() {
+    headline.style.fontSize = "";
+    keyword.classList.remove("phone-name-wrap");
     const measure = document.createElement("span");
     measure.className = "phone-ai-measure";
     slot.append(measure);
-    slot.style.width = "";
-    const width = slot.getBoundingClientRect().width;
-    const natural = names.map(name => {
+    const measureNames = () => names.map(name => {
       measure.textContent = name;
       return Math.max(1, measure.getBoundingClientRect().width);
     });
-    scales = natural.map(value => Math.min(1, width / value));
+    widths = measureNames();
+    const available = keyword.getBoundingClientRect().width;
+    const required = Math.max(...widths) + suffix.getBoundingClientRect().width;
+    if (required > available) {
+      const size = parseFloat(getComputedStyle(headline).fontSize);
+      headline.style.fontSize = `${size * Math.max(.85, available / required)}px`;
+      widths = measureNames();
+      keyword.classList.toggle("phone-name-wrap", Math.max(...widths) + suffix.getBoundingClientRect().width > available + .5);
+    }
     measure.remove();
-    word.style.setProperty("--phone-ai-scale", String(scales[nameIndex]));
-    slot.style.width = Math.min(width, Math.max(...natural)) + "px";
+    setName();
   }
   function clearRotation() {
     clearTimeout(rotationTimer);
@@ -467,8 +432,7 @@
       swapTimer = setTimeout(() => {
         if (!moving()) return;
         nameIndex = (nameIndex + 1) % names.length;
-        word.textContent = names[nameIndex];
-        word.style.setProperty("--phone-ai-scale", String(scales[nameIndex]));
+        setName();
         word.dataset.phase = "in";
         scheduleRotation();
       }, 180);
@@ -583,8 +547,7 @@
     clearRotation();
     if (motionPreference.matches) {
       nameIndex = 0;
-      word.textContent = "AI";
-      word.style.setProperty("--phone-ai-scale", String(scales[0]));
+      setName();
       revealObserver?.disconnect();
       document.querySelectorAll("[data-phone-reveal]").forEach(target => { target.dataset.phoneReveal = "shown"; });
       settleMotion();

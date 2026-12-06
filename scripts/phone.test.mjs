@@ -150,8 +150,11 @@ function documentFixture(html) {
       return [this.rect];
     }
     getBoundingClientRect() {
-      const width = this.className === "phone-ai-slot" ? 112 :
-        this.className === "phone-ai-measure" ? this.textContent.length * 22 :
+      const headline = this.closest("#hero-heading");
+      const size = parseFloat(headline?.style.fontSize || headline?.baseFontSize || 48);
+      const width = this.className === "phone-ai-slot" ? parseFloat(this.style.width || this.textContent.length * size * 22 / 48) :
+        this.className === "phone-ai-measure" ? this.textContent.length * size * 22 / 48 :
+          this.className === "phone-hero-suffix" ? size * 6 :
           this.className === "phone-counter" ? this.textContent.length * 26 : (this.rect.right - this.rect.left);
       return { ...this.rect, width };
     }
@@ -193,6 +196,8 @@ function documentFixture(html) {
 function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false, observers = false } = {}) {
   const document = documentFixture(html);
   if (html === phoneHtml) {
+    document.getElementById("hero-heading").baseFontSize = width < 600 ? 30 : 48;
+    document.querySelector(".phone-hero-keyword").rect = { top: 100, bottom: 165, left: 0, right: width < 960 ? width - 40 : 576 };
     // Fixtures must distinguish offscreen section links from the hero action.
     document.getElementById("main").querySelectorAll("a[data-cta]").forEach(link => {
       link.rect = { top: 5000, bottom: 5100 };
@@ -227,6 +232,7 @@ function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetc
   }
   const context = vm.createContext({
     window, document, location, URL, URLSearchParams, AbortController,
+    getComputedStyle: element => ({ fontSize: element.style.fontSize || `${element.baseFontSize || 48}px` }),
     crypto: { randomUUID: () => `00000000-0000-4000-8000-${String(++sequence).padStart(12, "0")}` },
     console: { warn: (...args) => logs.push(args), error: (...args) => logs.push(args) },
     setTimeout: (work, delay) => { const id = ++sequence; timers.set(id, { work, delay }); return id; },
@@ -286,6 +292,7 @@ function passHero(f) {
   f.document.querySelector(".phone-hero").rect = { top: -900, bottom: -10 };
   f.get("hero-apply").rect = { top: -500, bottom: -400 };
 }
+const quizTrigger = f => f.document.querySelector(".phone-hero-meta").querySelector("[data-quiz-open]");
 const response = (status, data) => ({ status, json: async () => data });
 const application = { ok: true, applicationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", paymentsEnabled: false };
 
@@ -296,7 +303,7 @@ test("hero name list starts with AI; static title, heading and accessible name s
   assert.ok(names.length > 1 && names.every(name => typeof name === "string" && name.trim()));
   assert.match(configSource, /heroAiNames/);
   const staticHeading = phoneHtml.match(/<h1\b[^>]*id="hero-heading"[^>]*>([\s\S]*?)<\/h1>/)[1];
-  assert.equal(staticHeading.replace(/<[^>]*>/g, ""), "予約の電話、AI におまかせ。");
+  assert.equal(staticHeading.replace(/<[^>]*>/g, ""), "予約の電話、AIにおまかせ。");
   assert.equal(f.get("hero-heading").getAttribute("aria-label"), "予約の電話、AI におまかせ。");
   assert.match(phoneHtml, /<title>Jin Phone \| AI に、あなたの電話番号を。<\/title>/);
   assert.match(phoneHtml, /対応する AI は提供開始前にご案内します。/);
@@ -345,13 +352,13 @@ test("hero rotation cycles every configured name, pauses in hidden tabs and stop
   assert.equal(reduced.document.querySelectorAll('[data-phone-reveal="pending"]').length, 0);
 });
 
-test("owner-added free-form names fit the reserved slot without changing its width during rotation", () => {
+test("current-word slots fit on first paint and every swap, with one common type size", () => {
   const f = fixture({ html: phoneHtml });
-  f.window.JIN_PHONE.heroAiNames.push("An owner-added assistant");
   f.run(phoneSource);
   const slot = f.document.querySelector(".phone-ai-slot");
   const word = f.document.querySelector("[data-hero-ai-name]");
-  const width = slot.style.width;
+  assert.equal(slot.style.width, "44px");
+  const size = f.get("hero-heading").style.fontSize;
   for (const name of [...f.window.JIN_PHONE.heroAiNames.slice(1), "AI"]) {
     for (const delay of [2220, 180]) {
       const timer = [...f.timers].find(([, timer]) => timer.delay === delay);
@@ -360,9 +367,21 @@ test("owner-added free-form names fit the reserved slot without changing its wid
       timer[1].work();
     }
     assert.equal(word.textContent, name);
-    assert.equal(slot.style.width, width);
-    assert.ok(Number(word.style["--phone-ai-scale"]) > 0 && Number(word.style["--phone-ai-scale"]) <= 1);
+    assert.equal(parseFloat(slot.style.width), name.length * 22);
+    assert.equal(f.get("hero-heading").style.fontSize, size);
+    assert.equal(word.style["--phone-ai-scale"], undefined);
   }
+  assert.match(phoneStyles, /\.phone-ai-slot\s*\{[^}]*justify-content: flex-start;/);
+  assert.doesNotMatch(phoneStyles, /transition:\s*width/);
+});
+
+test("future oversized names use a shared size no smaller than 85%, then wrap the entire suffix", () => {
+  const f = fixture({ html: phoneHtml });
+  f.window.JIN_PHONE.heroAiNames.push("An owner-added assistant");
+  f.run(phoneSource);
+  assert.equal(parseFloat(f.get("hero-heading").style.fontSize), 48 * .85);
+  assert.equal(f.document.querySelector(".phone-hero-keyword").classList.contains("phone-name-wrap"), true);
+  assert.equal(parseFloat(f.document.querySelector(".phone-ai-slot").style.width), 44 * .85);
 });
 
 test("reveals and numeric tiles run once, keep final specifications and settle when motion is reduced", async () => {
@@ -371,7 +390,7 @@ test("reveals and numeric tiles run once, keep final specifications and settle w
   const observer = f.observed.find(observer => [...observer.targets].some(target => target.dataset.phoneReveal === "pending"));
   assert.ok(observer);
   const tiles = [...observer.targets].filter(target => target.parentElement.classList.contains("phone-number-tiles"));
-  assert.equal(tiles.length, 5);
+  assert.equal(tiles.length, 3);
   const originals = tiles.map(tile => tile.querySelector(".phone-counter")?.textContent);
   observer.callback(tiles.map(target => ({ target, isIntersecting: true })));
   assert.ok(tiles.every(tile => tile.dataset.phoneReveal === "shown" && !observer.targets.has(tile)));
@@ -608,8 +627,8 @@ test("Stripe checkout uses saved IDs; unconfigured payments and untrusted redire
   }
 });
 
-test("tabs, persistent sticky, click-only quiz, focus trap and floating-card dismissal", async () => {
-  const f = fixture({ html: phoneHtml });
+test("tabs, mobile sticky, click-only quiz, focus trap and focus restoration", async () => {
+  const f = fixture({ html: phoneHtml, width: 375 });
   passHero(f);
   f.get("final-cta").rect = { top: 5000, bottom: 6000 };
   f.run(phoneSource);
@@ -621,8 +640,9 @@ test("tabs, persistent sticky, click-only quiz, focus trap and floating-card dis
   f.window.scrollY = 1200;
   await f.window.dispatch("scroll");
   assert.notEqual(f.get("phone-quiz").open, true);
-  assert.equal(f.get("phone-float").hidden, false);
-  await f.get("float-open").dispatch("click");
+  const trigger = quizTrigger(f);
+  trigger.focus();
+  await trigger.dispatch("click");
   assert.equal(f.get("phone-quiz").open, true);
   assert.equal(f.document.documentElement.style.overflow, undefined);
   assert.equal(f.document.body.style.position, "fixed");
@@ -638,11 +658,8 @@ test("tabs, persistent sticky, click-only quiz, focus trap and floating-card dis
   assert.equal(f.document.body.classList.contains("phone-modal-open"), false);
   assert.equal(f.document.body.style.position, undefined);
   assert.equal(f.window.scrollY, 1200);
-  assert.equal(f.get("phone-float").hidden, false);
+  assert.equal(f.document.activeElement, trigger);
   assert.equal(f.window.sessionStorage.getItem("jin-phone-quiz-seen"), "1");
-  await f.get("float-close").dispatch("click");
-  const until = Number(f.window.localStorage.getItem("jin-phone-dismiss-until"));
-  assert.ok(until - Date.now() > 6.9 * 24 * 60 * 60 * 1000);
   f.get("final-cta").rect = { top: 500, bottom: 1000 };
   await f.window.dispatch("scroll");
   assert.equal(f.get("phone-sticky").hidden, false);
@@ -651,15 +668,15 @@ test("tabs, persistent sticky, click-only quiz, focus trap and floating-card dis
   assert.equal(f.get("phone-sticky").hidden, true);
 });
 
-test("timer shows only the corner card; exit intent is desktop-only and suppressed after quiz exposure", async () => {
+test("no automatic quiz card or timer; exit intent is desktop-only and suppressed after quiz exposure", async () => {
   const timed = fixture({ html: phoneHtml });
   passHero(timed);
   timed.get("final-cta").rect = { top: 5000, bottom: 6000 };
   timed.run(phoneSource);
-  [...timed.timers.values()].find(timer => timer.delay === 25000).work();
+  assert.equal([...timed.timers.values()].some(timer => timer.delay === 25000), false);
   assert.notEqual(timed.get("phone-quiz").open, true);
-  assert.equal(timed.get("phone-float").hidden, false);
-  await timed.get("float-open").dispatch("click");
+  assert.equal(timed.document.querySelectorAll("[data-quiz-open]").length, 2);
+  await quizTrigger(timed).dispatch("click");
   await timed.get("phone-quiz").dispatch("cancel");
   for (const desktop of [true, false]) {
     const f = fixture({ html: phoneHtml, desktop });
@@ -675,7 +692,7 @@ test("quiz result includes both choices and forwards only permitted selections",
   const f = fixture({ html: phoneHtml });
   f.get("final-cta").rect = { top: 5000, bottom: 6000 };
   f.run(phoneSource);
-  await f.get("float-open").dispatch("click");
+  await quizTrigger(f).dispatch("click");
   await f.get("quiz-start").dispatch("click");
   const quiz = f.get("quiz-form");
   quiz.querySelector('input[name="use"][value="callback"]').checked = true;
@@ -697,7 +714,7 @@ test("quiz result includes both choices and forwards only permitted selections",
 test("quiz can restart from its result and preserves none as a distinct application choice", async () => {
   const f = fixture({ html: phoneHtml, width: 375 });
   f.run(phoneSource);
-  await f.get("float-open").dispatch("click");
+  await quizTrigger(f).dispatch("click");
   await f.get("quiz-start").dispatch("click");
   const form = f.get("quiz-form");
   const choose = async () => {
@@ -719,45 +736,43 @@ test("quiz can restart from its result and preserves none as a distinct applicat
   assert.equal(form.querySelector('input[name="ai"]:checked'), null);
   await choose();
   await f.get("phone-quiz").dispatch("cancel");
-  await f.get("float-open").dispatch("click");
+  await quizTrigger(f).dispatch("click");
   assert.equal(f.get("quiz-result").hidden, true);
   assert.equal(f.get("quiz-intro").hidden, true);
   assert.equal(f.get("quiz-use").hidden, false);
   assert.equal(form.querySelector('input[name="use"]:checked'), null);
 });
 
-test("automatic prompts never open a modal, even alongside visible application actions", async () => {
-  for (const target of ["pricing", "final-cta", "campaign"]) {
+test("scrolling alongside application actions never opens a quiz modal", async () => {
+  for (const target of ["how", "final", "campaign"]) {
     const f = fixture({ html: phoneHtml });
     passHero(f);
-    const blocker = target === "campaign" ? f.document.querySelector('a[data-cta="campaign"]') : f.get(target);
+    const blocker = f.get("main").querySelector(`a[data-cta="${target}"]`);
     blocker.rect = { top: 400, bottom: 600 };
     f.run(phoneSource);
-    [...f.timers.values()].find(timer => timer.delay === 25000).work();
     assert.notEqual(f.get("phone-quiz").open, true, target);
     assert.equal(f.window.sessionStorage.getItem("jin-phone-quiz-seen"), null);
     blocker.rect = { top: 5000, bottom: 6000 };
     f.window.scrollY = 1200;
     await f.window.dispatch("scroll");
     assert.notEqual(f.get("phone-quiz").open, true);
-    assert.equal(f.get("phone-float").hidden, false);
   }
 });
 
-test("mobile signup stays available alongside inline CTAs until the footer", async () => {
+test("mobile signup hides the header CTA and avoids inline CTAs; desktop has no bottom bar", async () => {
   const f = fixture({ html: phoneHtml, width: 375 });
   f.run(phoneSource);
   const headerLink = f.document.querySelector(".phone-header").querySelector('a[data-cta="header"]');
-  assert.equal(headerLink.hidden, false);
+  assert.equal(headerLink.hidden, true);
   passHero(f);
   await f.window.dispatch("scroll");
-  assert.equal(headerLink.hidden, false);
+  assert.equal(headerLink.hidden, true);
   assert.equal(f.get("phone-sticky").hidden, false);
   const sectionLink = f.get("main").querySelector('a[data-cta="how"]');
   assert.equal(sectionLink.href, "/ja/phone/apply/?from=how");
   sectionLink.rect = { top: 500, bottom: 560 };
   await f.window.dispatch("scroll");
-  assert.equal(f.get("phone-sticky").hidden, false);
+  assert.equal(f.get("phone-sticky").hidden, true);
   sectionLink.rect = { top: -100, bottom: 20 };
   await f.window.dispatch("scroll");
   assert.equal(f.get("phone-sticky").hidden, false);
@@ -765,6 +780,7 @@ test("mobile signup stays available alongside inline CTAs until the footer", asy
   passHero(desktop);
   desktop.run(phoneSource);
   assert.equal(desktop.document.querySelector(".phone-header").querySelector('a[data-cta="header"]').hidden, false);
+  assert.equal(desktop.get("phone-sticky").hidden, true);
 });
 
 test("canceled checkout is neutral, retains the saved application and returns to the LP", () => {
@@ -795,69 +811,46 @@ test("one-screen application preserves entered text and succeeds on a safe retry
   assert.equal(f.get("phone-complete").hidden, false);
 });
 
-test("dismissal persists across visits, expires after seven days and backdrop clicks restore focus", async () => {
+test("backdrop clicks restore the deliberate quiz trigger without setting exit suppression", async () => {
   const f = fixture({ html: phoneHtml });
   passHero(f);
   f.get("final-cta").rect = { top: 5000, bottom: 6000 };
   f.run(phoneSource);
-  [...f.timers.values()].find(timer => timer.delay === 25000).work();
-  f.get("float-open").focus();
-  await f.get("float-open").dispatch("click");
+  const trigger = quizTrigger(f);
+  trigger.focus();
+  await trigger.dispatch("click");
   await f.get("phone-quiz").dispatch("click", { clientX: 0, clientY: 0 });
   assert.equal(f.get("phone-quiz").open, false);
-  assert.equal(f.document.activeElement, f.get("float-open"));
-  assert.equal(f.window.localStorage.getItem("jin-phone-dismiss-until"), null, "modal close does not dismiss the card");
-  await f.get("float-close").dispatch("click");
-  const until = f.window.localStorage.getItem("jin-phone-dismiss-until");
-  const revisit = fixture({ html: phoneHtml });
-  revisit.get("final-cta").rect = { top: 5000, bottom: 6000 };
-  revisit.window.localStorage.setItem("jin-phone-dismiss-until", until);
-  revisit.run(phoneSource);
-  assert.equal(revisit.get("phone-float").hidden, true);
-  [...revisit.timers.values()].find(timer => timer.delay === 25000).work();
-  assert.notEqual(revisit.get("phone-quiz").open, true);
-  const expired = fixture({ html: phoneHtml, width: 1680 });
-  passHero(expired);
-  expired.get("final-cta").rect = { top: 5000, bottom: 6000 };
-  expired.document.querySelector(".phone-hero").rect = { top: -900, bottom: -10 };
-  expired.window.localStorage.setItem("jin-phone-dismiss-until", String(Date.now() - 1));
-  expired.run(phoneSource);
-  [...expired.timers.values()].find(timer => timer.delay === 25000).work();
-  assert.equal(expired.get("phone-float").hidden, false);
+  assert.equal(f.document.activeElement, trigger);
+  assert.equal(f.window.localStorage.getItem("jin-phone-exit-seen"), null);
 });
 
-test("illustrated floating card appears after the hero at every width without stealing focus", async () => {
-  for (const width of [375, 768, 1024, 1280, 1366, 1679, 1680, 1920]) {
+test("responsive signup switches exactly at 960px without automatic prompts or focus changes", async () => {
+  for (const width of [375, 768, 959, 960, 1024, 1280, 1920]) {
     const f = fixture({ html: phoneHtml, width });
     f.get("final-cta").rect = { top: 6000, bottom: 7000 };
     f.run(phoneSource);
-    assert.equal(f.get("phone-float").hidden, true, "the illustration is unobstructed initially");
     passHero(f);
     await f.window.dispatch("scroll");
-    assert.equal(f.get("phone-float").hidden, true, "waits for a timer or scroll threshold");
-    [...f.timers.values()].find(timer => timer.delay === 25000).work();
-    assert.equal(f.get("phone-float").hidden, false);
     assert.equal(f.document.activeElement, f.document.body);
-    assert.equal(f.get("phone-float").querySelectorAll("img").length, 1);
-    assert.equal(f.get("phone-sticky").hidden, false);
-    f.get("faq").rect = { top: 700, bottom: 1600 };
-    await f.window.dispatch("resize");
-    assert.equal(f.get("phone-float").hidden, true);
-    f.get("faq").rect = { top: -1000, bottom: -200 };
+    assert.equal(f.get("phone-sticky").hidden, width >= 960);
+    assert.equal(f.document.querySelector('a[data-cta="header"]').hidden, width < 960);
+    assert.equal([...f.timers.values()].some(timer => timer.delay === 25000), false);
+    f.document.querySelector("footer").rect = { top: 700, bottom: 1600 };
     await f.window.dispatch("scroll");
-    assert.equal(f.get("phone-float").hidden, true, "the card does not return over the footer");
+    assert.equal(f.get("phone-sticky").hidden, true);
   }
 });
 
-test("sticky bar remains over section CTAs and manual diagnosis still works after card dismissal", async () => {
+test("mobile sticky yields to section CTAs, while both deliberate quiz entries remain usable", async () => {
   const f = fixture({ html: phoneHtml, width: 768 });
   passHero(f);
   f.get("final-cta").rect = { top: 6000, bottom: 7000 };
   f.run(phoneSource);
-  const pricingLink = f.get("main").querySelector('a[data-cta="pricing"]');
+  const pricingLink = f.get("main").querySelector('a[data-cta="how"]');
   pricingLink.rect = { top: 650, bottom: 714 };
   await f.window.dispatch("scroll");
-  assert.equal(f.get("phone-sticky").hidden, false);
+  assert.equal(f.get("phone-sticky").hidden, true);
   pricingLink.rect = { top: 5000, bottom: 5064 };
   await f.window.dispatch("scroll");
   assert.equal(f.get("phone-sticky").hidden, false);
@@ -866,10 +859,8 @@ test("sticky bar remains over section CTAs and manual diagnosis still works afte
   await trigger.dispatch("click");
   await f.get("phone-quiz").dispatch("cancel");
   assert.equal(f.document.activeElement, trigger);
-  await f.get("float-close").dispatch("click");
-  assert.ok(Number(f.window.localStorage.getItem("jin-phone-dismiss-until")) > Date.now());
   await trigger.dispatch("click");
-  assert.equal(f.get("phone-quiz").open, true, "dismissal suppresses automation, not a deliberate click");
+  assert.equal(f.get("phone-quiz").open, true);
   const returnLink = f.get("quiz-result").querySelector("[data-close]");
   await returnLink.dispatch("click");
   assert.equal(f.get("phone-quiz").open, false);
@@ -884,13 +875,12 @@ test("sticky bar remains over section CTAs and manual diagnosis still works afte
 test("quiz begins with an explicit start or return, then preserves the two-question funnel and dismissal", async () => {
   const f = fixture({ html: phoneHtml, width: 375 });
   f.run(phoneSource);
-  await f.get("float-open").dispatch("click");
+  await quizTrigger(f).dispatch("click");
   assert.equal(f.get("quiz-intro").hidden, false);
   assert.equal(f.get("quiz-form").hidden, true);
   await f.get("quiz-intro").querySelector("[data-close]").dispatch("click");
   assert.equal(f.get("phone-quiz").open, false);
-  assert.equal(f.window.localStorage.getItem("jin-phone-dismiss-until"), null);
-  await f.get("float-open").dispatch("click");
+  await quizTrigger(f).dispatch("click");
   await f.get("quiz-start").dispatch("click");
   assert.equal(f.get("quiz-intro").hidden, true);
   assert.equal(f.get("quiz-form").hidden, false);
@@ -900,11 +890,11 @@ test("quiz begins with an explicit start or return, then preserves the two-quest
   assert.equal(f.document.activeElement, f.get("quiz-use").querySelector("legend"));
 });
 
-test("advance-application banners share factual copy, omit unset offers and dates, and preserve attribution", async () => {
+test("one advance-application band keeps factual copy, no unset offers or dates, and attribution", async () => {
   const f = fixture({ html: phoneHtml });
   f.run(phoneSource);
   const banners = f.document.querySelectorAll("[data-phone-campaign]");
-  assert.equal(banners.length, 2);
+  assert.equal(banners.length, 1);
   for (const banner of banners) {
     assert.match(banner.textContent, /申込順にメールでご案内/);
     assert.match(banner.textContent, /無料/);
@@ -924,17 +914,18 @@ test("advance-application banners share factual copy, omit unset offers and date
   assert.equal(applicationFixture.requests[0].payload.from, "campaign");
 });
 
-test("numeric specifications use section footnotes, including the rendered preview plan", () => {
+test("numeric specifications share one source; example and preview footnotes remain local", () => {
   const f = fixture({ html: phoneHtml, query: "?pricing=preview" });
   f.run(phoneSource);
-  for (const id of ["how", "features", "safety", "pricing", "faq"]) {
+  for (const id of ["numbers", "how", "features", "safety", "pricing", "faq"]) {
     const section = f.get(id);
     const sources = section.querySelectorAll("p").filter(p => p.getAttribute("class") === "phone-source" || p.className === "phone-source");
-    assert.equal(sources.length, 1, `${id} has one source footnote`);
-    assert.match(sources[0].textContent, /Jin Phone の仕様|Jin Phone の仕様です|仮料金/);
+    assert.equal(sources.length, ["pricing", "faq"].includes(id) ? 1 : 0, `${id} has no repeated specification footnote`);
+    if (sources.length) assert.match(sources[0].textContent, /Jin Phone の仕様|仮料金/);
   }
   assert.equal(f.document.querySelector(".phone-connection").querySelectorAll(".phone-source").length, 0);
-  assert.equal(f.get("phone-float").querySelectorAll(".phone-source").length, 0);
+  assert.equal(f.document.querySelector(".phone-number-tiles").getAttribute("aria-describedby"), "phone-pricing-source");
+  assert.equal(f.document.querySelector(".phone-comparison").getAttribute("aria-describedby"), "phone-pricing-source");
   const number = f.get("phone-pricing").querySelector("strong");
   assert.equal(number.textContent, "980");
   const live = fixture({ html: phoneHtml, host: "jinai.md", query: "?pricing=preview" });
@@ -973,9 +964,9 @@ test("original local illustrations preserve the example, STEP cards and radio ch
   assert.equal(f.get("how").querySelector("img").getAttribute("src"), "/ja/phone/img/steps.webp");
   assert.equal(f.document.querySelectorAll("img").filter(image =>
     image.getAttribute("src") === "/ja/phone/img/steps.webp").length, 1);
-  assert.equal(f.get("phone-float").querySelectorAll("img").length, 1);
+  assert.equal((phoneHtml.match(/Jin Phone の仕様です/g) || []).length, 1);
+  for (const id of ["final-cta", "quiz-intro"]) assert.equal(f.get(id).querySelectorAll("img").length, 0);
   for (const [id, image] of [
-    ["final-cta", "hero-800"], ["quiz-intro", "hero-800"],
     ["quiz-result", "scene-callback"], ["phone-exit", "scene-callback"]
   ]) {
     assert.equal(f.get(id).querySelectorAll(".phone-illustration").length, 1);
@@ -998,7 +989,7 @@ test("illustrations retain their intrinsic dimensions, descriptive Japanese alte
     ["steps", [1800, 764, /左から.*本人確認.*カード.*番号.*スマートフォン.*AI.*電話/]]
   ]);
   const images = f.document.querySelectorAll(".phone-illustration");
-  assert.equal(images.length, 10);
+  assert.equal(images.length, 7);
   for (const image of images) {
     const name = image.getAttribute("src").match(/\/([a-z0-9-]+)\.webp$/)?.[1];
     assert.ok(illustrations.has(name), `unapproved illustration: ${image.getAttribute("src")}`);
@@ -1076,7 +1067,7 @@ test("correcting a field clears only its own error without moving focus", async 
 test("quiz errors are associated with each radio group and clear when corrected", async () => {
   const f = fixture({ html: phoneHtml });
   f.run(phoneSource);
-  await f.get("float-open").dispatch("click");
+  await quizTrigger(f).dispatch("click");
   await f.get("quiz-start").dispatch("click");
   await f.get("quiz-next").dispatch("click");
   assert.equal(f.get("quiz-use").getAttribute("aria-describedby"), "quiz-error");
@@ -1099,7 +1090,7 @@ test("quiz errors are associated with each radio group and clear when corrected"
   assert.match(f.get("quiz-suggestion").textContent, /Claude とつなぐ手順/);
 });
 
-test("automatic promotions preserve keyboard focus and reduced motion while manual diagnosis remains available", async () => {
+test("scroll preserves keyboard focus and reduced motion while manual diagnosis remains available", async () => {
   for (const mode of ["focused", "keyboard", "reduced"]) {
     const f = fixture({ html: phoneHtml, width: 375, reducedMotion: mode === "reduced" });
     f.document.querySelector(".phone-hero").rect = { top: -900, bottom: -10 };
@@ -1108,15 +1099,12 @@ test("automatic promotions preserve keyboard focus and reduced motion while manu
     if (mode === "focused") f.get("tab-reserve").focus();
     if (mode === "keyboard") await f.document.dispatch("keydown", { key: "Tab" });
     const before = f.document.activeElement;
-    [...f.timers.values()].find(timer => timer.delay === 25000).work();
     f.window.scrollY = 1200;
     await f.window.dispatch("scroll");
     assert.notEqual(f.get("phone-quiz").open, true, mode);
     assert.equal(f.document.activeElement, before);
-    assert.equal(f.get("phone-float").hidden, false);
-    assert.equal(f.get("phone-float").dataset.prompt, "true");
     assert.equal(f.window.sessionStorage.getItem("jin-phone-quiz-seen"), null);
-    await f.get("float-open").dispatch("click");
+    await quizTrigger(f).dispatch("click");
     assert.equal(f.get("phone-quiz").open, true);
   }
   const exit = fixture({ html: phoneHtml, desktop: true });
@@ -1132,7 +1120,7 @@ test("pricing keeps the two decision lists and adds plans only in confirmed or l
   f.run(phoneSource);
   assert.match(f.get("pricing-heading").textContent, /いま決まっていること/);
   assert.equal(f.get("pricing-pending-note"), null);
-  assert.match(f.get("main").querySelector('a[data-cta="pricing"]').textContent, /無料/);
+  assert.match(f.get("main").querySelector('a[data-cta="how"]').textContent, /無料/);
   const live = fixture({ html: phoneHtml, host: "jinai.md" });
   live.run(phoneSource);
   assert.match(live.get("pricing-heading").textContent, /これから決まること/);
@@ -1147,7 +1135,7 @@ test("quiz results keep application controls outside scrollable copy and reset t
   for (const use of ["reserve", "callback", "inquiry", "undecided"]) {
     const f = fixture({ html: phoneHtml, width: 375 });
     f.run(phoneSource);
-    await f.get("scenes").querySelector("[data-quiz-open]").dispatch("click");
+    await quizTrigger(f).dispatch("click");
     await f.get("quiz-start").dispatch("click");
     const form = f.get("quiz-form");
     form.querySelector(`input[name="use"][value="${use}"]`).checked = true;
@@ -1169,13 +1157,13 @@ test("quiz results keep application controls outside scrollable copy and reset t
   }
 });
 
-test("five primary CTAs and three click-only quiz entries preserve attribution without repeated context boxes", async () => {
+test("four primary CTAs and two click-only quiz entries preserve attribution", async () => {
   const f = fixture({ html: phoneHtml, width: 375 });
   passHero(f);
   f.run(phoneSource);
-  assert.equal(f.get("main").querySelectorAll("[data-quiz-open]").length, 3);
-  assert.equal(f.get("main").querySelectorAll("a[data-cta]").length, 5);
-  for (const source of ["hero", "campaign", "how", "pricing", "final"]) {
+  assert.equal(f.get("main").querySelectorAll("[data-quiz-open]").length, 2);
+  assert.equal(f.get("main").querySelectorAll("a[data-cta]").length, 4);
+  for (const source of ["hero", "campaign", "how", "final"]) {
     const link = f.get("main").querySelector(`a[data-cta="${source}"]`);
     assert.equal(link.href, `/ja/phone/apply/?from=${source}`);
     assert.equal(link.classList.contains("btn-p"), true);

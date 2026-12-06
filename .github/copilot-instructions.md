@@ -81,36 +81,44 @@ Several agent sessions (Claude Code, Copilot CLI) work on this repo at the same 
 redirect follow `.copilot-runs/jin-phone/BRIEF.md`. Only these product pages
 override the no-pricing, B2B-audience, bilingual-pair and fixed black/orange
 rules: Jin Phone is for individuals and is Japanese-only. No stock photos.
-Owner Round 9 (`.copilot-runs/jin-phone/review-r9.md`) supersedes Round 7's
-colors and decorations; preserve the Round 7 structure/funnel and Round 8 motion.
+Round 10 (`.copilot-runs/jin-phone/review-r10.md`) and its final
+"Implementation decisions from the session lead" supersede Round 9 where they
+differ; preserve the core sections, application/quiz funnel and Round 8 motion.
 Use gothic sans headings, buttons and large numbers at weight 800. Base black
-`#0A0A0B`, alternate sections `#121214`, raised surfaces `#161618` / `#1E1E21`,
+`#0A0A0B` for every section, raised surfaces and inputs `#161618`,
 hairlines `#2C2C30`, text `#F4F2EE`, muted `#A9A49C`. One orange accent:
-filled CTAs `#E0703F` with bold `#111` text, hover `#C95F31`; orange text and
-numerals `#E8875B` or `#E0703F` where AA. No yellow, full orange fields,
+filled CTAs `#E0703F` with bold `#111` text, hover `#C95F31`; orange is only for
+filled buttons, the rotating name, key tile/three-step numerals, the active tab
+underline, link hover and focus rings. Selected radio chips use an orange border
+but white text. All h2 text is white; eyebrows, speaker labels, FAQ marks and the
+application timeline's 14px numbers/"current" labels are muted. No alternating
+bands, yellow, full orange fields,
 white-on-orange blocks, light section backgrounds or white shadowed cards.
 Scope variables and styles to `.phone-page` in `ja/phone/phone.css`.
-Header uses `/brand/jin-mark-white.svg`; footer, dialogs, corner card, sticky bar,
+Header uses `/brand/jin-mark-white.svg`; footer, dialogs, sticky bar,
 apply, welcome and privacy share the dark system. Form fields are dark with
 light text, readable placeholders and orange focus rings. Measure/report AA
 body contrast and 3:1 large-bold contrast for every text/background pair.
-Separate sections by spacing, hairlines or black / `#121214`, with 80 to 96px
-desktop and 56 to 64px mobile padding; text width about 36em.
-Each viewport has one focal point, at most one box and two button-like shapes.
+Separate sections by spacing and necessary hairlines, with 80 to 96px
+desktop and 56 to 64px mobile padding on an 8px spacing scale. Use the same
+container/left edge for section content; paragraph width about 36em.
+Each viewport has one focal point and aims for at most two button-like shapes.
 No card shadows, double borders, repeated pill labels or Q/A circles. Plain
-orange section labels, one heading emphasis, underlined text tabs, plain
-number tiles, three numbered step items, hairline tables/FAQ and two-column
+muted section labels, white headings, underlined text tabs, three plain
+number tiles (a clean two-column grid or single-column list on mobile),
+three numbered step items, hairline tables/FAQ and two-column
 safety and decision lists. Only the call example uses conversation bubbles.
 Keep pill CTAs and arrows; only hero/final are large, middle CTAs medium.
 No Mincho, vertical text, CSS gradients, glows, emoji or external fonts/assets.
 Use only the original six illustrations in `ja/phone/img/`, no stock photos:
 `hero.webp` (1600x1195) with `hero-800.webp` (800x598) in its srcset, the three
 `scene-*.webp` files (960x717), and `steps.webp` (1800x764) once as a wide strip
-alongside or above the three STEP cards. Reuse `hero-800.webp` or
-`scene-callback.webp` in the final CTA, quiz introduction, exit dialog and quiz
-result. Show the whole artwork with intrinsic dimensions and
+alongside or above the three STEP cards. Show the whole artwork with intrinsic dimensions and
 `object-fit: contain`, inside the page width, on a cream-blending 16px panel
-without a frame. Use descriptive Japanese alt
+without a frame, toned down with brightness(.92). Hero art is about 480px,
+scene/steps art at most about 420px on desktop. Hero artwork appears only once,
+in the hero; the final CTA and quiz introduction have no image. Quiz results and
+exit dialogs may use a small scene-callback illustration. Use descriptive Japanese alt
 text, a matching responsive hero preload, high fetch priority and sync decoding;
 lazy-load and async-decode the other illustrations. Publish these six
 illustration files; delete all six stock-photo files and `CREDITS.txt`.
@@ -120,22 +128,28 @@ example. Hero contains only the plain advance-application label, rotating
 two-line headline, one supporting sentence, primary CTA, short payment/
 verification line, text quiz link and illustration/number plate. Combine all
 hero caveats into one small muted unboxed line. No speech bubbles, badges or
-offer boxes. Illustrations' cream panels and the white number plate are the
+offer boxes. Illustrations' cream panels and the off-white `#F4F2EE` number plate are the
 only light windows on the page.
-Use exactly five in-page primary application CTAs, plus header and sticky bar,
-with `data-cta`/`from` attribution; context lines only when informative. Campaign
-banners appear twice (after hero and before final CTA): one dark raised band,
-one text line with orange "free", one button, no ribbons. Move the former middle
-banner CTA into the application-information section to retain five in-page CTAs.
-Preserve the two-question quiz, but never open it automatically:
-only the illustrated, closable corner card auto-shows, with seven-day suppression.
-Desktop exit dialogs show at most once per seven days.
-The one-row mobile sticky bar stays visible after the hero until the footer,
-including while section CTAs are visible. Application is one screen with
+Use exactly four in-page primary application CTAs: hero, the single campaign
+band under the hero, after the comparison table (retain `from=how`), and final.
+Keep `data-cta`/`from` attribution; context lines only when informative. The
+campaign is a slim dark raised band, one short white text line including "free",
+one medium button, no ribbons. Remove the second band and the pricing-section CTA.
+Remove the floating quiz card entirely, including its automatic timer/scroll
+logic and tests. Preserve the click-only two-question quiz with exactly two
+entries: the hero text link alongside its note, and the "still deciding" section.
+Desktop exit dialogs show at most once per seven days and not after quiz exposure.
+At 960px and above, show the header CTA and no bottom sticky bar. Below 960px,
+hide the header CTA and show the one-row sticky after the hero until the footer,
+except while an in-page application CTA is visible or a dialog is open.
+FAQ starts with all seven answers closed. The final CTA is centered, has no
+image, and is at most 400px wide. Application is one screen with
 four required fields, radio choice chips, consent and submit. Preserve field
 names, validation, honeypot, requestId idempotency, API, mock switches and done view.
 Preserve privacy content. No external assets or web fonts.
-Source captions apply only to real numeric claims, once per section, not ordinals.
+Use at most one footnote per section, with "Jin Phone の仕様です" once on the page
+in application information; tiles and comparison reference it with aria-describedby.
+Keep hero, scene and conversation example notes. Ordinals need no source.
 Do not alter existing pages
 or add links from them without Yu's review.
 
@@ -153,10 +167,17 @@ Record checks and copy awaiting review in `.copilot-runs/jin-phone/build-report.
 
 Hero names are edited only in
 `heroAiNames` in `config.js`, starting with AI; they do not promise launch support.
-Keep the static title/h1 and accessible name with AI, reserve the rotating slot's
-width, pause hidden tabs and stop rotation under reduced motion. The supporting
+Keep the static title/h1 and accessible name with AI. Set the slot to the current
+word's natural width on first paint and every swap, left-aligned, with no width
+transition or empty gap before the suffix. Use one common size for all names and
+the suffix; desktop never shrinks below 85%. Prefer a slightly smaller mobile
+h1 to fit all names on one line. For future names that still cannot fit at 85%,
+wrap the whole suffix, never split it after "に". Pause hidden tabs and stop
+rotation under reduced motion. Limit each viewport to seven type sizes, none
+below 12px. The supporting
 line stays static. Names after AI are free-form; preserve the owner's list and
-fit its longest name at 375px without layout shift. Use only local opacity/
+fit its longest name at 375px without overflow or changing the h1/other content's
+height. The suffix following the current word may move with it. Use only local opacity/
 transform motion, progressive one-time reveals, stable counters and no libraries.
 Keep entrance, count-up, tab cross-fade, conversation reveal and name rotation;
 remove pulsing/nudging CTA and floating illustration loops. Reduced motion shows everything

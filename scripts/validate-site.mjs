@@ -2099,12 +2099,13 @@ const phoneClient = await text("ja/phone/phone.js");
 const phoneFormClient = await text("ja/phone/apply.js");
 const phoneHeroHeading = phoneHtml.match(/<h1\b[^>]*id="hero-heading"[^>]*>([\s\S]*?)<\/h1>/)?.[1] || "";
 check(/heroAiNames:\s*\[\s*"AI"/.test(phoneConfig) &&
-  phoneHeroHeading.replace(/<[^>]*>/g, "") === "予約の電話、AI におまかせ。" &&
+  phoneHeroHeading.replace(/<[^>]*>/g, "") === "予約の電話、AIにおまかせ。" &&
   phoneHtml.includes('aria-label="予約の電話、AI におまかせ。"') &&
   phoneHeroHeading.includes("data-hero-ai-static") && !/aria-live/.test(phoneHeroHeading) &&
   phoneHtml.includes("対応する AI は提供開始前にご案内します。") &&
   phoneClient.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
-  phoneClient.includes('word.textContent = "AI"') && phoneClient.includes("clearRotation();") &&
+  phoneClient.includes("nameIndex = 0;") && phoneClient.includes("setName();") &&
+  phoneClient.includes("slot.style.width = widths[nameIndex]") && phoneClient.includes("clearRotation();") &&
   phoneStyles.includes("@media (prefers-reduced-motion: no-preference)"),
   "Jin Phone must keep static and accessible AI hero copy, an editable AI-first name list, the support caveat and reduced-motion-safe rotation.");
 const phoneIllustrations = new Map([
@@ -2183,24 +2184,27 @@ for (const name of ["reserve", "callback", "inquiry"]) {
   check(count(scene, /<img\b/g) === 1 && scene.includes(`src="/ja/phone/img/scene-${name}.webp"`),
     `The ${name} scene must contain its single matching original illustration.`);
 }
-for (const id of ["final-cta", "quiz-intro", "quiz-result", "phone-exit"]) {
+for (const id of ["quiz-result", "phone-exit"]) {
   const section = phoneHtml.slice(phoneHtml.indexOf(`id="${id}"`)).split(/<\/(?:section|dialog)>/)[0];
-  check(/<img\b[^>]*src="\/ja\/phone\/img\/(?:hero-800|scene-callback)\.webp"/.test(section),
-    `Jin Phone ${id} must reuse the home or callback illustration, never a stock photo.`);
+  check(/<img\b[^>]*src="\/ja\/phone\/img\/scene-callback\.webp"/.test(section),
+    `Jin Phone ${id} must reuse the callback illustration, never a stock photo.`);
 }
+check(count(phoneHtml, /src="\/ja\/phone\/img\/hero(?:-800)?\.webp"/g) === 1 &&
+  !/<section\b[^>]*id="final-cta"[\s\S]*?<img\b[\s\S]*?<\/section>/.test(phoneHtml),
+  "Round 10 uses the hero artwork once, and no artwork in the final CTA.");
 const phonePalette = new Map([
-  ["--phone-bg", "#0A0A0B"], ["--phone-section", "#121214"],
-  ["--phone-surface", "#161618"], ["--phone-surface-high", "#1E1E21"],
+  ["--phone-bg", "#0A0A0B"], ["--phone-section", "var(--phone-bg)"],
+  ["--phone-surface", "#161618"], ["--phone-surface-high", "var(--phone-surface)"],
   ["--phone-line", "#2C2C30"], ["--phone-text", "#F4F2EE"],
   ["--phone-muted", "#A9A49C"], ["--phone-art", "#FBF3EA"],
-  ["--phone-white", "#FFFFFF"], ["--phone-ink", "#111"],
+  ["--phone-ink", "#111"],
   ["--accent", "#E0703F"], ["--accent-strong", "#E8875B"], ["--phone-hover", "#C95F31"]
 ]);
 const phonePageVariables = phoneStyles.match(/\.phone-page\s*\{([^}]+)\}/)?.[1] || "";
 check([...phonePalette].every(([name, value]) => phonePageVariables.includes(`${name}: ${value};`)) &&
   [...phoneStyles.matchAll(/#[0-9a-f]{3,6}\b/gi)].every(([value]) => [...phonePalette.values()].includes(value)) &&
   !/phone-yellow|phone-pale|phone-paper|phone-float 6s|phone-arrow/.test(phoneStyles),
-  "Jin Phone must use the scoped Round 9 black and single-orange palette, with cream only for illustrations, and no looping CTA/illustration motion.");
+  "Jin Phone must use the scoped Round 10 single-black and orange-accent palette, with cream only for illustrations, and no looping CTA/illustration motion.");
 check(/\.phone-page \.phone-header\s*\{[^}]*background: var\(--phone-bg\);[^}]*color: var\(--phone-text\);/.test(phoneStyles) &&
   /\.phone-hero\s*\{[^}]*background: var\(--phone-bg\);/.test(phoneStyles) &&
   phonePages.every(([, source]) => /<header\b[\s\S]*?src="\/brand\/jin-mark-white\.svg"/.test(source)) &&
@@ -2222,7 +2226,7 @@ check(phoneHtml.includes('class="phone-number-card"') &&
 for (const id of ["numbers", "scenes", "call-example", "how", "features", "safety", "pricing", "application-flow", "faq", "consider", "final-cta"]) {
   check(phoneHtml.includes(`id="${id}"`), `Jin Phone must retain its ${id} section.`);
 }
-for (const source of ["header", "hero", "sticky", "float", "quiz", "exit", "pricing", "final", "campaign", "how"]) {
+for (const source of ["header", "hero", "sticky", "quiz", "exit", "final", "campaign", "how"]) {
   check(phoneHtml.includes(`data-cta="${source}"`), `Jin Phone needs its ${source} CTA attribution.`);
 }
 for (const [, attributes] of phoneHtml.matchAll(/<a\b([^>]*\bdata-cta="[^"]+"[^>]*)>/g)) {
@@ -2246,26 +2250,28 @@ check(phoneApply.includes('href="/ja/phone/privacy/" target="_blank"') &&
   phoneHtml.includes('href="/ja/phone/privacy/"') &&
   !sitemap.includes("https://jinai.md/ja/phone/privacy/"),
   "Jin Phone consent and footer must link to its dedicated noindex privacy notice outside the sitemap.");
-check(count(phoneHtml, /<details\b/g) === 7 && count(phoneHtml, /<details open>/g) === 3 &&
+check(count(phoneHtml, /<details\b/g) === 7 && count(phoneHtml, /<details open>/g) === 0 &&
   count(phoneHtml, /<dialog\b[^>]*aria-modal="true"/g) === 2 &&
   phoneClient.includes('event.key !== "Tab"') && phoneClient.includes('addEventListener("cancel"') &&
   phoneClient.includes("dialog.showModal()") && phoneClient.includes('style.position = "fixed"') &&
   !phoneClient.includes('style.overflow = "hidden"') &&
-  phoneClient.includes("0.35") && phoneClient.includes("25000") &&
+  !phoneClient.includes("autoQuiz") && !phoneClient.includes("25000") &&
   phoneClient.includes("7 * 24 * 60 * 60 * 1000") &&
   phoneStyles.includes("@media (prefers-reduced-motion: reduce)") &&
   phoneStyles.includes("animation: none !important"),
   "Jin Phone must retain FAQ, accessible dismissible dialogs, seven-day suppression and reduced-motion behavior.");
 const phoneMain = phoneHtml.match(/<main\b[\s\S]*?<\/main>/)?.[0] || "";
-check(count(phoneMain, /<a\b[^>]*data-cta=/g) === 5 &&
-  count(phoneMain, /data-phone-campaign\b/g) === 2 &&
-  !phoneClient.includes("sectionApplications.some(visible)") &&
+check(count(phoneMain, /<a\b[^>]*data-cta=/g) === 4 &&
+  count(phoneMain, /data-phone-campaign\b/g) === 1 &&
+  count(phoneMain, /data-quiz-open\b/g) === 2 &&
+  phoneClient.includes("sectionApplications.some(visible)") &&
+  !/phone-float|float-open|float-close/.test(phoneHtml + phoneClient + phoneStyles) &&
   !phoneClient.includes("openDialog(quiz);") &&
   phoneClient.includes('readStorage("localStorage", exitKey)') &&
   phoneHtml.includes('class="phone-safety-columns"') &&
   phoneHtml.includes('class="phone-facts-list"') &&
   !/phone-hero-offer|phone-hero-facts|phone-bubble|phone-campaign-compact/.test(phoneHtml),
-  "Round 9 requires five primary application CTAs, two dark bands, a decluttered hero, plain safety/facts lists, a persistent sticky bar, click-only diagnosis and seven-day exit suppression.");
+  "Round 10 requires four primary application CTAs, one slim band, two click-only quiz entries, no float card, a mobile-only sticky bar that yields to inline CTAs, and seven-day desktop exit suppression.");
 check(phoneFormClient.includes("crypto.randomUUID()") && phoneFormClient.includes("20000") &&
   phoneFormClient.includes('post("phone-apply"') && phoneFormClient.includes('post("phone-checkout"') &&
   phoneFormClient.includes('url.hostname === "checkout.stripe.com"') &&
