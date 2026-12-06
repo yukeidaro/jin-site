@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/theme-en.css">
 <link rel="stylesheet" href="/theme-ja.css">
 <link rel="stylesheet" href="/ja/phone/phone.css">
-<link rel="preload" as="image" href="/ja/phone/img/photo-hero.webp" imagesrcset="/ja/phone/img/photo-hero-800.webp 800w, /ja/phone/img/photo-hero.webp 1600w" imagesizes="(max-width: 960px) 100vw, 50vw" fetchpriority="high">
+<link rel="preload" as="image" href="/ja/phone/img/hero.webp" imagesrcset="/ja/phone/img/hero-800.webp 800w, /ja/phone/img/hero.webp 1600w" imagesizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) calc(100vw - 64px), (max-width: 1164px) calc(50vw - 119px), 463px" fetchpriority="high">
 <script src="/copy.js" defer></script>
 <script src="/ja/phone/config.js" defer></script>
 <script src="/ja/phone/phone.js" defer></script>
@@ -82,8 +82,8 @@
       <figure class="phone-call-visual">
         <p class="phone-vertical-lead" aria-hidden="true">予約の電話も、折り返しも。</p>
         <div class="phone-correspondence">
-          <div class="phone-hero-photo">
-            <img class="phone-photo" src="/ja/phone/img/photo-hero.webp" srcset="/ja/phone/img/photo-hero-800.webp 800w, /ja/phone/img/photo-hero.webp 1600w" sizes="(max-width: 960px) 100vw, 50vw" width="1600" height="1067" alt="木のテーブルでスマートフォンを持つ手。" fetchpriority="high" decoding="sync">
+          <div class="phone-hero-art">
+            <img class="phone-illustration" src="/ja/phone/img/hero.webp" srcset="/ja/phone/img/hero-800.webp 800w, /ja/phone/img/hero.webp 1600w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 960px) calc(100vw - 64px), (max-width: 1164px) calc(50vw - 119px), 463px" width="1600" height="1195" alt="自宅のソファでくつろぐ人のスマートフォンと、お店の電話が点線でつながるイラスト。" fetchpriority="high" decoding="sync">
             <div class="phone-number-card">
               <span class="phone-number-brand"><img src="/brand/jin-mark.svg" width="24" height="24" alt="">あなたの AI が使う番号</span>
               <strong>050-0000-0000<small>（例）</small></strong>
@@ -121,15 +121,15 @@
       </div>
       <div class="phone-scene" id="scene-reserve" aria-labelledby="tab-reserve">
         <div><h3>予約したい。でも、手が離せない。</h3><p>飲食店や美容院、病院。電話でしか予約できないお店や窓口に、かける時間が取れない。</p><p class="phone-emphasis">Jin Phone なら、確認した宛先と用件をもとに、あなたの AI が予約・変更・キャンセルの電話を代行します。</p></div>
-        <figure class="phone-scene-visual"><img class="phone-photo" src="/ja/phone/img/photo-reserve.webp" width="1200" height="800" alt="静かな寿司店のカウンター。" loading="lazy" decoding="async"><ol class="phone-flow"><li><strong>あなた</strong><span>宛先と用件を確認</span></li><li><strong>AI</strong><span>予約の電話</span></li><li><strong>お店</strong><span>電話で応対</span></li></ol><figcaption>やり取りは履歴と文字起こしで確認できます。</figcaption></figure>
+        <figure class="phone-scene-visual"><img class="phone-illustration" src="/ja/phone/img/scene-reserve.webp" width="960" height="717" alt="書類仕事で手が離せない人のスマートフォンと、お店の電話がつながるイラスト。" loading="lazy" decoding="async"><ol class="phone-flow"><li><strong>あなた</strong><span>宛先と用件を確認</span></li><li><strong>AI</strong><span>予約の電話</span></li><li><strong>お店</strong><span>電話で応対</span></li></ol><figcaption>やり取りは履歴と文字起こしで確認できます。</figcaption></figure>
       </div>
       <div class="phone-scene" id="scene-callback" aria-labelledby="tab-callback">
         <div><h3>折り返しの着信に、出られない。</h3><p>移動中や、ほかの用事の最中。予約先からの折り返しに、その場で出られない。</p><p class="phone-emphasis">Jin Phone なら、あなたの AI が着信を受けて、相手の用件を文字で残します。</p></div>
-        <figure class="phone-scene-visual"><img class="phone-photo" src="/ja/phone/img/photo-callback.webp" width="1200" height="800" alt="昼間の駅のホーム。" loading="lazy" decoding="async"><ol class="phone-flow"><li><strong>折り返し</strong><span>相手から着信</span></li><li><strong>AI が応対</strong><span>AI であると名乗る</span></li><li><strong>文字のメモ</strong><span>あなたが用件を読む</span></li></ol><figcaption>その場で出られなくても、用件を後から確認。</figcaption></figure>
+        <figure class="phone-scene-visual"><img class="phone-illustration" src="/ja/phone/img/scene-callback.webp" width="960" height="717" alt="電車のつり革につかまる人と、折り返しの電話の用件が文字のメモになるイラスト。" loading="lazy" decoding="async"><ol class="phone-flow"><li><strong>折り返し</strong><span>相手から着信</span></li><li><strong>AI が応対</strong><span>AI であると名乗る</span></li><li><strong>文字のメモ</strong><span>あなたが用件を読む</span></li></ol><figcaption>その場で出られなくても、用件を後から確認。</figcaption></figure>
       </div>
       <div class="phone-scene" id="scene-inquiry" aria-labelledby="tab-inquiry">
         <div><h3>確認したいことを、電話で聞きたい。</h3><p>問い合わせ窓口に聞きたいことはあるけれど、電話で説明するのが苦手。</p><p class="phone-emphasis">Jin Phone なら、あなたが確認した用件を、あなたの AI が窓口に伝えます。</p></div>
-        <figure class="phone-scene-visual"><img class="phone-photo" src="/ja/phone/img/photo-inquiry.webp" width="1200" height="800" alt="オフィスの机に置かれた電話。" loading="lazy" decoding="async"><ol class="phone-flow"><li><strong>あなたの質問</strong><span>宛先と用件を確認</span></li><li><strong>AI が電話</strong><span>窓口へ伝える</span></li><li><strong>回答のメモ</strong><span>やり取りを確認</span></li></ol><figcaption>聞きたいことを確認してから、AI に任せます。</figcaption></figure>
+        <figure class="phone-scene-visual"><img class="phone-illustration" src="/ja/phone/img/scene-inquiry.webp" width="960" height="717" alt="自宅でスマートフォンを見る人と、電話に応対する問い合わせ窓口の人が点線でつながるイラスト。" loading="lazy" decoding="async"><ol class="phone-flow"><li><strong>あなたの質問</strong><span>宛先と用件を確認</span></li><li><strong>AI が電話</strong><span>窓口へ伝える</span></li><li><strong>回答のメモ</strong><span>やり取りを確認</span></li></ol><figcaption>聞きたいことを確認してから、AI に任せます。</figcaption></figure>
       </div>
       <p class="phone-note">いずれも提供開始後の使い方の例です。相手の対応によっては、予約が取れないこともあります。</p>
       <div class="phone-section-actions"><a class="btn btn-p" data-cta="scenes" href="/ja/phone/apply/?from=scenes">先行申込に進む（無料） <span aria-hidden="true">→</span></a><button class="btn phone-secondary" type="button" data-quiz-open data-cta="quiz" aria-haspopup="dialog" hidden>使い方診断</button></div>
@@ -140,6 +140,7 @@
       <p class="phone-eyebrow">しくみ</p>
       <h2 id="how-heading"><span class="ja-phrase">使い始めるまでの</span> <span class="phone-marker ja-phrase">3 ステップ</span></h2>
       <p>提供開始後に、次の順でご案内します。</p>
+      <img class="phone-illustration phone-steps-art" src="/ja/phone/img/steps.webp" width="1800" height="764" alt="左から、本人確認のカード、番号を受け取るスマートフォン、AI と電話がつながる手順のイラスト。" loading="lazy" decoding="async">
       <ol class="phone-connection">
         <li><span class="phone-step-label" aria-hidden="true">01</span><div><h3><span class="ja-phrase">本人確認をする</span></h3><p>マイナンバーカードを使う、公的な本人確認のしくみ（公的個人認証）で確認します。</p></div></li>
         <li><span class="phone-step-label" aria-hidden="true">02</span><div><h3><span class="ja-phrase">050 番号を</span><span class="ja-phrase">受け取る</span></h3><p>本人確認をした方に、番号をひとつ発行します。</p></div></li>
@@ -232,7 +233,7 @@
           <div><h3>もう少し知る</h3><p>本人確認から AI アシスタントとの連携まで、手順をご覧ください。</p><a class="btn phone-secondary" href="#how">しくみを見る</a></div>
         </div>
       </div>
-      <img class="phone-photo phone-final-photo" src="/ja/phone/img/photo-balcony.webp" width="1200" height="801" alt="ベランダでスマートフォンを使う人を上から見た様子。" loading="lazy" decoding="async">
+      <img class="phone-illustration phone-final-art" src="/ja/phone/img/hero-800.webp" width="800" height="598" alt="自宅のソファでくつろぐ人のスマートフォンと、お店の電話が点線でつながるイラスト。" loading="lazy" decoding="async">
     </div>
   </section>
 </main>
@@ -257,17 +258,17 @@
   <button type="button" class="phone-close" data-close aria-label="診断を閉じる">×</button>
   <div class="phone-dialog-band"><span>使い方診断</span><span id="quiz-progress" aria-live="polite"></span><div class="phone-quiz-progress" id="quiz-progress-bar" data-step="0" aria-hidden="true"><span></span><span></span></div></div>
   <h2 id="quiz-heading" class="phone-visually-hidden">あなたに合う電話の使い方診断</h2>
-  <div class="phone-quiz-intro" id="quiz-intro"><h3 id="quiz-intro-heading" tabindex="-1"><span class="ja-phrase">その電話、</span><br><span class="ja-phrase">AI に</span><span class="ja-phrase">任せてみませんか？</span></h3><p>あなたに合う使い方を、一緒に探しましょう。</p><img class="phone-photo phone-quiz-photo" src="/ja/phone/img/photo-balcony.webp" width="1200" height="801" alt="ベランダでスマートフォンを使う人を上から見た様子。" loading="lazy" decoding="async"><div class="phone-quiz-intro-actions"><button class="btn btn-p" type="button" id="quiz-start">診断を始める</button><button class="phone-text-link" type="button" data-close>ページに戻る</button></div></div>
+  <div class="phone-quiz-intro" id="quiz-intro"><h3 id="quiz-intro-heading" tabindex="-1"><span class="ja-phrase">その電話、</span><br><span class="ja-phrase">AI に</span><span class="ja-phrase">任せてみませんか？</span></h3><p>あなたに合う使い方を、一緒に探しましょう。</p><img class="phone-illustration phone-quiz-art" src="/ja/phone/img/hero-800.webp" width="800" height="598" alt="自宅のソファでくつろぐ人のスマートフォンと、お店の電話が点線でつながるイラスト。" loading="lazy" decoding="async"><div class="phone-quiz-intro-actions"><button class="btn btn-p" type="button" id="quiz-start">診断を始める</button><button class="phone-text-link" type="button" data-close>ページに戻る</button></div></div>
   <form id="quiz-form" novalidate hidden>
     <fieldset id="quiz-use" aria-describedby="quiz-error"><legend><span class="ja-phrase">どんな電話を</span><span class="ja-phrase">任せたいですか？</span></legend><div class="phone-quiz-choices"><label><input type="radio" name="use" value="reserve" required><span>予約をかける</span></label><label><input type="radio" name="use" value="callback"><span>折り返しを受ける</span></label><label><input type="radio" name="use" value="inquiry"><span>問い合わせをする</span></label><label><input type="radio" name="use" value="undecided"><span>まだ決めていない</span></label></div><button class="btn btn-p" type="button" id="quiz-next">次へ</button><p class="phone-error" id="quiz-error" role="alert"></p></fieldset>
     <fieldset id="quiz-ai" aria-describedby="quiz-ai-error" hidden><legend>いま使っている AI は？</legend><div class="phone-quiz-choices"><label><input type="radio" name="ai" value="claude" required><span>Claude</span></label><label><input type="radio" name="ai" value="chatgpt"><span>ChatGPT</span></label><label><input type="radio" name="ai" value="gemini"><span>Gemini</span></label><label><input type="radio" name="ai" value="other"><span>その他</span></label><label><input type="radio" name="ai" value="none"><span>まだ使っていない</span></label></div><p class="phone-error" id="quiz-ai-error" role="alert"></p><div class="phone-actions"><button class="btn phone-secondary" type="button" id="quiz-back">戻る</button><button class="btn btn-p" type="submit">結果を見る</button></div></fieldset>
   </form>
-  <div id="quiz-result" hidden><div class="phone-result-copy" id="quiz-result-copy"><p class="phone-eyebrow">あなたに合う使い方</p><h3 id="quiz-result-title"></h3><p id="quiz-suggestion"></p><p class="phone-note">先行申込は無料です。提供開始の準備ができしだい、メールでご案内します。</p></div><div class="phone-result-footer"><a class="btn btn-p btn-xl" id="quiz-apply" data-cta="quiz" href="/ja/phone/apply/?from=quiz"><span><span class="ja-phrase">この内容で</span><span class="ja-phrase">先行申込に進む</span></span> <svg width="20" height="20" aria-hidden="true"><use href="#phone-icon-arrow"/></svg></a><div class="phone-result-actions"><button class="phone-text-link" type="button" data-close>ページに戻る</button><button class="phone-text-link" type="button" id="quiz-restart">もう一度診断する</button></div></div></div>
+  <div id="quiz-result" hidden><div class="phone-result-copy" id="quiz-result-copy"><p class="phone-eyebrow">あなたに合う使い方</p><h3 id="quiz-result-title"></h3><p id="quiz-suggestion"></p><img class="phone-illustration phone-quiz-art" src="/ja/phone/img/scene-callback.webp" width="960" height="717" alt="電車のつり革につかまる人と、折り返しの電話の用件が文字のメモになるイラスト。" loading="lazy" decoding="async"><p class="phone-note">先行申込は無料です。提供開始の準備ができしだい、メールでご案内します。</p></div><div class="phone-result-footer"><a class="btn btn-p btn-xl" id="quiz-apply" data-cta="quiz" href="/ja/phone/apply/?from=quiz"><span><span class="ja-phrase">この内容で</span><span class="ja-phrase">先行申込に進む</span></span> <svg width="20" height="20" aria-hidden="true"><use href="#phone-icon-arrow"/></svg></a><div class="phone-result-actions"><button class="phone-text-link" type="button" data-close>ページに戻る</button><button class="phone-text-link" type="button" id="quiz-restart">もう一度診断する</button></div></div></div>
 </dialog>
 <dialog class="phone-dialog" id="phone-exit" aria-modal="true" aria-labelledby="exit-heading">
   <button type="button" class="phone-close" data-close aria-label="お知らせを閉じる">×</button>
   <div class="phone-dialog-band"><span>Jin Phone の先行申込</span></div>
-  <div class="phone-exit-content"><h2 id="exit-heading"><span class="ja-phrase">使い方が</span><span class="ja-phrase">決まっていなくても、</span><span class="ja-phrase">先行申込できます</span></h2><p>先行申込は無料です。提供開始の準備ができしだい、メールでご案内します。</p></div>
+  <div class="phone-exit-content"><h2 id="exit-heading"><span class="ja-phrase">使い方が</span><span class="ja-phrase">決まっていなくても、</span><span class="ja-phrase">先行申込できます</span></h2><p>先行申込は無料です。提供開始の準備ができしだい、メールでご案内します。</p><img class="phone-illustration phone-quiz-art" src="/ja/phone/img/scene-callback.webp" width="960" height="717" alt="電車のつり革につかまる人と、折り返しの電話の用件が文字のメモになるイラスト。" loading="lazy" decoding="async"></div>
   <a class="btn btn-p btn-xl" data-cta="exit" href="/ja/phone/apply/?from=exit">先行申込に進む（無料） <span aria-hidden="true">→</span></a>
   <button class="phone-text-link" type="button" data-close>このまま読み続ける</button>
 </dialog>

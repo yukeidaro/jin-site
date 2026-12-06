@@ -4,9 +4,9 @@ import { test } from "node:test";
 import vm from "node:vm";
 
 const root = new URL("../", import.meta.url);
-const [configSource, applySource, phoneSource, applyHtml, phoneHtml, welcomeHtml] = await Promise.all(
+const [configSource, applySource, phoneSource, applyHtml, phoneHtml, welcomeHtml, phoneStyles] = await Promise.all(
   ["ja/phone/config.js", "ja/phone/apply.js", "ja/phone/phone.js", "ja/phone/apply/index.html",
-    "ja/phone/index.html", "ja/phone/welcome/index.html"].map(file => readFile(new URL(file, root), "utf8"))
+    "ja/phone/index.html", "ja/phone/welcome/index.html", "ja/phone/phone.css"].map(file => readFile(new URL(file, root), "utf8"))
 );
 
 // A small DOM fixture runs the shipped controllers against their actual HTML.
@@ -469,7 +469,7 @@ test("quiz result includes both choices and forwards only permitted selections",
   assert.equal(f.get("quiz-progress").textContent, "結果");
   assert.match(f.get("quiz-result-title").textContent, /折り返し/);
   assert.equal(f.get("quiz-result-title").querySelectorAll(".ja-phrase").length, 2);
-  assert.equal(f.get("quiz-result-copy").querySelector("img"), null);
+  assert.equal(f.get("quiz-result-copy").querySelector("img").getAttribute("src"), "/ja/phone/img/scene-callback.webp");
   const url = new URL(f.get("quiz-apply").href, f.location);
   assert.deepEqual([...url.searchParams], [["from", "quiz"], ["use", "callback"], ["ai", "gemini"]]);
 });
@@ -714,12 +714,12 @@ test("numeric specifications use section footnotes, including the rendered previ
   assert.doesNotMatch(live.get("phone-pricing").textContent, /[円¥]/);
 });
 
-test("local editorial photos preserve the example transcript, readable steps and plain quiz choices", () => {
+test("original local illustrations, no stock photos, preserve the transcript, steps and plain quiz choices", () => {
   for (const html of [phoneHtml, applyHtml, welcomeHtml]) {
     const { document } = fixture({ html });
     assert.ok(document.querySelectorAll("img").every(image =>
       /^\/brand\/jin-mark(?:-white)?\.svg$/.test(image.getAttribute("src")) ||
-      /^\/ja\/phone\/img\/photo-(?:hero|reserve|callback|inquiry|balcony)\.webp$/.test(image.getAttribute("src"))));
+      /^\/ja\/phone\/img\/(?:hero(?:-800)?|scene-(?:reserve|callback|inquiry)|steps)\.webp$/.test(image.getAttribute("src"))));
     assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
     assert.equal(document.querySelector(".phone-header").querySelector("img").getAttribute("src"), "/brand/jin-mark.svg");
   }
@@ -733,12 +733,18 @@ test("local editorial photos preserve the example transcript, readable steps and
   assert.equal(steps.querySelectorAll("li").length, 3);
   assert.equal(steps.querySelectorAll(".phone-source").length, 0);
   assert.equal(steps.querySelectorAll("img").length, 0);
-  for (const id of ["quiz-result", "phone-exit", "phone-float"]) {
-    assert.equal(f.get(id).querySelectorAll("img").length, 0);
-  }
-  for (const id of ["final-cta", "quiz-intro"]) {
-    assert.equal(f.get(id).querySelectorAll(".phone-photo").length, 1);
-    assert.equal(f.get(id).querySelector(".phone-photo").getAttribute("src"), "/ja/phone/img/photo-balcony.webp");
+  assert.deepEqual(steps.querySelectorAll(".phone-step-label").map(label => label.textContent), ["01", "02", "03"]);
+  assert.equal(f.get("how").querySelectorAll("img").length, 1);
+  assert.equal(f.get("how").querySelector("img").getAttribute("src"), "/ja/phone/img/steps.webp");
+  assert.equal(f.document.querySelectorAll("img").filter(image =>
+    image.getAttribute("src") === "/ja/phone/img/steps.webp").length, 1);
+  assert.equal(f.get("phone-float").querySelectorAll("img").length, 0);
+  for (const [id, image] of [
+    ["final-cta", "hero-800"], ["quiz-intro", "hero-800"],
+    ["quiz-result", "scene-callback"], ["phone-exit", "scene-callback"]
+  ]) {
+    assert.equal(f.get(id).querySelectorAll(".phone-illustration").length, 1);
+    assert.equal(f.get(id).querySelector(".phone-illustration").getAttribute("src"), `/ja/phone/img/${image}.webp`);
   }
   const choices = f.document.querySelectorAll(".phone-quiz-choices");
   assert.ok(choices.every(group => group.querySelectorAll("svg").length === 0));
@@ -746,21 +752,22 @@ test("local editorial photos preserve the example transcript, readable steps and
     label.querySelector('input[type="radio"]') && label.querySelector("span"))));
 });
 
-test("photos have descriptive Japanese alternatives and dimensions, with a matching high-priority responsive hero preload", () => {
+test("illustrations retain their intrinsic dimensions, descriptive Japanese alternatives and high-priority hero preload", () => {
   const f = fixture({ html: phoneHtml });
-  const photos = new Map([
-    ["hero", [1600, 1067, /テーブル.*スマートフォン.*手/]],
-    ["reserve", [1200, 800, /寿司.*カウンター/]],
-    ["callback", [1200, 800, /昼間.*ホーム/]],
-    ["inquiry", [1200, 800, /オフィス.*電話/]],
-    ["balcony", [1200, 801, /ベランダ.*スマートフォン.*上から/]]
+  const illustrations = new Map([
+    ["hero", [1600, 1195, /自宅.*くつろぐ.*スマートフォン.*お店.*電話.*点線/]],
+    ["hero-800", [800, 598, /自宅.*くつろぐ.*スマートフォン.*お店.*電話.*点線/]],
+    ["scene-reserve", [960, 717, /書類.*手が離せない.*スマートフォン.*お店.*電話/]],
+    ["scene-callback", [960, 717, /電車.*つり革.*折り返し.*電話.*文字.*メモ/]],
+    ["scene-inquiry", [960, 717, /スマートフォン.*電話.*問い合わせ窓口.*点線/]],
+    ["steps", [1800, 764, /左から.*本人確認.*カード.*番号.*スマートフォン.*AI.*電話/]]
   ]);
-  const images = f.document.querySelectorAll(".phone-photo");
-  assert.equal(images.length, 6);
+  const images = f.document.querySelectorAll(".phone-illustration");
+  assert.equal(images.length, 9);
   for (const image of images) {
-    const name = image.getAttribute("src").match(/\/photo-([a-z]+)\.webp$/)?.[1];
-    assert.ok(photos.has(name), `unapproved photo: ${image.getAttribute("src")}`);
-    const [width, height, description] = photos.get(name);
+    const name = image.getAttribute("src").match(/\/([a-z0-9-]+)\.webp$/)?.[1];
+    assert.ok(illustrations.has(name), `unapproved illustration: ${image.getAttribute("src")}`);
+    const [width, height, description] = illustrations.get(name);
     assert.equal(image.getAttribute("width"), String(width));
     assert.equal(image.getAttribute("height"), String(height));
     assert.match(image.getAttribute("alt"), description);
@@ -768,9 +775,9 @@ test("photos have descriptive Japanese alternatives and dimensions, with a match
     assert.equal(image.getAttribute("loading"), name === "hero" ? null : "lazy");
     assert.equal(image.getAttribute("fetchpriority"), name === "hero" ? "high" : null);
   }
-  const hero = f.document.querySelector(".phone-hero-photo");
+  const hero = f.document.querySelector(".phone-hero-art");
   assert.equal(hero.querySelector(".phone-number-card").parent, hero);
-  const image = hero.querySelector(".phone-photo");
+  const image = hero.querySelector(".phone-illustration");
   const preload = f.document.querySelector('link[rel="preload"]');
   assert.equal(preload.getAttribute("as"), "image");
   assert.equal(preload.getAttribute("href"), image.getAttribute("src"));
@@ -778,10 +785,13 @@ test("photos have descriptive Japanese alternatives and dimensions, with a match
   assert.equal(preload.getAttribute("imagesrcset"), image.getAttribute("srcset"));
   assert.equal(preload.getAttribute("imagesizes"), image.getAttribute("sizes"));
   assert.equal(image.getAttribute("srcset"),
-    "/ja/phone/img/photo-hero-800.webp 800w, /ja/phone/img/photo-hero.webp 1600w");
+    "/ja/phone/img/hero-800.webp 800w, /ja/phone/img/hero.webp 1600w");
+  assert.match(phoneStyles, /\.phone-illustration\s*\{[^}]*width: 100%;[^}]*height: auto;[^}]*object-fit: contain;[^}]*background: var\(--phone-white\);[^}]*border: 1px solid var\(--phone-line\);[^}]*border-radius: 2px;[^}]*box-shadow: none;/);
+  assert.doesNotMatch(phoneStyles, /object-fit:\s*cover|aspect-ratio:/);
+  assert.doesNotMatch(phoneStyles, /\.phone-hero-grid\s*\{[^}]*max-width: none;|\.phone-call-visual\s*\{[^}]*margin-inline: -/);
 });
 
-test("each selected scene retains its own single matching photo", async () => {
+test("each selected scene retains its own single matching illustration", async () => {
   const f = fixture({ html: phoneHtml });
   f.run(phoneSource);
   for (const name of ["reserve", "callback", "inquiry"]) {
@@ -789,7 +799,7 @@ test("each selected scene retains its own single matching photo", async () => {
     const scene = f.get(`scene-${name}`);
     assert.equal(scene.hidden, false);
     assert.equal(scene.querySelectorAll("img").length, 1);
-    assert.equal(scene.querySelector("img").getAttribute("src"), `/ja/phone/img/photo-${name}.webp`);
+    assert.equal(scene.querySelector("img").getAttribute("src"), `/ja/phone/img/scene-${name}.webp`);
     for (const other of ["reserve", "callback", "inquiry"].filter(value => value !== name)) {
       assert.equal(f.get(`scene-${other}`).hidden, true);
     }

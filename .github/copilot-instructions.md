@@ -79,18 +79,27 @@ Several agent sessions (Claude Code, Copilot CLI) work on this repo at the same 
 
 `/ja/phone/`, its application and welcome pages, and the English-only `/phone/`
 redirect follow `.copilot-runs/jin-phone/BRIEF.md`. Only these product pages
-override the no-pricing, B2B-audience, bilingual-pair, fixed black/orange and
-no-photo rules: Jin Phone is for individuals and is Japanese-only. Round 5b
-uses paper `#F5F0E6`, white `#FFFDF8`, ink `#211D18`, muted `#6A6258`,
+override the no-pricing, B2B-audience, bilingual-pair and fixed black/orange
+rules: Jin Phone is for individuals and is Japanese-only. No stock photos.
+Round 5b uses paper `#F5F0E6`, white `#FFFDF8`, ink `#211D18`, muted `#6A6258`,
 line `#D9D0C0`, accent `#C24E1A` and accent-strong `#9E3D12`, scoped to
 `ja/phone/phone.css`. Round 5 uses a paper header and
 hero, local Mincho headings, left-aligned type, hairline-separated rows and
 rectangular controls with at most 4px radii. Only safety and the footer use dark
-ink; pricing is white with an accent top rule. Real stock photos are required:
-same-origin photo files in `ja/phone/img/` are allowed and expected, following
-the Photos section of `review-r5.md`. Publish its six photo files, not
-`CREDITS.txt`. Keep the labelled example number and plain transcript; do not
-restore retired artwork. No external assets or web fonts.
+ink; pricing is white with an accent top rule. Round 6 retains this design
+and uses only the original illustrations in `ja/phone/img/`, no stock photos:
+`hero.webp` (1600x1195) with `hero-800.webp` (800x598) in its srcset, the three
+`scene-*.webp` files (960x717), and `steps.webp` (1800x764) once as a wide strip
+above or below the three Mincho-numbered steps. Reuse `hero-800.webp` or
+`scene-callback.webp` in the final CTA, quiz introduction, exit dialog and quiz
+result. Show the whole artwork with intrinsic dimensions and
+`object-fit: contain`, inside the page width, on a cream-blending surface or thin-lined
+white surface, at most 4px radii and no shadows. Use descriptive Japanese alt
+text, a matching responsive hero preload, high fetch priority and sync decoding;
+lazy-load and async-decode the other illustrations. Publish these six
+illustration files; delete all six stock-photo files and `CREDITS.txt`.
+Keep the labelled example number overlapping the hero, plain transcript and
+all funnels. No external assets or web fonts.
 Source captions apply only to real numeric claims, once per section, not ordinals.
 Do not alter existing pages
 or add links from them without Yu's review.
