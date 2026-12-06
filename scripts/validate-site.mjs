@@ -2166,6 +2166,12 @@ for (const [filename, source, noindex] of phonePages) {
   }
   check(!/\b(?:supercharge|unlock|seamless|effortless|revolutionize|game-changer|empower|leverage|cutting-edge|next-level)\b/i.test(source),
     `${filename} must not use banned marketing words.`);
+  for (const landmark of ["header", "footer"]) {
+    const section = source.match(new RegExp(`<${landmark}\\b[\\s\\S]*?<\\/${landmark}>`))?.[0] || "";
+    check(/<a class="brand" href="\/ja\/phone\/"[^>]*><img src="\/brand\/jin-mark-white\.svg"[^>]*>Jin Phone<\/a>/.test(section) &&
+      !/class="phone-product"/.test(section),
+      `${filename} ${landmark} must use only the Jin Phone brand, linked to its product page.`);
+  }
 }
 check(!phonePages.some(([, source]) => /<video\b/.test(source)) &&
   !/url\s*\(|gradient\s*\(/i.test(phoneStyles),
@@ -2196,7 +2202,8 @@ const phonePalette = new Map([
   ["--phone-bg", "#0A0A0B"], ["--phone-section", "var(--phone-bg)"],
   ["--phone-surface", "#161618"], ["--phone-surface-high", "var(--phone-surface)"],
   ["--phone-line", "#2C2C30"], ["--phone-text", "#F4F2EE"],
-  ["--phone-muted", "#A9A49C"], ["--phone-art", "#FBF3EA"],
+  ["--phone-muted", "#A9A49C"], ["--phone-art", "#FDF2EA"],
+  ["--phone-art-hero-small", "#FBF4E8"], ["--phone-art-scene", "#F8F3E9"],
   ["--phone-ink", "#111"],
   ["--accent", "#E0703F"], ["--accent-strong", "#E8875B"], ["--phone-hover", "#C95F31"]
 ]);
@@ -2208,10 +2215,13 @@ check([...phonePalette].every(([name, value]) => phonePageVariables.includes(`${
 check(/\.phone-page \.phone-header\s*\{[^}]*background: var\(--phone-bg\);[^}]*color: var\(--phone-text\);/.test(phoneStyles) &&
   /\.phone-hero\s*\{[^}]*background: var\(--phone-bg\);/.test(phoneStyles) &&
   phonePages.every(([, source]) => /<header\b[\s\S]*?src="\/brand\/jin-mark-white\.svg"/.test(source)) &&
-  /\.phone-illustration\s*\{[^}]*height: auto;[^}]*object-fit: contain;[^}]*background: var\(--phone-art\);[^}]*border: 0;/.test(phoneStyles) &&
-  !/object-fit:\s*cover|aspect-ratio:|Mincho|writing-mode:/.test(phoneStyles) &&
+  /\.phone-illustration\s*\{[^}]*height: auto;[^}]*object-fit: contain;[^}]*border: 0;/.test(phoneStyles) &&
+  /\.phone-art-panel\s*\{[^}]*aspect-ratio: 4 \/ 3;[^}]*overflow: hidden;[^}]*border-radius: 20px;[^}]*background: var\(--phone-art\);/.test(phoneStyles) &&
+  /\.phone-art-panel::after\s*\{[^}]*border: 1px solid rgba\(255,255,255,\.06\);/.test(phoneStyles) &&
+  /\.phone-steps-art\s*\{[^}]*aspect-ratio: 1800 \/ 764;/.test(phoneStyles) &&
+  !/object-fit:\s*cover|brightness\(|Mincho|writing-mode:/.test(phoneStyles) &&
   !/\.phone-hero-grid\s*\{[^}]*max-width: none;|\.phone-call-visual\s*\{[^}]*margin-inline: -/.test(phoneStyles),
-  "Jin Phone must use its black hero and white header mark, with whole unframed illustrations, without Mincho or vertical copy.");
+  "Jin Phone must use its black hero, white product mark and whole illustrations in sampled-color Round 12 panels, without dimming, Mincho or vertical copy.");
 const phoneConnection = phoneHtml.match(/<ol class="phone-connection">([\s\S]*?)<\/ol>/)?.[1] || "";
 const phoneHowSection = phoneHtml.match(/<section\b[^>]*id="how"[\s\S]*?<\/section>/)?.[0] || "";
 check(phoneHtml.includes('class="phone-number-card"') &&

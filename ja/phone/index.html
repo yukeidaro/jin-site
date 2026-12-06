@@ -10,7 +10,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Jin AI">
+<meta property="og:site_name" content="Jin Phone">
 <meta property="og:title" content="Jin Phone | AI に、あなたの電話番号を。">
 <meta property="og:description" content="あなたの AI が電話の発信と着信を代行。現在は提供開始前です。無料の先行申込を受け付けています。">
 <meta property="og:url" content="https://jinai.md/ja/phone/">
@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/theme-en.css">
 <link rel="stylesheet" href="/theme-ja.css">
 <link rel="stylesheet" href="/ja/phone/phone.css">
-<link rel="preload" as="image" href="/ja/phone/img/hero.webp" imagesrcset="/ja/phone/img/hero-800.webp 800w, /ja/phone/img/hero.webp 1600w" imagesizes="(max-width: 600px) 260px, (max-width: 960px) 420px, 480px" fetchpriority="high">
+<link rel="preload" as="image" href="/ja/phone/img/hero.webp" imagesrcset="/ja/phone/img/hero-800.webp 800w, /ja/phone/img/hero.webp 1600w" imagesizes="(max-width: 600px) calc(100vw - 40px), (max-width: 959px) calc(100vw - 64px), (max-width: 1120px) calc((100vw - 112px) / 2), 504px" fetchpriority="high">
 <script src="/copy.js" defer></script>
 <script src="/ja/phone/config.js" defer></script>
 <script src="/ja/phone/phone.js" defer></script>
@@ -57,8 +57,7 @@
 <a class="phone-skip" href="#main">本文へ移動</a>
 <header class="phone-header">
   <div class="wrap phone-nav">
-    <a class="brand" href="/ja/"><img src="/brand/jin-mark-white.svg" width="24" height="24" alt="">Jin AI</a>
-    <a class="phone-product" href="/ja/phone/" aria-current="page">Jin Phone</a>
+    <a class="brand" href="/ja/phone/" aria-current="page"><img src="/brand/jin-mark-white.svg" width="24" height="24" alt="">Jin Phone</a>
     <nav aria-label="Jin Phone ナビゲーション"><a href="#pricing">先行申込について</a><a href="#how">使い方</a><a href="#faq">よくある質問</a></nav>
     <a class="btn btn-p" data-cta="header" href="/ja/phone/apply/?from=header">先行申込（無料） <span aria-hidden="true">→</span></a>
   </div>
@@ -70,21 +69,21 @@
         <p class="phone-launch-label">先行申込 受付中</p>
         <h1 id="hero-heading" aria-label="予約の電話、AI におまかせ。"><span class="ja-phrase">予約の電話、</span><br><span class="phone-hero-keyword"><span class="phone-ai-slot"><span class="phone-ai-word" data-hero-ai-name>AI</span></span><span class="phone-visually-hidden" data-hero-ai-static></span><span class="phone-hero-suffix">におまかせ。</span></span></h1>
         <p class="phone-lead">あなたの AI が電話の発信と着信を代行する、<br><span class="ja-phrase">個人向けサービスです。</span></p>
+        <div class="phone-hero-actions">
+          <a class="btn btn-p btn-xl" id="hero-apply" data-cta="hero" href="/ja/phone/apply/?from=hero">無料で先行申込する <svg width="20" height="20" aria-hidden="true"><use href="#phone-icon-arrow"/></svg></a>
+          <div class="phone-hero-meta"><p class="phone-action-note">お支払い・本人確認は提供開始後</p><button class="phone-text-link" type="button" data-quiz-open data-cta="quiz" aria-haspopup="dialog" hidden>使い方診断（2問）</button><noscript><a class="phone-text-link" href="#call-example">通話の例を見る</a></noscript></div>
+        </div>
+        <p class="phone-source">現在は提供開始前です。対応する AI は提供開始前にご案内します。</p>
       </div>
       <figure class="phone-call-visual">
         <div class="phone-hero-art">
-          <img class="phone-illustration" src="/ja/phone/img/hero.webp" srcset="/ja/phone/img/hero-800.webp 800w, /ja/phone/img/hero.webp 1600w" sizes="(max-width: 600px) 260px, (max-width: 960px) 420px, 480px" width="1600" height="1195" alt="自宅のソファでくつろぐ人のスマートフォンと、お店の電話が点線でつながるイラスト。" fetchpriority="high" decoding="sync">
+          <div class="phone-art-panel phone-hero-panel"><img class="phone-illustration" src="/ja/phone/img/hero.webp" srcset="/ja/phone/img/hero-800.webp 800w, /ja/phone/img/hero.webp 1600w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 959px) calc(100vw - 64px), (max-width: 1120px) calc((100vw - 112px) / 2), 504px" width="1600" height="1195" alt="自宅のソファでくつろぐ人のスマートフォンと、お店の電話が点線でつながるイラスト。" fetchpriority="high" decoding="sync"></div>
           <div class="phone-number-card">
             <span class="phone-number-brand">あなたの AI が使う番号</span>
             <strong>050-0000-0000<small>（例）</small></strong>
           </div>
         </div>
       </figure>
-      <div class="phone-hero-actions">
-        <a class="btn btn-p btn-xl" id="hero-apply" data-cta="hero" href="/ja/phone/apply/?from=hero">無料で先行申込する <svg width="20" height="20" aria-hidden="true"><use href="#phone-icon-arrow"/></svg></a>
-        <div class="phone-hero-meta"><p class="phone-action-note">お支払い・本人確認は提供開始後</p><button class="phone-text-link" type="button" data-quiz-open data-cta="quiz" aria-haspopup="dialog" hidden>使い方診断（2問）</button><noscript><a class="phone-text-link" href="#call-example">通話の例を見る</a></noscript></div>
-      </div>
-      <p class="phone-source">現在は提供開始前です。対応する AI は提供開始前にご案内します。</p>
     </div>
   </section>
   <aside class="phone-announcement" data-phone-campaign aria-labelledby="announcement-heading">
@@ -111,15 +110,15 @@
       </div>
       <div class="phone-scene" id="scene-reserve" aria-labelledby="tab-reserve">
         <div><h3>予約したい。でも、手が離せない。</h3><p>飲食店や美容院、病院。電話でしか予約できない先に、かける時間が取れない。</p><p class="phone-emphasis">あなたの確認後に、AI が電話を代行します。</p></div>
-        <figure class="phone-scene-visual"><img class="phone-illustration" src="/ja/phone/img/scene-reserve.webp" width="960" height="717" alt="書類仕事で手が離せない人のスマートフォンと、お店の電話がつながるイラスト。" loading="lazy" decoding="async"></figure>
+        <figure class="phone-art-panel phone-scene-visual"><img class="phone-illustration" src="/ja/phone/img/scene-reserve.webp" width="960" height="717" alt="書類仕事で手が離せない人のスマートフォンと、お店の電話がつながるイラスト。" loading="lazy" decoding="async"></figure>
       </div>
       <div class="phone-scene" id="scene-callback" aria-labelledby="tab-callback">
         <div><h3>折り返しの着信に、出られない。</h3><p>移動中や用事の最中。予約先からの折り返しに出られない。</p><p class="phone-emphasis">Jin Phone なら、AI が着信を受けて、相手の用件を文字で残します。</p></div>
-        <figure class="phone-scene-visual"><img class="phone-illustration" src="/ja/phone/img/scene-callback.webp" width="960" height="717" alt="電車のつり革につかまる人と、折り返しの電話の用件が文字のメモになるイラスト。" loading="lazy" decoding="async"></figure>
+        <figure class="phone-art-panel phone-scene-visual"><img class="phone-illustration" src="/ja/phone/img/scene-callback.webp" width="960" height="717" alt="電車のつり革につかまる人と、折り返しの電話の用件が文字のメモになるイラスト。" loading="lazy" decoding="async"></figure>
       </div>
       <div class="phone-scene" id="scene-inquiry" aria-labelledby="tab-inquiry">
         <div><h3>確認したいことを、電話で聞きたい。</h3><p>窓口に聞きたいことはあるけれど、電話で説明するのが苦手。</p><p class="phone-emphasis">Jin Phone なら、あなたが確認した用件を、AI が窓口に伝えます。</p></div>
-        <figure class="phone-scene-visual"><img class="phone-illustration" src="/ja/phone/img/scene-inquiry.webp" width="960" height="717" alt="自宅でスマートフォンを見る人と、電話に応対する問い合わせ窓口の人が点線でつながるイラスト。" loading="lazy" decoding="async"></figure>
+        <figure class="phone-art-panel phone-scene-visual"><img class="phone-illustration" src="/ja/phone/img/scene-inquiry.webp" width="960" height="717" alt="自宅でスマートフォンを見る人と、電話に応対する問い合わせ窓口の人が点線でつながるイラスト。" loading="lazy" decoding="async"></figure>
       </div>
       <p class="phone-note">いずれも提供開始後の使い方の例です。相手の対応によっては、予約が取れないこともあります。</p>
     </div>
@@ -163,7 +162,7 @@
       <h2 id="how-heading">あなたの AI とつなぐ、<span class="phone-marker ja-phrase">3 ステップ</span></h2>
       <p class="phone-section-lead">提供開始後に、次の順でご案内します。</p>
       <div class="phone-how-content">
-      <img class="phone-illustration phone-steps-art" src="/ja/phone/img/steps.webp" width="1800" height="764" alt="左から、本人確認のカード、番号を受け取るスマートフォン、AI と電話がつながる手順のイラスト。" loading="lazy" decoding="async">
+      <figure class="phone-art-panel phone-steps-art"><img class="phone-illustration" src="/ja/phone/img/steps.webp" width="1800" height="764" alt="左から、本人確認のカード、番号を受け取るスマートフォン、AI と電話がつながる手順のイラスト。" loading="lazy" decoding="async"></figure>
       <ol class="phone-connection">
         <li><span class="phone-step-label" aria-hidden="true">01</span><div><h3>本人確認</h3><p>公的個人認証で確認します。</p></div></li>
         <li><span class="phone-step-label" aria-hidden="true">02</span><div><h3>050 番号を受け取る</h3><p>本人確認後に発行します。</p></div></li>
@@ -191,10 +190,10 @@
   <section class="phone-section" id="pricing" aria-labelledby="pricing-heading">
     <div class="wrap phone-pricing">
       <h2 id="pricing-heading">先行申込について</h2>
-      <div class="phone-facts-list"><section aria-labelledby="facts-known"><h3 id="facts-known">いま決まっていること</h3><ul><li>先行申込は無料</li><li>申込時の本人確認・お支払いなし</li><li>個人向け、050 番号ひとつ</li><li>発信・着信の音声通話</li><li>1分3回・1日30回まで</li><li>文字起こし30日保存</li></ul></section><section aria-labelledby="facts-pending"><h3 id="facts-pending">これから決まること</h3><ul><li>月額料金・利用条件</li><li>提供開始日</li><li>対応 AI の一覧</li><li>解約方法・条件</li><li>履歴の保存期間</li></ul></section></div>
+      <div class="phone-facts-list"><section aria-labelledby="facts-known"><h3 id="facts-known">サービスの内容</h3><ul><li>先行申込は無料</li><li>申込時の本人確認・お支払いなし</li><li>個人向け、050 番号ひとつ</li><li>発信・着信の音声通話</li><li>1分3回・1日30回まで</li><li>文字起こし30日保存</li></ul></section></div>
       <div id="phone-pricing"></div>
-      <p class="phone-source" id="phone-pricing-source">※ 番号・発信上限・保存期間は Jin Phone の仕様です。料金と開始日は決まりしだいメールでお知らせします。</p>
-      <div id="application-flow"><h3 id="flow-heading">先行申込から利用開始まで</h3><ol class="phone-application-flow"><li><em>いまここ</em><strong>先行申込</strong></li><li><strong>案内メール</strong></li><li><strong>本人確認</strong></li><li><strong>番号の発行</strong></li><li><strong>利用開始</strong></li></ol></div>
+      <p class="phone-source" id="phone-pricing-source">※ 番号・発信上限・保存期間は Jin Phone の仕様です。</p>
+      <div id="application-flow"><h3 id="flow-heading">先行申込から利用開始まで</h3><ol class="phone-application-flow"><li><div class="phone-flow-index"><span aria-hidden="true">01</span><em>いまここ</em></div><strong>先行申込</strong></li><li><div class="phone-flow-index"><span aria-hidden="true">02</span></div><strong>案内メール</strong></li><li><div class="phone-flow-index"><span aria-hidden="true">03</span></div><strong>本人確認</strong></li><li><div class="phone-flow-index"><span aria-hidden="true">04</span></div><strong>番号の発行</strong></li><li><div class="phone-flow-index"><span aria-hidden="true">05</span></div><strong>利用開始</strong></li></ol></div>
       <article class="phone-requirements"><h3>先行申込に必要なもの</h3><ul><li>お名前</li><li>メールアドレス</li><li>任せたい電話</li><li>使っている AI</li></ul><p>電話番号・住所・本人確認・お支払いは不要です。</p></article>
     </div>
   </section>
@@ -203,7 +202,7 @@
       <h2 id="faq-heading">よくある質問</h2>
       <details><summary>AI が勝手に電話をかけることはありますか？</summary><p>発信前に、宛先と用件をあなたが確認します。</p></details>
       <details><summary>予約が取れなかったら？</summary><p>予約は保証できません。やり取りは履歴と文字起こしで確認できます。</p></details>
-      <details><summary>料金や開始日はいつ分かりますか？</summary><p>申込順にメールでお知らせします。<a href="#pricing">未定の内容</a>もご確認ください。</p><div id="phone-faq-pricing"></div></details>
+      <details><summary>料金や開始日はいつ分かりますか？</summary><p>申込順にメールでお知らせします。</p><div id="phone-faq-pricing"></div></details>
       <details><summary>どんな番号ですか？SMS は使えますか？</summary><p>050 番号をおひとりにひとつ発行します。070・080・090 は発行しません。SMS は基本的に受け取れず、音声通話に対応します。</p></details>
       <details><summary>どの AI で使えますか？</summary><p>Claude など、外部のサービスとつなげる機能（MCP）に対応した AI アシスタントで使えます。対応 AI の一覧は<a href="#pricing">先行申込について</a>をご覧ください。</p></details>
       <details><summary>通話の内容は保存されますか？</summary><p>通話の履歴と文字起こしを後から確認できます。文字起こしの保存期間は 30 日です。先行申込の情報は<a href="/ja/phone/privacy/">個人情報の取り扱い</a>をご覧ください。</p></details>
@@ -226,13 +225,13 @@
 <footer>
   <div class="wrap">
     <div class="footer-main">
-      <a class="brand" href="/ja/"><img src="/brand/jin-mark-white.svg" width="24" height="24" alt="">Jin AI</a>
+      <a class="brand" href="/ja/phone/"><img src="/brand/jin-mark-white.svg" width="24" height="24" alt="">Jin Phone</a>
       <div class="footer-column"><h2>製品</h2><a href="/ja/phone/">Jin Phone</a><a href="/ja/">Jin AI</a></div>
       <div class="footer-column"><h2>規約・方針</h2><a href="/ja/phone/privacy/"><span class="ja-phrase">個人情報の取り扱い</span><span class="ja-phrase">（先行申込）</span></a><a href="/ja/privacy/">プライバシーポリシー</a><a href="/ja/accessibility/">アクセシビリティ</a></div>
       <div class="footer-column phone-footer-contact"><h2>会社</h2><a href="/ja/company/">会社情報</a><span class="email-contact"><span class="email-address">hello@jinai.md</span> <button type="button" class="copy-email" data-copy="hello@jinai.md">コピー</button></span></div>
       <div class="footer-column"><h2>つながる</h2><a href="https://discord.gg/C5m4jGgKXD" target="_blank" rel="noopener">Discord<span class="phone-visually-hidden">（新しいタブで開きます）</span></a></div>
     </div>
-    <div class="footer-bottom"><p>Jin Phone は Jin AI が運営する個人向けサービスです。</p><span>&copy; 2026 Jin AI</span></div>
+    <div class="footer-bottom"><p>Jin Phone は個人向けサービスです。</p><span>&copy; 2026 Jin Phone</span></div>
   </div>
 </footer>
 <div class="phone-sticky" id="phone-sticky" hidden><div class="wrap"><a class="btn btn-p" data-cta="sticky" href="/ja/phone/apply/?from=sticky">無料で先行申込する <span aria-hidden="true">→</span></a></div></div>

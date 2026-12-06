@@ -4,9 +4,10 @@ import { test } from "node:test";
 import vm from "node:vm";
 
 const root = new URL("../", import.meta.url);
-const [configSource, applySource, phoneSource, applyHtml, phoneHtml, welcomeHtml, phoneStyles] = await Promise.all(
+const [configSource, applySource, phoneSource, applyHtml, phoneHtml, welcomeHtml, phoneStyles, privacyHtml] = await Promise.all(
   ["ja/phone/config.js", "ja/phone/apply.js", "ja/phone/phone.js", "ja/phone/apply/index.html",
-    "ja/phone/index.html", "ja/phone/welcome/index.html", "ja/phone/phone.css"].map(file => readFile(new URL(file, root), "utf8"))
+    "ja/phone/index.html", "ja/phone/welcome/index.html", "ja/phone/phone.css",
+    "ja/phone/privacy/index.html"].map(file => readFile(new URL(file, root), "utf8"))
 );
 
 // A small DOM fixture runs the shipped controllers against their actual HTML.
@@ -935,13 +936,21 @@ test("numeric specifications share one source; example and preview footnotes rem
 });
 
 test("original local illustrations preserve the example, STEP cards and radio choices", () => {
-  for (const html of [phoneHtml, applyHtml, welcomeHtml]) {
+  for (const html of [phoneHtml, applyHtml, welcomeHtml, privacyHtml]) {
     const { document } = fixture({ html });
     assert.ok(document.querySelectorAll("img").every(image =>
       /^\/brand\/jin-mark(?:-white)?\.svg$/.test(image.getAttribute("src")) ||
       /^\/ja\/phone\/img\/(?:hero(?:-800)?|scene-(?:reserve|callback|inquiry)|steps)\.webp$/.test(image.getAttribute("src"))));
     assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
     assert.equal(document.querySelector(".phone-header").querySelector("img").getAttribute("src"), "/brand/jin-mark-white.svg");
+    for (const landmark of ["header", "footer"]) {
+      const brand = document.querySelector(landmark).querySelector(".brand");
+      assert.equal(brand.textContent, "Jin Phone");
+      assert.equal(brand.getAttribute("href"), "/ja/phone/");
+    }
+    assert.equal(document.querySelector(".phone-product"), null);
+    assert.ok(document.querySelector("footer").querySelector('a[href="/ja/company/"]'));
+    assert.ok(document.querySelector("footer").querySelector('a[href="/ja/"]'));
   }
   const f = fixture({ html: phoneHtml });
   const visual = f.document.querySelector(".phone-call-visual");
@@ -1007,9 +1016,24 @@ test("illustrations retain their intrinsic dimensions, descriptive Japanese alte
   assert.equal(preload.getAttribute("imagesizes"), image.getAttribute("sizes"));
   assert.equal(image.getAttribute("srcset"),
     "/ja/phone/img/hero-800.webp 800w, /ja/phone/img/hero.webp 1600w");
-  assert.match(phoneStyles, /\.phone-illustration\s*\{[^}]*width: 100%;[^}]*height: auto;[^}]*object-fit: contain;[^}]*background: var\(--phone-art\);[^}]*border: 0;[^}]*border-radius: 16px;/);
-  assert.doesNotMatch(phoneStyles, /object-fit:\s*cover|aspect-ratio:/);
+  assert.ok(images.every(image => image.parent.classList.contains("phone-art-panel")));
+  assert.match(phoneStyles, /\.phone-illustration\s*\{[^}]*width: 100%;[^}]*height: auto;[^}]*object-fit: contain;[^}]*border: 0;/);
+  assert.match(phoneStyles, /\.phone-art-panel\s*\{[^}]*aspect-ratio: 4 \/ 3;[^}]*overflow: hidden;[^}]*border-radius: 20px;[^}]*background: var\(--phone-art\);/);
+  assert.match(phoneStyles, /\.phone-steps-art\s*\{[^}]*aspect-ratio: 1800 \/ 764;/);
+  assert.doesNotMatch(phoneStyles, /object-fit:\s*cover|brightness\(/);
   assert.doesNotMatch(phoneStyles, /\.phone-hero-grid\s*\{[^}]*max-width: none;|\.phone-call-visual\s*\{[^}]*margin-inline: -/);
+});
+
+test("responsive hero panel follows the loaded illustration's sampled background", async () => {
+  const f = fixture({ html: phoneHtml });
+  f.run(phoneSource);
+  const image = f.document.querySelector(".phone-hero-panel").querySelector("img");
+  image.currentSrc = "http://localhost/ja/phone/img/hero-800.webp";
+  await image.dispatch("load");
+  assert.equal(image.parent.style["--phone-art"], "var(--phone-art-hero-small)");
+  image.currentSrc = "http://localhost/ja/phone/img/hero.webp";
+  await image.dispatch("load");
+  assert.equal(image.parent.style["--phone-art"], "");
 });
 
 test("each selected scene retains its own single matching illustration", async () => {
@@ -1121,8 +1145,8 @@ test("pricing keeps the two decision lists and adds plans only in confirmed or l
   assert.equal(live.get("pricing-heading").textContent, "先行申込について");
   const facts = live.get("pricing").querySelector(".phone-facts-list");
   assert.equal(facts.querySelector("#facts-known").tagName, "H3");
-  assert.equal(facts.querySelector("#facts-pending").tagName, "H3");
-  assert.equal(facts.querySelectorAll("ul").length, 2);
+  assert.equal(facts.querySelector("#facts-pending"), null);
+  assert.equal(facts.querySelectorAll("ul").length, 1);
   assert.equal(live.get("phone-pricing").textContent, "");
 });
 

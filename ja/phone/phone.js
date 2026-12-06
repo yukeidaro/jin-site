@@ -80,6 +80,13 @@
   }
 
   const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+  const heroImage = document.querySelector(".phone-hero-panel img");
+  function matchHeroPanel() {
+    heroImage.parentElement.style.setProperty("--phone-art",
+      heroImage.currentSrc.endsWith("/hero-800.webp") ? "var(--phone-art-hero-small)" : "");
+  }
+  heroImage.addEventListener("load", matchHeroPanel);
+  if (heroImage.complete) matchHeroPanel();
   const moving = () => !motionPreference.matches && !document.hidden;
   const runningAnimations = new Set();
   function animate(element, frames, duration = 180) {

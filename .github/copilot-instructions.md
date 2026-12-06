@@ -84,6 +84,8 @@ rules: Jin Phone is for individuals and is Japanese-only. No stock photos.
 Round 10 (`.copilot-runs/jin-phone/review-r10.md`) and its final
 "Implementation decisions from the session lead" supersede Round 9 where they
 differ; preserve the core sections, application/quiz funnel and Round 8 motion.
+Round 12 (`.copilot-runs/jin-phone/review-r12.md`) supersedes the brand,
+alignment and image-panel rules below where they differ from earlier reviews.
 Use gothic sans headings, buttons and large numbers at weight 800. Base black
 `#0A0A0B` for every section, raised surfaces and inputs `#161618`,
 hairlines `#2C2C30`, text `#F4F2EE`, muted `#A9A49C`. One orange accent:
@@ -95,13 +97,27 @@ application timeline's 14px numbers/"current" labels are muted. No alternating
 bands, yellow, full orange fields,
 white-on-orange blocks, light section backgrounds or white shadowed cards.
 Scope variables and styles to `.phone-page` in `ja/phone/phone.css`.
-Header uses `/brand/jin-mark-white.svg`; footer, dialogs, sticky bar,
+Header and footer brand use `/brand/jin-mark-white.svg` + **Jin Phone** only,
+linked to `/ja/phone/`, without a Jin AI wordmark, divider or duplicate product
+label. Decorative page/social brand names use Jin Phone. Body/UI do not use
+Jin AI, except the plain footer product-list link and preserved legal/operator
+information in the privacy main text, which must not be reworded. Keep the
+Company link and selectable contact email. Footer, dialogs, sticky bar,
 apply, welcome and privacy share the dark system. Form fields are dark with
 light text, readable placeholders and orange focus rings. Measure/report AA
 body contrast and 3:1 large-bold contrast for every text/background pair.
 Separate sections by spacing and necessary hairlines, with 80 to 96px
 desktop and 56 to 64px mobile padding on an 8px spacing scale. Use the same
-container/left edge for section content; paragraph width about 36em.
+container/left edge for section headings, text, list/table outer boxes and
+buttons, including the comparison CTA and quiz introduction; only the final
+CTA closing block is centred. Paragraph width is about 36em. Hero/scenes use
+equal columns with a 48px gap, text left and full-column visual right, vertically
+centred against each other; section h2 is above both. At 1280px, container edges
+are 112..1168 and right panels fill 664..1168 (504px); at 375px all panels fill
+20..355 (335px). Preserve intentional internal columns/table cells, conversation
+bubbles and the horizontal campaign button. Hero actions and its caveat belong
+to the left text block. Timeline numbers and the current marker share one line
+so all five labels have the same baseline.
 Each viewport has one focal point and aims for at most two button-like shapes.
 No card shadows, double borders, repeated pill labels or Q/A circles. Plain
 muted section labels, white headings, underlined text tabs, three plain
@@ -113,16 +129,24 @@ No Mincho, vertical text, CSS gradients, glows, emoji or external fonts/assets.
 Use only the original six illustrations in `ja/phone/img/`, no stock photos:
 `hero.webp` (1600x1195) with `hero-800.webp` (800x598) in its srcset, the three
 `scene-*.webp` files (960x717), and `steps.webp` (1800x764) once as a wide strip
-alongside or above the three STEP cards. Show the whole artwork with intrinsic dimensions and
-`object-fit: contain`, inside the page width, on a cream-blending 16px panel
-without a frame, toned down with brightness(.92). Hero art is about 480px,
-scene/steps art at most about 420px on desktop. Hero artwork appears only once,
+above three equal step columns on desktop (its objects align with those columns),
+and above three stacked steps on mobile. Show the whole artwork with intrinsic
+dimensions, width 100%, height auto and `object-fit: contain`, inside the page
+width. Hero/scene panels are fixed 4:3; steps retains 1800:764. Panels have 20px
+radius, hidden overflow, only a 1px inner rgba(255,255,255,.06) border, no shadow
+or brightness filter. Use the actual sampled top-left file pixel as the scoped
+background: hero/steps `#FDF2EA`, hero-800 `#FBF4E8`, all scenes `#F8F3E9`;
+the responsive hero follows its loaded currentSrc. Do not assume all textured
+corner pixels are identical. All three scene panels share size/position and
+hidden scenes do not affect layout. Hero artwork appears only once,
 in the hero; the final CTA and quiz introduction have no image. Quiz results and
 exit dialogs may use a small scene-callback illustration. Use descriptive Japanese alt
 text, a matching responsive hero preload, high fetch priority and sync decoding;
 lazy-load and async-decode the other illustrations. Publish these six
 illustration files; delete all six stock-photo files and `CREDITS.txt`.
-Keep the labelled example number overlapping the hero illustration and the
+Keep the labelled example number horizontally centred, straddling the panel's
+bottom edge half inside and half below, with 32px bottom space on desktop and
+mobile; plate text is centred and width fits its content. Keep the
 single-column transcript with request above, result below and a compact failure
 example. Hero contains only the plain advance-application label, rotating
 two-line headline, one supporting sentence, primary CTA, short payment/
