@@ -77,29 +77,45 @@ Several agent sessions (Claude Code, Copilot CLI) work on this repo at the same 
 
 ## Jin Phone pages (Yu, 2026-12-06)
 
-`/ja/phone/`, its application and welcome pages, and the English-only `/phone/`
+`/ja/phone/`, its application, welcome and privacy pages, and the English-only `/phone/`
 redirect follow `.copilot-runs/jin-phone/BRIEF.md`. Only these product pages
 override the no-pricing, B2B-audience, bilingual-pair and fixed black/orange
 rules: Jin Phone is for individuals and is Japanese-only. No stock photos.
-Round 5b uses paper `#F5F0E6`, white `#FFFDF8`, ink `#211D18`, muted `#6A6258`,
-line `#D9D0C0`, accent `#C24E1A` and accent-strong `#9E3D12`, scoped to
-`ja/phone/phone.css`. Round 5 uses a paper header and
-hero, local Mincho headings, left-aligned type, hairline-separated rows and
-rectangular controls with at most 4px radii. Only safety and the footer use dark
-ink; pricing is white with an accent top rule. Round 6 retains this design
-and uses only the original illustrations in `ja/phone/img/`, no stock photos:
+Owner-approved Round 7 (`.copilot-runs/jin-phone/review-r7.md`) supersedes all
+earlier Phone style rules. Use a Japanese campaign LP: gothic sans headings,
+buttons and large numbers at weight 800, an orange `#D9480F` hero with white
+large text and yellow `#FFD43B` CTAs, orange-strong `#B23A0A` for small text
+and filled buttons, pale orange `#FCEBDD`, cream `#FFF8EF`, white `#FFFFFF`,
+ink `#211D18`, muted `#6A6258` and marker yellow `#FFE08A`.
+Scope variables and styles to `.phone-page` in `ja/phone/phone.css`.
+Rotate white, pale orange and cream sections, with 64 to 72px section padding.
+Safety is pale orange with white cards; only the footer may be ink.
+Use 16px cards with soft or solid offset shadows, 64 to 72px pill CTAs with
+a bottom shadow and arrow, chip tabs, pill labels, marker highlights,
+check lists, FAQ Q/A circles and STEP cards with overhanging, nonwrapping numerals.
+No Mincho, vertical text, CSS gradients, glows, emoji or external fonts/assets.
+Use only the original six illustrations in `ja/phone/img/`, no stock photos:
 `hero.webp` (1600x1195) with `hero-800.webp` (800x598) in its srcset, the three
 `scene-*.webp` files (960x717), and `steps.webp` (1800x764) once as a wide strip
-above or below the three Mincho-numbered steps. Reuse `hero-800.webp` or
+alongside or above the three STEP cards. Reuse `hero-800.webp` or
 `scene-callback.webp` in the final CTA, quiz introduction, exit dialog and quiz
 result. Show the whole artwork with intrinsic dimensions and
-`object-fit: contain`, inside the page width, on a cream-blending surface or thin-lined
-white surface, at most 4px radii and no shadows. Use descriptive Japanese alt
+`object-fit: contain`, inside the page width, on a cream-blending 16px panel
+without a frame. Use descriptive Japanese alt
 text, a matching responsive hero preload, high fetch priority and sync decoding;
 lazy-load and async-decode the other illustrations. Publish these six
 illustration files; delete all six stock-photo files and `CREDITS.txt`.
-Keep the labelled example number overlapping the hero, plain transcript and
-all funnels. No external assets or web fonts.
+Keep the labelled example number overlapping the hero and plain transcript.
+Use exactly five in-page primary application CTAs, plus header and sticky bar,
+with context lines and `data-cta`/`from` attribution. Repeat the campaign banner
+three times. Preserve the two-question quiz, but never open it automatically:
+only the illustrated, closable corner card auto-shows, with seven-day suppression.
+Desktop exit dialogs show at most once per seven days.
+The one-row mobile sticky bar stays visible after the hero until the footer,
+including while section CTAs are visible. Application is one screen with
+four required fields, radio choice chips, consent and submit. Preserve field
+names, validation, honeypot, requestId idempotency, API, mock switches and done view.
+Preserve privacy content. No external assets or web fonts.
 Source captions apply only to real numeric claims, once per section, not ordinals.
 Do not alter existing pages
 or add links from them without Yu's review.
@@ -107,6 +123,9 @@ or add links from them without Yu's review.
 Jin Phone is before launch; advance applications are open. Identity verification
 and number issuance are guided in order after launch, never immediately.
 Keep `pricingConfirmed: false` and display no amounts until Yu confirms prices.
+This also forbids campaign "0 yen" amounts; emphasize the existing free
+advance application fact with words instead. Do not add reviewer items marked
+要Yu判断 unless review-r7.md explicitly approves the style change.
 Local pricing previews and mock APIs must work only on localhost or 127.0.0.1.
 Keep application and welcome pages noindex and out of the sitemap. CJK remains
 restricted to `/ja/` (apart from the existing verified LLM Pages index exception).

@@ -2,17 +2,16 @@
   const settings = window.JIN_PHONE;
   if (!settings) throw new Error("Jin Phone configuration is missing.");
   const form = document.getElementById("phone-form");
-  const steps = [...form.querySelectorAll("fieldset[data-step]")];
-  const progress = [...document.querySelectorAll(".phone-progress li")];
+  const controls = [...form.querySelectorAll("input, select, textarea, button")];
   const status = document.getElementById("phone-status");
   const submit = document.getElementById("phone-submit");
+  const submitLabel = document.getElementById("phone-submit-label");
   const pay = document.getElementById("phone-pay");
   const paymentStatus = document.getElementById("payment-status");
   const fields = Object.fromEntries(["name", "email", "useCase", "aiTool", "plan", "note", "consent", "website"]
     .map(name => [name, form.elements.namedItem(name)]));
   const params = new URLSearchParams(location.search);
   const from = settings.sources.includes(params.get("from")) ? params.get("from") : "hero";
-  let step = 0;
   let sending = false;
   let paying = false;
   let requestId = null;
@@ -22,8 +21,11 @@
 
   document.querySelectorAll("a[data-cta]").forEach(link => { link.href = settings.applyUrl(link.dataset.cta); });
   settings.renderPricing(document.getElementById("phone-pricing"));
-  if (Object.hasOwn(settings.useCases, params.get("use"))) fields.useCase.value = params.get("use");
-  if (Object.hasOwn(settings.aiTools, params.get("ai"))) fields.aiTool.value = params.get("ai");
+  function choose(name, value) {
+    form.querySelectorAll(`input[name="${name}"]`).forEach(input => { input.checked = input.value === value; });
+  }
+  if (Object.hasOwn(settings.useCases, params.get("use"))) choose("useCase", params.get("use"));
+  if (Object.hasOwn(settings.aiTools, params.get("ai"))) choose("aiTool", params.get("ai"));
   document.getElementById("phone-prefill").hidden = !(from === "quiz" &&
     Object.hasOwn(settings.useCases, params.get("use")) && Object.hasOwn(settings.aiTools, params.get("ai")));
   const planLabel = plan => `${plan.name} 月額 ${plan.monthlyYenTaxIncluded.toLocaleString("ja-JP")}円（税込）`;
@@ -50,8 +52,8 @@
     return {
       name: fields.name.value.trim(),
       email: fields.email.value.trim(),
-      useCase: fields.useCase.value,
-      aiTool: fields.aiTool.value,
+      useCase: form.querySelector('input[name="useCase"]:checked')?.value || "",
+      aiTool: form.querySelector('input[name="aiTool"]:checked')?.value || "",
       plan: settings.pricingConfirmed ? fields.plan.value : null,
       note: fields.note.value.trim(),
       consentVersion: settings.consentVersion,
@@ -61,8 +63,20 @@
   }
   function fieldError(name, message) {
     document.getElementById(`${name}-error`).textContent = message ? `入力エラー: ${message}` : "";
-    if (message) fields[name].setAttribute("aria-invalid", "true");
-    else fields[name].removeAttribute("aria-invalid");
+    form.querySelectorAll(`[name="${name}"]`).forEach(control => {
+      if (message) control.setAttribute("aria-invalid", "true");
+      else control.removeAttribute("aria-invalid");
+    });
+    const group = document.getElementById(`${name}-group`);
+    if (group) {
+      if (message) group.setAttribute("aria-invalid", "true");
+      else group.removeAttribute("aria-invalid");
+    }
+    if (message && name === "note") document.querySelector(".phone-optional-note").open = true;
+  }
+  function focusField(name) {
+    const field = form.querySelector(`[name="${name}"]:checked`) || form.querySelector(`[name="${name}"]`);
+    field.focus();
   }
   function validate(names, focus = true) {
     const data = values();
@@ -77,62 +91,19 @@
     };
     names.forEach(name => fieldError(name, messages[name]));
     const invalid = names.find(name => messages[name]);
-    if (invalid && focus) fields[invalid].focus();
+    if (invalid && focus) focusField(invalid);
     return !invalid;
   }
   for (const name of ["name", "email", "useCase", "aiTool", "plan", "note", "consent"]) {
-    const revalidate = () => {
-      if (fields[name].getAttribute("aria-invalid") === "true") validate([name], false);
-    };
-    fields[name].addEventListener("input", revalidate);
-    fields[name].addEventListener("change", revalidate);
-  }
-  const stepFields = [["useCase", "aiTool", "plan"], ["name", "email", "note"], ["consent"]];
-  function review() {
-    const data = values();
-    const entries = [
-      ["任せたい電話", settings.useCases[data.useCase]],
-      ["使っている AI", settings.aiTools[data.aiTool]],
-      ["お名前", data.name], ["メールアドレス", data.email], ["ひとこと", data.note || "なし"]
-    ];
-    if (settings.pricingConfirmed) {
-      const selected = settings.plans.find(plan => plan.id === data.plan);
-      if (selected) entries.splice(2, 0, ["プラン", `${planLabel(selected)} ※`]);
-    }
-    const list = document.getElementById("phone-review");
-    list.replaceChildren();
-    entries.forEach(([label, value]) => {
-      const row = document.createElement("div");
-      const dt = document.createElement("dt");
-      const dd = document.createElement("dd");
-      dt.textContent = label;
-      dd.textContent = value;
-      row.append(dt, dd);
-      list.append(row);
+    form.querySelectorAll(`[name="${name}"]`).forEach(control => {
+      const revalidate = () => {
+        if (control.getAttribute("aria-invalid") === "true") validate([name], false);
+      };
+      control.addEventListener("input", revalidate);
+      control.addEventListener("change", revalidate);
     });
   }
-  function showStep(next, focus = true) {
-    step = next;
-    steps.forEach((fieldset, index) => { fieldset.hidden = index !== step; });
-    progress.forEach((item, index) => {
-      if (index === step) item.setAttribute("aria-current", "step");
-      else item.removeAttribute("aria-current");
-    });
-    if (step === 2) review();
-    if (focus) steps[step].querySelector("legend").focus();
-  }
-  form.querySelectorAll("[data-next]").forEach(button => button.addEventListener("click", () => {
-    if (validate(stepFields[step])) showStep(step + 1);
-  }));
-  form.querySelectorAll("[data-back]").forEach(button => button.addEventListener("click", () => showStep(step - 1)));
-  form.querySelectorAll("[data-next], [data-back], [type=submit]").forEach(button => { button.hidden = false; });
-  form.addEventListener("keydown", event => {
-    if (event.key === "Enter" && step < 2 && ["INPUT", "SELECT"].includes(event.target.tagName)) {
-      event.preventDefault();
-      if (validate(stepFields[step])) showStep(step + 1);
-    }
-  });
-  showStep(0, false);
+  submit.hidden = false;
 
   const serverErrors = {
     invalid_name: ["name", "お名前を確認してください。"],
@@ -167,15 +138,14 @@
   }
   function lockForm(locked) {
     sending = locked;
-    steps.forEach(fieldset => { fieldset.disabled = locked; });
-    submit.textContent = locked ? "送信しています…" : "申し込みを送る";
+    controls.forEach(control => { control.disabled = locked; });
+    submitLabel.textContent = locked ? "送信しています…" : "申し込みを送る";
     form.setAttribute("aria-busy", String(locked));
   }
   function applicationError(message, focus = true) {
     status.dataset.state = "error";
     status.textContent = message;
     if (focus) {
-      showStep(2, false);
       status.focus();
       status.scrollIntoView({ block: "center" });
     }
@@ -187,10 +157,7 @@
       applicationError("送信できませんでした。お手数ですが、ページを読み込み直して、もう一度お試しください。");
       return;
     }
-    for (let index = 0; index < stepFields.length; index++) {
-      showStep(index, false);
-      if (!validate(stepFields[index])) return;
-    }
+    if (!validate(["name", "email", "useCase", "aiTool", "plan", "note", "consent"])) return;
     const payload = values();
     const snapshot = JSON.stringify(payload);
     if (lastPayload !== snapshot || !requestId) {
@@ -207,10 +174,9 @@
         const error = serverErrors[data?.error];
         if (response.status === 400 && error) {
           const [name, message] = error;
-          showStep(stepFields.findIndex(names => names.includes(name)), false);
           fieldError(name, message);
           lockForm(false);
-          fields[name].focus();
+          focusField(name);
           applicationError("入力内容を確認してください。修正して、もう一度送信できます。", false);
         } else {
           applicationError(response.status === 429 ? "ただいま混み合っています。少し待って、もう一度『申し込みを送る』を押してください。" :
@@ -226,7 +192,6 @@
       savedPlan = payload.plan;
       document.getElementById("complete-email").textContent = payload.email;
       form.hidden = true;
-      document.querySelector(".phone-progress").hidden = true;
       document.getElementById("application-intro").hidden = true;
       document.getElementById("application-notice").hidden = true;
       document.querySelector(".phone-form-summary").hidden = true;

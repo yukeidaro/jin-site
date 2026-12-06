@@ -4,11 +4,8 @@
   document.querySelectorAll('a[data-cta]').forEach(link => {
     link.href = settings.applyUrl(link.dataset.cta);
   });
-  settings.renderPricing(document.getElementById("phone-pricing"));
+  settings.renderPricing(document.getElementById("phone-pricing"), document.getElementById("phone-pricing-source"));
   settings.renderPricing(document.getElementById("phone-faq-pricing"), document.getElementById("phone-faq-source"));
-  if (settings.pricingConfirmed && document.getElementById("pricing-heading")) {
-    document.getElementById("pricing-heading").textContent = "月額料金";
-  }
   document.querySelectorAll("[data-phone-campaign]").forEach(settings.renderCampaign);
   document.querySelectorAll("[data-phone-campaign-line]").forEach(line => {
     line.hidden = !settings.campaign.enabled;
@@ -92,6 +89,9 @@
       tab.tabIndex = position === index ? 0 : -1;
       panels[position].hidden = position !== index;
     });
+    document.getElementById("scene-cta-context").textContent = [
+      "予約の電話を任せたい方へ", "折り返しの電話を任せたい方へ", "問い合わせの電話を任せたい方へ"
+    ][index];
     if (focus) tabs[index].focus();
   }
   tabs.forEach((tab, index) => {
@@ -114,9 +114,9 @@
   const hero = document.getElementById("hero-apply");
   const header = document.querySelector(".phone-header");
   const heroSection = document.querySelector(".phone-hero");
+  const footer = document.querySelector("footer");
   const final = document.getElementById("final-cta");
   const faq = document.getElementById("faq");
-  const pricing = document.getElementById("pricing");
   const sectionApplications = [...document.getElementById("main").querySelectorAll("a[data-cta]")]
     .filter(link => link !== hero);
   const sticky = document.getElementById("phone-sticky");
@@ -129,7 +129,7 @@
   const dialogsAvailable = typeof quiz.showModal === "function";
   let dismissedUntil = 0;
   let quizSeen = false;
-  let exitSeen = false;
+  let exitUntil = 0;
   let activeDialog = null;
   let returnFocus = null;
   let previousBodyStyles;
@@ -155,7 +155,8 @@
   }
   dismissedUntil = Number(readStorage("localStorage", dismissKey)) || 0;
   quizSeen = readStorage("sessionStorage", quizKey) === "1";
-  exitSeen = readStorage("sessionStorage", exitKey) === "1";
+  exitUntil = Number(readStorage("localStorage", exitKey)) || 0;
+  const exitSeen = () => exitUntil > Date.now();
   const dismissed = () => dismissedUntil > Date.now();
   const visible = element => {
     if (!element.getClientRects().length) return false;
@@ -163,15 +164,14 @@
     return rect.bottom > header.getBoundingClientRect().bottom && rect.top < window.innerHeight;
   };
   function updatePromotions() {
-    const heroPassed = hero.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom;
+    const heroPassed = heroSection.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom;
     const finalVisible = visible(final);
     const faqReached = faq.getBoundingClientRect().top < window.innerHeight;
-    sticky.hidden = !heroPassed || finalVisible || sectionApplications.some(visible) || activeDialog !== null;
-    header.querySelector('[data-cta="header"]').hidden = heroPassed && matchMedia("(max-width: 600px)").matches;
+    const footerReached = footer.getBoundingClientRect().top < window.innerHeight;
+    sticky.hidden = !heroPassed || footerReached || activeDialog !== null;
     float.dataset.prompt = String(automaticPrompt);
-    float.hidden = !dialogsAvailable || dismissed() || heroSection.getBoundingClientRect().bottom > 0 ||
-      (!automaticPrompt && !matchMedia("(min-width: 1680px)").matches) || faqReached || finalVisible ||
-      sectionApplications.some(visible) || activeDialog !== null;
+    float.hidden = !dialogsAvailable || dismissed() || !heroPassed || !automaticPrompt ||
+      faqReached || finalVisible || footerReached || activeDialog !== null;
   }
   function dismissPromotions() {
     dismissedUntil = Date.now() + 7 * 24 * 60 * 60 * 1000;
@@ -197,8 +197,8 @@
       quizSeen = true;
       writeStorage("sessionStorage", quizKey, "1");
     } else {
-      exitSeen = true;
-      writeStorage("sessionStorage", exitKey, "1");
+      exitUntil = Date.now() + 7 * 24 * 60 * 60 * 1000;
+      writeStorage("localStorage", exitKey, String(exitUntil));
     }
     clearTimeout(automaticTimer);
     dialog.showModal();
@@ -231,7 +231,7 @@
       Object.assign(document.body.style, previousBodyStyles);
       window.scrollTo({ top: dialogScrollY, behavior: "instant" });
       activeDialog = null;
-      dismissPromotions();
+      updatePromotions();
       if (returnFocus?.isConnected && returnFocus.getClientRects().length) returnFocus.focus({ preventScroll: true });
       else hero.focus({ preventScroll: true });
     });
@@ -342,13 +342,9 @@
   });
 
   function autoQuiz() {
-    if (!quizSeen && !exitSeen && !dismissed() && !visible(pricing) && !visible(final) &&
-        !sectionApplications.some(visible)) {
-      if (canMoveFocus()) openDialog(quiz);
-      else {
-        automaticPrompt = true;
-        updatePromotions();
-      }
+    if (!quizSeen && !exitSeen() && !dismissed() && !document.hidden) {
+      automaticPrompt = true;
+      updatePromotions();
     }
   }
   let scheduled = false;
@@ -365,14 +361,14 @@
   window.addEventListener("resize", updatePromotions);
   if (typeof IntersectionObserver === "function") {
     const observer = new IntersectionObserver(updatePromotions);
-    [hero, heroSection, final, faq, ...sectionApplications].forEach(element => observer.observe(element));
+    [heroSection, footer, final, faq, ...sectionApplications].forEach(element => observer.observe(element));
   }
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && Date.now() - arrivedAt >= 25000) autoQuiz();
   });
   document.addEventListener("mouseout", event => {
     if (!event.relatedTarget && event.clientY <= 0 && matchMedia("(min-width: 961px) and (hover: hover) and (pointer: fine)").matches &&
-        !quizSeen && !exitSeen && !dismissed()) {
+        !quizSeen && !exitSeen() && !dismissed()) {
       if (canMoveFocus()) openDialog(exit);
       else {
         automaticPrompt = true;
@@ -386,6 +382,7 @@
       if (dismissed() && activeDialog) closeDialog(activeDialog);
       updatePromotions();
     }
+    if (event.key === exitKey) exitUntil = Number(event.newValue) || 0;
   });
   if (dialogsAvailable) {
     automaticTimer = setTimeout(autoQuiz, 25000);

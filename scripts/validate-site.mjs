@@ -2179,20 +2179,21 @@ for (const id of ["final-cta", "quiz-intro", "quiz-result", "phone-exit"]) {
     `Jin Phone ${id} must reuse the home or callback illustration, never a stock photo.`);
 }
 const phonePalette = new Map([
-  ["--phone-paper", "#F5F0E6"], ["--phone-white", "#FFFDF8"], ["--phone-ink", "#211D18"],
-  ["--phone-muted", "#6A6258"], ["--phone-line", "#D9D0C0"],
-  ["--accent", "#C24E1A"], ["--accent-strong", "#9E3D12"]
+  ["--phone-paper", "#FFF8EF"], ["--phone-white", "#FFFFFF"], ["--phone-ink", "#211D18"],
+  ["--phone-muted", "#6A6258"], ["--phone-pale", "#FCEBDD"], ["--phone-art", "#FBF3EA"],
+  ["--accent", "#D9480F"], ["--accent-strong", "#B23A0A"],
+  ["--phone-yellow", "#FFD43B"], ["--phone-marker", "#FFE08A"]
 ]);
 const phonePageVariables = phoneStyles.match(/\.phone-page\s*\{([^}]+)\}/)?.[1] || "";
 check([...phonePalette].every(([name, value]) => phonePageVariables.includes(`${name}: ${value};`)) &&
   [...phoneStyles.matchAll(/#[0-9a-f]{6}\b/gi)].every(([value]) => [...phonePalette.values()].includes(value)),
-  "Jin Phone must define and use only the exact Round 5b palette in its scoped stylesheet.");
-check(/\.phone-page \.phone-header\s*\{[^}]*background: var\(--phone-paper\);[^}]*color: var\(--phone-ink\);/.test(phoneStyles) &&
-  /\.phone-hero\s*\{[^}]*background: var\(--phone-paper\);/.test(phoneStyles) &&
-  /\.phone-illustration\s*\{[^}]*height: auto;[^}]*object-fit: contain;[^}]*background: var\(--phone-white\);[^}]*border: 1px solid var\(--phone-line\);/.test(phoneStyles) &&
-  !/object-fit:\s*cover|aspect-ratio:/.test(phoneStyles) && phoneStyles.includes("writing-mode: vertical-rl") &&
+  "Jin Phone must define and use the Round 7 palette and matching illustration cream in its scoped stylesheet.");
+check(/\.phone-page \.phone-header\s*\{[^}]*background: var\(--phone-white\);[^}]*color: var\(--phone-ink\);/.test(phoneStyles) &&
+  /\.phone-hero\s*\{[^}]*background: var\(--accent\);/.test(phoneStyles) &&
+  /\.phone-illustration\s*\{[^}]*height: auto;[^}]*object-fit: contain;[^}]*background: var\(--phone-art\);[^}]*border: 0;/.test(phoneStyles) &&
+  !/object-fit:\s*cover|aspect-ratio:|Mincho|writing-mode:/.test(phoneStyles) &&
   !/\.phone-hero-grid\s*\{[^}]*max-width: none;|\.phone-call-visual\s*\{[^}]*margin-inline: -/.test(phoneStyles),
-  "Jin Phone must retain its paper hero/header and vertical Mincho copy, with whole uncropped illustrations on thin-lined white surfaces inside the page width.");
+  "Jin Phone must use its orange campaign hero and whole unframed illustrations, without Mincho or vertical copy.");
 const phoneConnection = phoneHtml.match(/<ol class="phone-connection">([\s\S]*?)<\/ol>/)?.[1] || "";
 const phoneHowSection = phoneHtml.match(/<section\b[^>]*id="how"[\s\S]*?<\/section>/)?.[0] || "";
 check(phoneHtml.includes('class="phone-number-card"') &&
@@ -2203,12 +2204,11 @@ check(phoneHtml.includes('class="phone-number-card"') &&
   count(phoneHtml, /src="\/ja\/phone\/img\/steps\.webp"/g) === 1 &&
   phoneHowSection.includes('src="/ja/phone/img/steps.webp"') &&
   ["01", "02", "03"].every(number => phoneConnection.includes(`>${number}</span>`)),
-  "The Jin Phone hero must retain its labelled example and transcript; one wide steps illustration accompanies the three Mincho ordinals without ordinal source captions.");
-for (const id of ["scenes", "how", "features", "safety", "pricing", "application-flow", "faq", "final-cta"]) {
+  "Jin Phone must retain its labelled number and example transcript, with one wide illustration accompanying three STEP cards.");
+for (const id of ["numbers", "scenes", "call-example", "how", "features", "safety", "pricing", "application-flow", "faq", "consider", "final-cta"]) {
   check(phoneHtml.includes(`id="${id}"`), `Jin Phone must retain its ${id} section.`);
 }
-for (const source of ["header", "hero", "sticky", "float", "quiz", "exit", "pricing", "final", "campaign",
-  "scenes", "how", "features", "safety", "flow", "faq"]) {
+for (const source of ["header", "hero", "sticky", "float", "quiz", "exit", "pricing", "final", "campaign", "how"]) {
   check(phoneHtml.includes(`data-cta="${source}"`), `Jin Phone needs its ${source} CTA attribution.`);
 }
 for (const [, attributes] of phoneHtml.matchAll(/<a\b([^>]*\bdata-cta="[^"]+"[^>]*)>/g)) {
@@ -2219,18 +2219,20 @@ for (const [, attributes] of phoneHtml.matchAll(/<a\b([^>]*\bdata-cta="[^"]+"[^>
     [...url.searchParams.keys()].every(key => key === "from"),
     `Jin Phone ${source} application link must include only its matching non-personal source.`);
 }
-check(count(phoneApply, /<fieldset data-step=/g) === 3 &&
+check(!/data-step=|data-next|data-back|phone-progress/.test(phoneApply) &&
   ["name", "email", "useCase", "aiTool", "consent"].every(name =>
-    new RegExp(`<(?:input|select)\\b[^>]*\\bname="${name}"[^>]*\\brequired\\b[^>]*aria-describedby="${name}-error"`).test(phoneApply)) &&
+    new RegExp(`<(?:input|select)\\b[^>]*\\bname="${name}"[^>]*\\brequired\\b[^>]*aria-describedby="[^"]*${name}-error"`).test(phoneApply)) &&
+  count(phoneApply, /type="radio" name="useCase"/g) === 4 &&
+  count(phoneApply, /type="radio" name="aiTool"/g) === 5 &&
   phoneApply.includes('name="website" tabindex="-1" autocomplete="off"') &&
   phoneApply.includes('name="note" rows="4" maxlength="500"') &&
   !/<input\b[^>]*(?:type="(?:tel|date)"|name="(?:phone|address|birthday)")/.test(phoneApply),
-  "Jin Phone application must retain three steps, required fields with connected errors, note limit and honeypot, without identity information.");
+  "Jin Phone application must have one screen, required radio-chip fields with connected errors, note limit and honeypot, without identity information.");
 check(phoneApply.includes('href="/ja/phone/privacy/" target="_blank"') &&
   phoneHtml.includes('href="/ja/phone/privacy/"') &&
   !sitemap.includes("https://jinai.md/ja/phone/privacy/"),
   "Jin Phone consent and footer must link to its dedicated noindex privacy notice outside the sitemap.");
-check(count(phoneHtml, /<details\b/g) === 9 &&
+check(count(phoneHtml, /<details\b/g) === 7 && count(phoneHtml, /<details open>/g) === 3 &&
   count(phoneHtml, /<dialog\b[^>]*aria-modal="true"/g) === 2 &&
   phoneClient.includes('event.key !== "Tab"') && phoneClient.includes('addEventListener("cancel"') &&
   phoneClient.includes("dialog.showModal()") && phoneClient.includes('style.position = "fixed"') &&
@@ -2240,6 +2242,14 @@ check(count(phoneHtml, /<details\b/g) === 9 &&
   phoneStyles.includes("@media (prefers-reduced-motion: reduce)") &&
   phoneStyles.includes("animation: none !important"),
   "Jin Phone must retain FAQ, accessible dismissible dialogs, seven-day suppression and reduced-motion behavior.");
+const phoneMain = phoneHtml.match(/<main\b[\s\S]*?<\/main>/)?.[0] || "";
+check(count(phoneMain, /<a\b[^>]*data-cta=/g) === 5 &&
+  count(phoneMain, /data-phone-campaign\b/g) === 3 &&
+  !phoneClient.includes("sectionApplications.some(visible)") &&
+  !phoneClient.includes("openDialog(quiz);") &&
+  phoneClient.includes('readStorage("localStorage", exitKey)') &&
+  phoneHtml.includes('id="safety"') && !phoneHtml.includes("phone-dark"),
+  "Round 7 requires five primary application CTAs, three banners, a persistent sticky bar, click-only diagnosis, seven-day exit suppression and pale safety.");
 check(phoneFormClient.includes("crypto.randomUUID()") && phoneFormClient.includes("20000") &&
   phoneFormClient.includes('post("phone-apply"') && phoneFormClient.includes('post("phone-checkout"') &&
   phoneFormClient.includes('url.hostname === "checkout.stripe.com"') &&

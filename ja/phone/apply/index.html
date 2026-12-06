@@ -22,8 +22,7 @@
 <header class="phone-header">
   <div class="wrap phone-nav">
     <a class="brand" href="/ja/"><img src="/brand/jin-mark.svg" width="24" height="24" alt="">Jin AI</a>
-    <a class="phone-product" href="/ja/phone/">Jin Phone</a>
-    <nav aria-label="Jin Phone ナビゲーション"><a href="/ja/phone/#pricing">料金</a><a href="/ja/phone/#how">しくみ</a><a href="/ja/phone/#faq">よくある質問</a></nav>
+    <a class="phone-back" href="/ja/phone/">ページに戻る <span aria-hidden="true">→</span></a>
   </div>
 </header>
 <main id="main" class="phone-form-main wrap">
@@ -37,31 +36,31 @@
   </div>
   <div class="phone-form-layout">
   <div>
-  <ol class="phone-progress" aria-label="先行申込の手順"><li data-number="1" aria-current="step">任せたい電話</li><li data-number="2">連絡先</li><li data-number="3">確認して送信</li></ol>
   <form id="phone-form" novalidate>
-    <fieldset data-step="0">
-      <legend tabindex="-1">任せたい電話を<br class="phone-mobile-break">教えてください</legend>
-      <div class="phone-field"><label for="useCase">任せたい電話（必須）</label><select id="useCase" name="useCase" required aria-describedby="useCase-error"><option value="">選んでください</option><option value="reserve">予約・変更・キャンセル</option><option value="callback">折り返しの電話</option><option value="inquiry">問い合わせ</option><option value="undecided">まだ決めていない</option></select><p class="phone-error" id="useCase-error" aria-live="polite"></p></div>
-      <div class="phone-field"><label for="aiTool">使っている AI（必須）</label><select id="aiTool" name="aiTool" required aria-describedby="aiTool-error"><option value="">選んでください</option><option value="claude">Claude</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option><option value="other">その他</option><option value="none">まだ使っていない</option></select><p class="phone-error" id="aiTool-error" aria-live="polite"></p></div>
-      <p class="phone-note">どの AI で使いたいかを伺うための質問です。選んだ AI で使えるかどうかは、提供開始前にご案内します。</p>
-      <div class="phone-field" id="plan-field" hidden><label for="plan">プラン（必須）</label><select id="plan" name="plan" aria-describedby="plan-error"></select><p class="phone-error" id="plan-error" aria-live="polite"></p></div>
-      <button class="btn btn-p btn-xl" type="button" data-next hidden>連絡先へ</button>
-    </fieldset>
-    <fieldset data-step="1">
-      <legend tabindex="-1">ご案内をお送りする連絡先</legend>
+    <fieldset class="phone-contact-fields">
+      <legend>ご案内をお送りする連絡先</legend>
       <div class="phone-field"><label for="name">お名前（必須）</label><input id="name" name="name" autocomplete="name" maxlength="100" required aria-describedby="name-error"><p class="phone-error" id="name-error" aria-live="polite"></p></div>
       <div class="phone-field"><label for="email">メールアドレス（必須）</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-error"><p class="phone-error" id="email-error" aria-live="polite"></p></div>
-      <div class="phone-field"><label for="note">ひとこと（任意）</label><textarea id="note" name="note" rows="4" maxlength="500" aria-describedby="note-help note-error"></textarea><p class="phone-note" id="note-help">本人確認の情報や、通話相手の個人情報は書かないでください。</p><p class="phone-error" id="note-error" aria-live="polite"></p></div>
-      <div class="phone-actions"><button class="btn phone-secondary" type="button" data-back hidden>任せたい電話に戻る</button><button class="btn btn-p btn-xl" type="button" data-next hidden>内容を確認</button></div>
     </fieldset>
-    <fieldset data-step="2">
-      <legend tabindex="-1">内容を確認して送信</legend>
-      <dl class="phone-review" id="phone-review"></dl>
+    <fieldset class="phone-field" id="useCase-group" aria-describedby="useCase-error">
+      <legend>任せたい電話（必須）</legend>
+      <div class="phone-choice-chips"><label><input id="useCase" type="radio" name="useCase" value="reserve" required aria-describedby="useCase-error"><span>予約・変更・キャンセル</span></label><label><input type="radio" name="useCase" value="callback" aria-describedby="useCase-error"><span>折り返しの電話</span></label><label><input type="radio" name="useCase" value="inquiry" aria-describedby="useCase-error"><span>問い合わせ</span></label><label><input type="radio" name="useCase" value="undecided" aria-describedby="useCase-error"><span>まだ決めていない</span></label></div>
+      <p class="phone-error" id="useCase-error" aria-live="polite"></p>
+    </fieldset>
+    <fieldset class="phone-field" id="aiTool-group" aria-describedby="aiTool-help aiTool-error">
+      <legend>使っている AI（必須）</legend>
+      <div class="phone-choice-chips"><label><input id="aiTool" type="radio" name="aiTool" value="claude" required aria-describedby="aiTool-help aiTool-error"><span>Claude</span></label><label><input type="radio" name="aiTool" value="chatgpt" aria-describedby="aiTool-help aiTool-error"><span>ChatGPT</span></label><label><input type="radio" name="aiTool" value="gemini" aria-describedby="aiTool-help aiTool-error"><span>Gemini</span></label><label><input type="radio" name="aiTool" value="other" aria-describedby="aiTool-help aiTool-error"><span>その他</span></label><label><input type="radio" name="aiTool" value="none" aria-describedby="aiTool-help aiTool-error"><span>まだ使っていない</span></label></div>
+      <p class="phone-note" id="aiTool-help">どの AI で使いたいかを伺う質問です。選んだ AI への対応は、提供開始前にご案内します。</p>
+      <p class="phone-error" id="aiTool-error" aria-live="polite"></p>
+    </fieldset>
+      <div class="phone-field" id="plan-field" hidden><label for="plan">プラン（必須）</label><select id="plan" name="plan" aria-describedby="plan-error"></select><p class="phone-error" id="plan-error" aria-live="polite"></p></div>
+    <details class="phone-optional-note"><summary>ひとことを添える（任意）</summary>
+      <div class="phone-field"><label for="note">ひとこと（任意）</label><textarea id="note" name="note" rows="4" maxlength="500" aria-describedby="note-help note-error"></textarea><p class="phone-note" id="note-help">本人確認の情報や、通話相手の個人情報は書かないでください。</p><p class="phone-error" id="note-error" aria-live="polite"></p></div>
+    </details>
       <p class="phone-note">お名前とメールアドレスは、Jin Phone のご案内をお送りするために使います。先行申込の管理やサービスの改善にも使います。</p>
       <div class="phone-field"><label class="phone-consent" for="consent"><input id="consent" name="consent" type="checkbox" required aria-describedby="consent-error"><span><a href="/ja/phone/privacy/" target="_blank" rel="noopener">先行申込の個人情報の取り扱い<span class="phone-visually-hidden">（新しいタブで開きます）</span></a>に同意し、Jin Phone の提供開始に関する案内メールを受け取ります。</span></label><p class="phone-error" id="consent-error" aria-live="polite"></p></div>
       <p class="phone-status" id="phone-status" role="status" aria-live="polite" tabindex="-1"></p>
-      <div class="phone-actions"><button class="btn phone-secondary" type="button" data-back hidden>連絡先に戻る</button><button class="btn btn-p btn-xl" type="submit" id="phone-submit" hidden>申し込みを送る</button></div>
-    </fieldset>
+      <div class="phone-actions"><button class="btn btn-p btn-xl" type="submit" id="phone-submit" hidden><span id="phone-submit-label">申し込みを送る</span> <span aria-hidden="true">→</span></button></div>
     <div class="phone-honeypot" aria-hidden="true"><label for="website">ウェブサイト（入力しないでください）</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
   </form>
   <section class="phone-complete" id="phone-complete" aria-labelledby="complete-heading" hidden>
