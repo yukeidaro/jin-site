@@ -79,9 +79,20 @@ Several agent sessions (Claude Code, Copilot CLI) work on this repo at the same 
 
 `/ja/phone/`, its application and welcome pages, and the English-only `/phone/`
 redirect follow `.copilot-runs/jin-phone/BRIEF.md`. Only these product pages
-override the no-pricing, B2B-audience and bilingual-pair rules: Jin Phone is for
-individuals and is Japanese-only. Use the shared black/orange tokens with warm
-light body sections, scoped to `ja/phone/phone.css`. Do not alter existing pages
+override the no-pricing, B2B-audience, bilingual-pair, fixed black/orange and
+no-photo rules: Jin Phone is for individuals and is Japanese-only. Round 5b
+uses paper `#F5F0E6`, white `#FFFDF8`, ink `#211D18`, muted `#6A6258`,
+line `#D9D0C0`, accent `#C24E1A` and accent-strong `#9E3D12`, scoped to
+`ja/phone/phone.css`. Round 5 uses a paper header and
+hero, local Mincho headings, left-aligned type, hairline-separated rows and
+rectangular controls with at most 4px radii. Only safety and the footer use dark
+ink; pricing is white with an accent top rule. Real stock photos are required:
+same-origin photo files in `ja/phone/img/` are allowed and expected, following
+the Photos section of `review-r5.md`. Publish its six photo files, not
+`CREDITS.txt`. Keep the labelled example number and plain transcript; do not
+restore retired artwork. No external assets or web fonts.
+Source captions apply only to real numeric claims, once per section, not ordinals.
+Do not alter existing pages
 or add links from them without Yu's review.
 
 Jin Phone is before launch; advance applications are open. Identity verification

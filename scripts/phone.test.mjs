@@ -469,7 +469,7 @@ test("quiz result includes both choices and forwards only permitted selections",
   assert.equal(f.get("quiz-progress").textContent, "結果");
   assert.match(f.get("quiz-result-title").textContent, /折り返し/);
   assert.equal(f.get("quiz-result-title").querySelectorAll(".ja-phrase").length, 2);
-  assert.equal(f.get("quiz-result-image").getAttribute("src"), "/ja/phone/img/scene-callback.webp");
+  assert.equal(f.get("quiz-result-copy").querySelector("img"), null);
   const url = new URL(f.get("quiz-apply").href, f.location);
   assert.deepEqual([...url.searchParams], [["from", "quiz"], ["use", "callback"], ["ai", "gemini"]]);
 });
@@ -488,7 +488,7 @@ test("quiz can restart from its result and preserves none as a distinct applicat
   };
   await choose();
   assert.match(f.get("quiz-apply").href, /ai=none/);
-  assert.equal(f.get("quiz-result-image").getAttribute("src"), "/ja/phone/img/hero.webp");
+  assert.match(f.get("quiz-result-title").textContent, /電話を任せる場面を探す/);
   const applicationFixture = fixture({ query: new URL(f.get("quiz-apply").href, f.location).search });
   applicationFixture.run(applySource);
   assert.equal(applicationFixture.get("aiTool").value, "none");
@@ -553,7 +553,7 @@ test("canceled checkout is neutral, retains the saved application and returns to
   assert.doesNotMatch(f.get("welcome-message").textContent, /完了していません/);
   assert.equal(f.get("welcome-link").getAttribute("href"), "/ja/phone/");
   assert.match(f.document.title, /お支払いは完了していません/);
-  assert.match(f.get("welcome-art").querySelector("path").getAttribute("d"), /a20 20/);
+  assert.equal(f.get("welcome-apply").hidden, true);
 });
 
 test("step navigation renders a safe review and a failed request can succeed on retry", async () => {
@@ -712,6 +712,88 @@ test("numeric specifications use section footnotes, including the rendered previ
   live.run(phoneSource);
   assert.equal(live.get("phone-pricing").querySelector("table"), null);
   assert.doesNotMatch(live.get("phone-pricing").textContent, /[円¥]/);
+});
+
+test("local editorial photos preserve the example transcript, readable steps and plain quiz choices", () => {
+  for (const html of [phoneHtml, applyHtml, welcomeHtml]) {
+    const { document } = fixture({ html });
+    assert.ok(document.querySelectorAll("img").every(image =>
+      /^\/brand\/jin-mark(?:-white)?\.svg$/.test(image.getAttribute("src")) ||
+      /^\/ja\/phone\/img\/photo-(?:hero|reserve|callback|inquiry|balcony)\.webp$/.test(image.getAttribute("src"))));
+    assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
+    assert.equal(document.querySelector(".phone-header").querySelector("img").getAttribute("src"), "/brand/jin-mark.svg");
+  }
+  const f = fixture({ html: phoneHtml });
+  const visual = f.document.querySelector(".phone-call-visual");
+  assert.ok(visual.children.some(child => child.tagName === "FIGCAPTION"));
+  assert.match(visual.querySelector("strong").textContent, /050-0000-0000.*例/);
+  assert.deepEqual(visual.querySelectorAll("dt").map(term => term.textContent), ["AI", "お店"]);
+  assert.equal(f.document.querySelector(".phone-hero-facts").tagName, "P");
+  const steps = f.document.querySelector(".phone-connection");
+  assert.equal(steps.querySelectorAll("li").length, 3);
+  assert.equal(steps.querySelectorAll(".phone-source").length, 0);
+  assert.equal(steps.querySelectorAll("img").length, 0);
+  for (const id of ["quiz-result", "phone-exit", "phone-float"]) {
+    assert.equal(f.get(id).querySelectorAll("img").length, 0);
+  }
+  for (const id of ["final-cta", "quiz-intro"]) {
+    assert.equal(f.get(id).querySelectorAll(".phone-photo").length, 1);
+    assert.equal(f.get(id).querySelector(".phone-photo").getAttribute("src"), "/ja/phone/img/photo-balcony.webp");
+  }
+  const choices = f.document.querySelectorAll(".phone-quiz-choices");
+  assert.ok(choices.every(group => group.querySelectorAll("svg").length === 0));
+  assert.ok(choices.every(group => group.querySelectorAll("label").every(label =>
+    label.querySelector('input[type="radio"]') && label.querySelector("span"))));
+});
+
+test("photos have descriptive Japanese alternatives and dimensions, with a matching high-priority responsive hero preload", () => {
+  const f = fixture({ html: phoneHtml });
+  const photos = new Map([
+    ["hero", [1600, 1067, /テーブル.*スマートフォン.*手/]],
+    ["reserve", [1200, 800, /寿司.*カウンター/]],
+    ["callback", [1200, 800, /昼間.*ホーム/]],
+    ["inquiry", [1200, 800, /オフィス.*電話/]],
+    ["balcony", [1200, 801, /ベランダ.*スマートフォン.*上から/]]
+  ]);
+  const images = f.document.querySelectorAll(".phone-photo");
+  assert.equal(images.length, 6);
+  for (const image of images) {
+    const name = image.getAttribute("src").match(/\/photo-([a-z]+)\.webp$/)?.[1];
+    assert.ok(photos.has(name), `unapproved photo: ${image.getAttribute("src")}`);
+    const [width, height, description] = photos.get(name);
+    assert.equal(image.getAttribute("width"), String(width));
+    assert.equal(image.getAttribute("height"), String(height));
+    assert.match(image.getAttribute("alt"), description);
+    assert.equal(image.getAttribute("decoding"), name === "hero" ? "sync" : "async");
+    assert.equal(image.getAttribute("loading"), name === "hero" ? null : "lazy");
+    assert.equal(image.getAttribute("fetchpriority"), name === "hero" ? "high" : null);
+  }
+  const hero = f.document.querySelector(".phone-hero-photo");
+  assert.equal(hero.querySelector(".phone-number-card").parent, hero);
+  const image = hero.querySelector(".phone-photo");
+  const preload = f.document.querySelector('link[rel="preload"]');
+  assert.equal(preload.getAttribute("as"), "image");
+  assert.equal(preload.getAttribute("href"), image.getAttribute("src"));
+  assert.equal(preload.getAttribute("fetchpriority"), "high");
+  assert.equal(preload.getAttribute("imagesrcset"), image.getAttribute("srcset"));
+  assert.equal(preload.getAttribute("imagesizes"), image.getAttribute("sizes"));
+  assert.equal(image.getAttribute("srcset"),
+    "/ja/phone/img/photo-hero-800.webp 800w, /ja/phone/img/photo-hero.webp 1600w");
+});
+
+test("each selected scene retains its own single matching photo", async () => {
+  const f = fixture({ html: phoneHtml });
+  f.run(phoneSource);
+  for (const name of ["reserve", "callback", "inquiry"]) {
+    await f.get(`tab-${name}`).dispatch("click");
+    const scene = f.get(`scene-${name}`);
+    assert.equal(scene.hidden, false);
+    assert.equal(scene.querySelectorAll("img").length, 1);
+    assert.equal(scene.querySelector("img").getAttribute("src"), `/ja/phone/img/photo-${name}.webp`);
+    for (const other of ["reserve", "callback", "inquiry"].filter(value => value !== name)) {
+      assert.equal(f.get(`scene-${other}`).hidden, true);
+    }
+  }
 });
 
 test("correcting a field clears only its own error without moving focus", async () => {

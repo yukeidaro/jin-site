@@ -67,7 +67,6 @@
             }
             if (data.paid) {
               setResult("お支払いを確認しました", "お手続きありがとうございます。ご利用開始については、メールでご案内します。", "paid");
-              document.getElementById("welcome-art").querySelector("path").setAttribute("d", "M24 4 43 11v13c0 10-10 16-19 20C15 40 5 34 5 24V11ZM14 24l7 7 14-15");
             }
           }
         } catch (error) {
@@ -324,17 +323,12 @@
         "対応する AI アシスタントと設定の詳細は、提供開始前にご案内します。";
     document.getElementById("quiz-suggestion").textContent = suggestions[use] + aiSuggestion;
     const resultTitles = { reserve: ["予約の電話を", "任せる"], callback: ["折り返しを", "AI が受ける"], inquiry: ["問い合わせを", "任せる"], undecided: ["電話を任せる", "場面を探す"] };
-    const resultImages = { reserve: "scene-reserve", callback: "scene-callback", inquiry: "scene-inquiry", undecided: "hero" };
     document.getElementById("quiz-result-title").replaceChildren(...resultTitles[use].map(text => {
       const phrase = document.createElement("span");
       phrase.className = "ja-phrase";
       phrase.textContent = text;
       return phrase;
     }));
-    const resultImage = document.getElementById("quiz-result-image");
-    resultImage.setAttribute("src", `/ja/phone/img/${resultImages[use]}.webp`);
-    resultImage.setAttribute("width", use === "undecided" ? "1600" : "960");
-    resultImage.setAttribute("height", use === "undecided" ? "1195" : "717");
     document.getElementById("quiz-progress").textContent = "結果";
     document.getElementById("quiz-progress-bar").setAttribute("data-step", "2");
     document.getElementById("quiz-apply").href = settings.applyUrl("quiz", { use, ai });

@@ -1,0 +1,7 @@
+Photos in this folder named photo-*.webp come from Unsplash (Unsplash License: free for commercial use, no attribution required).
+photo-hero.webp, photo-hero-800.webp  https://unsplash.com/photos/VK-podfv2DU
+photo-reserve.webp   https://unsplash.com/photos/wCrSi4mSsxM
+photo-callback.webp  https://unsplash.com/photos/esIB44KJl2g
+photo-inquiry.webp   https://unsplash.com/photos/Dkn8-zPIbwo
+photo-balcony.webp   https://unsplash.com/photos/7AoGuVvYO_w
+Resized and converted to WebP. No identifiable faces were chosen on purpose.
