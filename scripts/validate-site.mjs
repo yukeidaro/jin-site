@@ -2097,6 +2097,16 @@ const phoneConfig = await text("ja/phone/config.js");
 const phoneStyles = await text("ja/phone/phone.css");
 const phoneClient = await text("ja/phone/phone.js");
 const phoneFormClient = await text("ja/phone/apply.js");
+const phoneHeroHeading = phoneHtml.match(/<h1\b[^>]*id="hero-heading"[^>]*>([\s\S]*?)<\/h1>/)?.[1] || "";
+check(/heroAiNames:\s*\[\s*"AI"/.test(phoneConfig) &&
+  phoneHeroHeading.replace(/<[^>]*>/g, "") === "予約の電話、AI におまかせ。" &&
+  phoneHtml.includes('aria-label="予約の電話、AI におまかせ。"') &&
+  phoneHeroHeading.includes("data-hero-ai-static") && !/aria-live/.test(phoneHeroHeading) &&
+  phoneHtml.includes("対応する AI は提供開始前にご案内します。") &&
+  phoneClient.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
+  phoneClient.includes('word.textContent = "AI"') && phoneClient.includes("clearRotation();") &&
+  phoneStyles.includes("@media (prefers-reduced-motion: no-preference)"),
+  "Round 8 must keep static and accessible AI hero copy, an editable AI-first name list, the support caveat and reduced-motion-safe rotation.");
 const phoneIllustrations = new Map([
   ["hero.webp", [1600, 1195]],
   ["hero-800.webp", [800, 598]],

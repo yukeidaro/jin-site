@@ -79,11 +79,47 @@
     return;
   }
 
+  const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+  const moving = () => !motionPreference.matches && !document.hidden;
+  const runningAnimations = new Set();
+  function animate(element, frames, duration = 180) {
+    if (!moving() || typeof element.animate !== "function") return null;
+    const animation = element.animate(frames, { duration, easing: "ease-out" });
+    runningAnimations.add(animation);
+    const forget = () => runningAnimations.delete(animation);
+    animation.addEventListener("finish", forget);
+    animation.addEventListener("cancel", forget);
+    return animation;
+  }
+
   const tabList = document.getElementById("scene-tabs");
   const tabs = [...tabList.querySelectorAll("a")];
   const panels = tabs.map(tab => document.querySelector(tab.getAttribute("href")));
+  let selectedPanel = null;
+  let sceneStage;
+  let sceneGhost;
   tabList.setAttribute("role", "tablist");
   function selectTab(index, focus = false) {
+    sceneGhost?.remove();
+    if (selectedPanel && selectedPanel !== panels[index] && moving() && typeof selectedPanel.animate === "function") {
+      if (!sceneStage) {
+        sceneStage = document.createElement("div");
+        sceneStage.className = "phone-scene-stage";
+        panels[0].before(sceneStage);
+        sceneStage.append(...panels);
+      }
+      const ghost = selectedPanel.cloneNode(true);
+      ghost.removeAttribute("id");
+      ghost.removeAttribute("aria-labelledby");
+      ghost.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
+      ghost.classList.add("phone-scene-ghost");
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.inert = true;
+      sceneStage.append(ghost);
+      sceneGhost = ghost;
+      animate(ghost, [{ opacity: 1 }, { opacity: 0 }]).addEventListener("finish", () => ghost.remove());
+      animate(panels[index], [{ opacity: 0 }, { opacity: 1 }]);
+    }
     tabs.forEach((tab, position) => {
       tab.setAttribute("aria-selected", String(position === index));
       tab.tabIndex = position === index ? 0 : -1;
@@ -93,6 +129,7 @@
       "予約の電話を任せたい方へ", "折り返しの電話を任せたい方へ", "問い合わせの電話を任せたい方へ"
     ][index];
     if (focus) tabs[index].focus();
+    selectedPanel = panels[index];
   }
   tabs.forEach((tab, index) => {
     tab.setAttribute("role", "tab");
@@ -390,4 +427,177 @@
     console.warn("Jin Phone promotional dialogs are unavailable in this browser.");
   }
   updatePromotions();
+
+  const word = document.querySelector("[data-hero-ai-name]");
+  const slot = word.parentElement;
+  const names = settings.heroAiNames;
+  if (!Array.isArray(names) || names[0] !== "AI" || names.some(name => typeof name !== "string" || !name.trim())) {
+    throw new Error("Jin Phone heroAiNames must start with AI and contain nonempty names.");
+  }
+  document.querySelector("[data-hero-ai-static]").textContent = "AI";
+  slot.setAttribute("aria-hidden", "true");
+  let nameIndex = 0;
+  let rotationTimer;
+  let swapTimer;
+  let scales = [];
+  let widths = [];
+  function fitNames() {
+    const measure = document.createElement("span");
+    measure.className = "phone-ai-measure";
+    slot.append(measure);
+    slot.style.width = "";
+    const width = slot.getBoundingClientRect().width;
+    const natural = names.map(name => {
+      measure.textContent = name;
+      return Math.max(1, measure.getBoundingClientRect().width);
+    });
+    scales = natural.map(value => Math.min(1, width / value));
+    widths = natural.map(value => Math.ceil(Math.min(width, value)));
+    measure.remove();
+    word.style.setProperty("--phone-ai-scale", String(scales[nameIndex]));
+    slot.style.width = widths[nameIndex] + "px";
+  }
+  function clearRotation() {
+    clearTimeout(rotationTimer);
+    clearTimeout(swapTimer);
+    word.removeAttribute("data-phase");
+  }
+  function scheduleRotation() {
+    if (!moving() || names.length < 2) return;
+    rotationTimer = setTimeout(() => {
+      word.dataset.phase = "out";
+      swapTimer = setTimeout(() => {
+        if (!moving()) return;
+        nameIndex = (nameIndex + 1) % names.length;
+        word.textContent = names[nameIndex];
+        word.style.setProperty("--phone-ai-scale", String(scales[nameIndex]));
+        slot.style.width = widths[nameIndex] + "px";
+        word.dataset.phase = "in";
+        scheduleRotation();
+      }, 180);
+    }, 2220);
+  }
+  fitNames();
+  scheduleRotation();
+  window.addEventListener("resize", fitNames);
+
+  const counters = new Map();
+  document.querySelectorAll(".phone-number-tiles strong").forEach(strong => {
+    const text = strong.firstChild;
+    if (text?.nodeType !== 3 || !/^\d+$/.test(text.textContent)) return;
+    const counter = document.createElement("span");
+    counter.className = "phone-counter";
+    counter.textContent = text.textContent;
+    text.replaceWith(counter);
+    const accessibleValue = document.createElement("span");
+    accessibleValue.className = "phone-visually-hidden";
+    accessibleValue.textContent = counter.textContent;
+    counter.before(accessibleValue);
+    counter.style.setProperty("--phone-counter-width", `${counter.getBoundingClientRect().width}px`);
+    const tile = strong.closest("li");
+    counters.set(tile, { counter, final: counter.textContent, frame: null, counted: false });
+    counter.setAttribute("aria-hidden", "true");
+  });
+  function countTile(tile, delay) {
+    const state = counters.get(tile);
+    if (!state || state.counted) return;
+    state.counted = true;
+    let started;
+    function tick(now) {
+      if (!moving()) { state.counter.textContent = state.final; state.frame = null; return; }
+      started ??= now + delay;
+      const progress = Math.max(0, Math.min(1, (now - started) / 420));
+      state.counter.textContent = String(Math.round(Number(state.final) * (1 - (1 - progress) ** 3)));
+      if (progress < 1) state.frame = requestAnimationFrame(tick);
+      else { state.counter.textContent = state.final; state.frame = null; }
+    }
+    state.frame = requestAnimationFrame(tick);
+  }
+
+  let revealObserver;
+  if (typeof IntersectionObserver === "function" && !motionPreference.matches) {
+    const targets = [...document.querySelectorAll(
+      ".phone-section .phone-card, .phone-number-tiles > li, .phone-connection > li, .phone-safety-list > li, " +
+      ".phone-application-flow > li, .phone-section tbody > tr, .phone-tabs > a, .phone-faq details, " +
+      ".phone-cannot, .phone-failure-example, .phone-requirements, .phone-steps-art, .phone-transcript > div"
+    )];
+    revealObserver = new IntersectionObserver(entries => {
+      const groups = new Map();
+      entries.filter(entry => entry.isIntersecting).forEach(({ target }) => {
+        const group = target.parentElement;
+        const index = groups.get(group) || 0;
+        const delay = Math.min(index, 5) * 70;
+        groups.set(group, index + 1);
+        target.style.setProperty("--phone-reveal-delay", `${delay}ms`);
+        target.dataset.phoneReveal = "shown";
+        countTile(target, delay);
+        revealObserver.unobserve(target);
+      });
+    }, { threshold: 0.08 });
+    targets.forEach(target => {
+      target.dataset.phoneReveal = "pending";
+      revealObserver.observe(target);
+    });
+  }
+  const faqClosures = new Map();
+  document.querySelectorAll(".phone-faq details").forEach(details => {
+    details.querySelector("summary").addEventListener("click", event => {
+      if (!moving() || typeof details.animate !== "function") return;
+      event.preventDefault();
+      const pending = faqClosures.get(details);
+      if (pending) {
+        faqClosures.delete(details);
+        pending.forEach(animation => animation.cancel());
+        return;
+      }
+      const answers = [...details.children].filter(child => child.tagName !== "SUMMARY");
+      if (!details.open) {
+        details.open = true;
+        answers.forEach(answer => animate(answer, [{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "translateY(0)" }]));
+      } else {
+        const closing = answers.map(answer => animate(answer, [{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: "translateY(-6px)" }], 160));
+        faqClosures.set(details, closing);
+        closing[0].addEventListener("finish", () => {
+          if (faqClosures.get(details) !== closing) return;
+          details.open = false;
+          faqClosures.delete(details);
+        });
+      }
+    });
+  });
+  function settleMotion() {
+    counters.forEach(state => {
+      if (state.frame !== null) cancelAnimationFrame(state.frame);
+      state.frame = null;
+      state.counter.textContent = state.final;
+    });
+    faqClosures.forEach((_, details) => { details.open = false; });
+    faqClosures.clear();
+    runningAnimations.forEach(animation => animation.cancel());
+    sceneGhost?.remove();
+  }
+  document.addEventListener("visibilitychange", () => {
+    document.documentElement.classList.toggle("phone-tab-hidden", document.hidden);
+    clearRotation();
+    if (document.hidden) settleMotion();
+    else scheduleRotation();
+  });
+  motionPreference.addEventListener("change", () => {
+    clearRotation();
+    if (motionPreference.matches) {
+      nameIndex = 0;
+      word.textContent = "AI";
+      word.style.setProperty("--phone-ai-scale", String(scales[0]));
+      slot.style.width = widths[0] + "px";
+      revealObserver?.disconnect();
+      document.querySelectorAll("[data-phone-reveal]").forEach(target => { target.dataset.phoneReveal = "shown"; });
+      settleMotion();
+      document.documentElement.classList.remove("phone-motion-ready");
+    } else {
+      document.documentElement.classList.add("phone-motion-ready");
+      scheduleRotation();
+    }
+  });
+  document.documentElement.classList.toggle("phone-tab-hidden", document.hidden);
+  if (!motionPreference.matches) document.documentElement.classList.add("phone-motion-ready");
 })();

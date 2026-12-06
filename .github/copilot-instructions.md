@@ -132,6 +132,14 @@ restricted to `/ja/` (apart from the existing verified LLM Pages index exception
 Retain the number-source, accessibility, writing and selectable-email rules.
 Record checks and copy awaiting review in `.copilot-runs/jin-phone/build-report.md`.
 
+Round 8 preserves the Round 7 campaign. Hero names are edited only in
+`heroAiNames` in `config.js`, starting with AI; they do not promise launch support.
+Keep the static title/h1 and accessible name with AI, reserve the rotating slot's
+width, pause hidden tabs and stop rotation under reduced motion. The supporting
+line stays static. Use only local opacity/transform motion, progressive one-time
+reveals, stable counters and no libraries. Reduced motion shows everything
+immediately; unsupported observers and no JS must not hide reading content.
+
 ## Before you finish
 
 Run and report the result of:

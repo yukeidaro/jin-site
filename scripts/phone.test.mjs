@@ -19,7 +19,7 @@ function documentFixture(html) {
       this.attributes = { ...attributes };
       this.children = [];
       this.listeners = new Map();
-      this.style = {};
+      this.style = { setProperty(name, value) { this[name] = value; } };
       this.hidden = Object.hasOwn(attributes, "hidden");
       this.disabled = Object.hasOwn(attributes, "disabled");
       this.checked = Object.hasOwn(attributes, "checked");
@@ -34,7 +34,14 @@ function documentFixture(html) {
       return {
         add: name => { this.className = [...new Set([...this.className.split(/\s+/).filter(Boolean), name])].join(" "); },
         remove: name => { this.className = this.className.split(/\s+/).filter(value => value !== name).join(" "); },
-        contains: name => this.className.split(/\s+/).includes(name)
+        contains: name => this.className.split(/\s+/).includes(name),
+        toggle: (name, force) => {
+          const present = this.className.split(/\s+/).includes(name);
+          const add = force ?? !present;
+          if (add) this.classList.add(name);
+          else this.classList.remove(name);
+          return add;
+        }
       };
     }
     get dataset() {
@@ -47,6 +54,19 @@ function documentFixture(html) {
     get textContent() { return this.ownText + this.children.map(child => child.textContent).join(""); }
     set textContent(value) { this.ownText = String(value); this.children = []; }
     get isConnected() { return true; }
+    get parentElement() { return this.parent; }
+    get firstChild() {
+      if (!this.ownText) return this.children[0];
+      const parent = this;
+      return {
+        nodeType: 3, textContent: this.ownText,
+        replaceWith(element) {
+          parent.ownText = "";
+          element.parent = parent;
+          parent.children.unshift(element);
+        }
+      };
+    }
     get elements() { return { namedItem: name => this.querySelector(`[name="${name}"]`) }; }
     setAttribute(name, value) { this.attributes[name] = String(value); }
     getAttribute(name) { return this.attributes[name] ?? null; }
@@ -59,7 +79,28 @@ function documentFixture(html) {
       });
     }
     replaceChildren(...children) { this.children = []; this.ownText = ""; this.append(...children); }
+    remove() { if (this.parent) this.parent.children = this.parent.children.filter(child => child !== this); }
+    before(element) {
+      element.parent = this.parent;
+      this.parent.children.splice(this.parent.children.indexOf(this), 0, element);
+    }
+    closest(selector) {
+      for (let element = this; element; element = element.parent) if (element.matches(selector)) return element;
+      return null;
+    }
     matches(selector) {
+      if (selector.includes(" > ")) {
+        const position = selector.lastIndexOf(" > ");
+        return this.matches(selector.slice(position + 3)) && this.parent?.matches(selector.slice(0, position));
+      }
+      if (selector.includes(" ")) {
+        const position = selector.lastIndexOf(" ");
+        if (!this.matches(selector.slice(position + 1))) return false;
+        for (let parent = this.parent; parent; parent = parent.parent) {
+          if (parent.matches(selector.slice(0, position))) return true;
+        }
+        return false;
+      }
       if (selector.includes(":not(:disabled)") && this.disabled) return false;
       selector = selector.replace(":not(:disabled)", "");
       if (selector.includes(":checked") && !this.checked) return false;
@@ -108,7 +149,12 @@ function documentFixture(html) {
       for (let element = this; element; element = element.parent) if (element.hidden) return [];
       return [this.rect];
     }
-    getBoundingClientRect() { return this.rect; }
+    getBoundingClientRect() {
+      const width = this.className === "phone-ai-slot" ? 112 :
+        this.className === "phone-ai-measure" ? this.textContent.length * 22 :
+          this.className === "phone-counter" ? this.textContent.length * 26 : (this.rect.right - this.rect.left);
+      return { ...this.rect, width };
+    }
     showModal() { this.open = true; }
     close() { this.open = false; return this.dispatch("close"); }
   }
@@ -144,7 +190,7 @@ function documentFixture(html) {
   return document;
 }
 
-function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false } = {}) {
+function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false, observers = false } = {}) {
   const document = documentFixture(html);
   if (html === phoneHtml) {
     // Fixtures must distinguish offscreen section links from the hero action.
@@ -165,6 +211,9 @@ function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetc
   const timers = new Map();
   const logs = [];
   const requests = [];
+  const media = { matches: reducedMotion, addEventListener: (...args) => document.addEventListener(...args) };
+  const observed = [];
+  const frames = new Map();
   let sequence = 0;
   const window = documentFixture("<html><body></body></html>");
   Object.assign(window, {
@@ -182,9 +231,21 @@ function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetc
     console: { warn: (...args) => logs.push(args), error: (...args) => logs.push(args) },
     setTimeout: (work, delay) => { const id = ++sequence; timers.set(id, { work, delay }); return id; },
     clearTimeout: id => timers.delete(id),
-    requestAnimationFrame: work => work(),
-    matchMedia: query => ({
-      matches: query.includes("prefers-reduced-motion") ? reducedMotion : width >= Number(query.match(/min-width:\s*(\d+)px/)?.[1] || 0) &&
+    requestAnimationFrame: work => {
+      if (!observers) return work();
+      const id = ++sequence;
+      frames.set(id, work);
+      return id;
+    },
+    cancelAnimationFrame: id => frames.delete(id),
+    ...(observers ? { IntersectionObserver: class {
+      constructor(callback) { this.callback = callback; this.targets = new Set(); observed.push(this); }
+      observe(target) { this.targets.add(target); }
+      unobserve(target) { this.targets.delete(target); }
+      disconnect() { this.targets.clear(); }
+    } } : {}),
+    matchMedia: query => query.includes("prefers-reduced-motion") ? media : ({
+      matches: width >= Number(query.match(/min-width:\s*(\d+)px/)?.[1] || 0) &&
         width <= Number(query.match(/max-width:\s*(\d+)px/)?.[1] || Infinity) &&
         (!query.includes("hover: hover") || desktop)
     }),
@@ -204,7 +265,7 @@ function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetc
   vm.runInContext(confirmed ? configSource.replace("pricingConfirmed: false", "pricingConfirmed: true") : configSource, context);
   const run = source => vm.runInContext(source, context);
   const get = id => document.getElementById(id);
-  return { document, window, location, context, get, run, timers, logs, requests, destinations };
+  return { document, window, location, context, get, run, timers, logs, requests, destinations, media, observed, frames };
 }
 function fill(f, changes = {}) {
   for (const [id, value] of Object.entries({
@@ -227,6 +288,113 @@ function passHero(f) {
 }
 const response = (status, data) => ({ status, json: async () => data });
 const application = { ok: true, applicationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", paymentsEnabled: false };
+
+test("hero name list starts with AI; static title, heading and accessible name stay unchanged", () => {
+  const f = fixture({ html: phoneHtml });
+  assert.deepEqual(Array.from(f.window.JIN_PHONE.heroAiNames), ["AI", "ChatGPT", "Claude", "Gemini", "Muse"]);
+  assert.match(configSource, /heroAiNames/);
+  const staticHeading = phoneHtml.match(/<h1\b[^>]*id="hero-heading"[^>]*>([\s\S]*?)<\/h1>/)[1];
+  assert.equal(staticHeading.replace(/<[^>]*>/g, ""), "予約の電話、AI におまかせ。");
+  assert.equal(f.get("hero-heading").getAttribute("aria-label"), "予約の電話、AI におまかせ。");
+  assert.match(phoneHtml, /<title>Jin Phone \| AI に、あなたの電話番号を。<\/title>/);
+  assert.match(phoneHtml, /対応する AI は提供開始前にご案内します。/);
+  f.run(phoneSource);
+  assert.equal(f.document.querySelector(".phone-ai-slot").getAttribute("aria-hidden"), "true");
+  assert.equal(f.document.querySelector("[data-hero-ai-static]").textContent, "AI");
+  assert.equal(f.get("hero-heading").querySelector("[aria-live]"), null);
+});
+
+test("hero rotation cycles every configured name, pauses in hidden tabs and stops under reduced motion", async () => {
+  const f = fixture({ html: phoneHtml });
+  f.run(phoneSource);
+  const word = f.document.querySelector("[data-hero-ai-name]");
+  const fire = delay => {
+    const timer = [...f.timers].find(([, timer]) => timer.delay === delay);
+    assert.ok(timer, `scheduled ${delay}ms timer`);
+    f.timers.delete(timer[0]);
+    timer[1].work();
+  };
+  for (const name of [...f.window.JIN_PHONE.heroAiNames.slice(1), "AI"]) {
+    fire(2220);
+    assert.equal(word.dataset.phase, "out");
+    fire(180);
+    assert.equal(word.textContent, name);
+    assert.equal(word.dataset.phase, "in");
+  }
+  fire(2220);
+  f.document.hidden = true;
+  await f.document.dispatch("visibilitychange");
+  assert.equal(word.textContent, "AI");
+  assert.ok(![...f.timers.values()].some(timer => [2220, 180].includes(timer.delay)));
+  f.document.hidden = false;
+  await f.document.dispatch("visibilitychange");
+  fire(2220);
+  fire(180);
+  assert.equal(word.textContent, "ChatGPT");
+  f.media.matches = true;
+  await f.document.dispatch("change");
+  assert.equal(word.textContent, "AI");
+  assert.ok(![...f.timers.values()].some(timer => [2220, 180].includes(timer.delay)));
+  const reduced = fixture({ html: phoneHtml, reducedMotion: true, observers: true });
+  reduced.run(phoneSource);
+  assert.equal(reduced.document.querySelector("[data-hero-ai-name]").textContent, "AI");
+  assert.ok(![...reduced.timers.values()].some(timer => [2220, 180].includes(timer.delay)));
+  assert.equal(reduced.document.documentElement.classList.contains("phone-motion-ready"), false);
+  assert.equal(reduced.document.querySelectorAll('[data-phone-reveal="pending"]').length, 0);
+});
+
+test("reveals and numeric tiles run once, keep final specifications and settle when motion is reduced", async () => {
+  const f = fixture({ html: phoneHtml, observers: true });
+  f.run(phoneSource);
+  const observer = f.observed.find(observer => [...observer.targets].some(target => target.dataset.phoneReveal === "pending"));
+  assert.ok(observer);
+  const tiles = [...observer.targets].filter(target => target.parentElement.classList.contains("phone-number-tiles"));
+  assert.equal(tiles.length, 9);
+  const originals = tiles.map(tile => tile.querySelector(".phone-counter")?.textContent);
+  observer.callback(tiles.map(target => ({ target, isIntersecting: true })));
+  assert.ok(tiles.every(tile => tile.dataset.phoneReveal === "shown" && !observer.targets.has(tile)));
+  const advance = now => {
+    const callbacks = [...f.frames.values()];
+    f.frames.clear();
+    callbacks.forEach(callback => callback(now));
+  };
+  advance(0);
+  assert.equal(tiles[0].querySelector(".phone-counter").textContent, "0");
+  advance(1000);
+  assert.deepEqual(tiles.map(tile => tile.querySelector(".phone-counter")?.textContent), originals);
+  observer.callback(tiles.map(target => ({ target, isIntersecting: true })));
+  assert.equal(f.frames.size, 0);
+  const transcript = f.document.querySelector(".phone-transcript");
+  const lines = transcript.querySelectorAll("div");
+  observer.callback(lines.map(target => ({ target, isIntersecting: true })));
+  assert.deepEqual(lines.map(line => line.style["--phone-reveal-delay"]), ["0ms", "70ms", "140ms", "210ms", "280ms", "350ms"]);
+  f.media.matches = true;
+  await f.document.dispatch("change");
+  assert.equal(observer.targets.size, 0);
+  assert.equal(f.document.querySelectorAll('[data-phone-reveal="pending"]').length, 0);
+
+  const interrupted = fixture({ html: phoneHtml, observers: true });
+  interrupted.run(phoneSource);
+  const nextObserver = interrupted.observed.find(observer => [...observer.targets].some(target => target.dataset.phoneReveal === "pending"));
+  const tile = [...nextObserver.targets].find(target => target.querySelector(".phone-counter"));
+  nextObserver.callback([{ target: tile, isIntersecting: true }]);
+  const frame = [...interrupted.frames][0];
+  interrupted.frames.delete(frame[0]);
+  frame[1](0);
+  assert.equal(tile.querySelector(".phone-counter").textContent, "0");
+  interrupted.media.matches = true;
+  await interrupted.document.dispatch("change");
+  assert.equal(tile.querySelector(".phone-counter").textContent, "1");
+  assert.equal(interrupted.frames.size, 0);
+});
+
+test("unsupported observers leave all reading content visible", () => {
+  const f = fixture({ html: phoneHtml });
+  f.run(phoneSource);
+  assert.equal(f.document.querySelectorAll("[data-phone-reveal]").length, 0);
+  assert.match(phoneStyles, /@media \(prefers-reduced-motion: no-preference\)/);
+  assert.match(phoneStyles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*animation: none !important; transition: none !important/);
+});
 
 test("production ignores previews and mock APIs; only exact loopback hosts enable them", () => {
   for (const host of ["jinai.md", "localhost.jinai.md", "127.0.0.2"]) {
