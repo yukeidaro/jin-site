@@ -118,7 +118,7 @@
 .phone-flow span { color: var(--phone-muted); font-size: 14px; }
 .phone-scene-visual .phone-flow { margin-top: 24px; }
 .phone-scene-visual figcaption { margin-top: 20px; font-size: 13px; color: var(--phone-muted); }
-.phone-steps-art { margin-top: 32px; }
+.phone-steps-art { margin-top: 32px; max-width: 760px; }
 .phone-connection { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 48px; }
 .phone-connection li { min-width: 0; padding-top: 24px; border-top: 1px solid var(--phone-line); }
 .phone-step-label { display: block; font-family: var(--phone-serif); font-size: 64px; line-height: 1.2; color: var(--accent-strong); font-weight: 600; }
