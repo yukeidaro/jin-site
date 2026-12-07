@@ -80,18 +80,34 @@ Several agent sessions (Claude Code, Copilot CLI) work on this repo at the same 
 `/ja/phone/`, its application, welcome and privacy pages, and the English-only `/phone/`
 redirect follow `.copilot-runs/jin-phone/BRIEF.md`. Only these product pages
 override the no-pricing, B2B-audience, bilingual-pair and fixed black/orange
-rules: Jin Phone is for individuals and is Japanese-only. No stock photos.
+rules: Jin Phone is for individuals and is Japanese-only. Stock photos are
+allowed only inside the hero's call card.
 Round 10 (`.copilot-runs/jin-phone/review-r10.md`) and its final
 "Implementation decisions from the session lead" supersede Round 9 where they
 differ; preserve the core sections, application/quiz funnel and Round 8 motion.
 Round 12 (`.copilot-runs/jin-phone/review-r12.md`) supersedes the brand,
 alignment and image-panel rules below where they differ from earlier reviews.
+Round 13 (`.copilot-runs/jin-phone/review-r13.md`) supersedes earlier hero rules:
+three fixed headline lines (intro / rotating name / suffix), paired slanted cards
+and one 2.4s controller for the name, example chat and photo slideshow.
+The owner's photo update replaces the illustration crops with local
+`photo-sofa.webp` (1200x800, object-position 45% 40%) and `photo-street.webp`
+(800x1200, 50% 60%). Alternate photos on every tick, including the name-list wrap;
+rotate the three chat scenarios independently on that same tick. Add future photos
+as one `data-hero-slide` image entry with its dimensions, Japanese alt and position.
+Preload/eager-load the first photo; decode the next before advancing any content.
+Keep the example number upright inside card 2's bottom. The decorative region is
+aria-hidden, with one static hidden description and the image/support caveat below.
+Use 28px corners, skewY(-6deg) / inner skewY(6deg), full-color orange slabs 14px
+below; desktop gap 24px, 420px height, second card 40px lower; mobile gap 12px,
+290px height, second card 20px lower, chat header and two bubbles only.
 Use gothic sans headings, buttons and large numbers at weight 800. Base black
 `#0A0A0B` for every section, raised surfaces and inputs `#161618`,
 hairlines `#2C2C30`, text `#F4F2EE`, muted `#A9A49C`. One orange accent:
 filled CTAs `#E0703F` with bold `#111` text, hover `#C95F31`; orange is only for
 filled buttons, the rotating name, key tile/three-step numerals, the active tab
-underline, link hover and focus rings. Selected radio chips use an orange border
+underline, link hover and focus rings, plus Round 13's card slabs, status dot and
+confirmation-chip outline. Selected radio chips use an orange border
 but white text. All h2 text is white; eyebrows, speaker labels, FAQ marks and the
 application timeline's 14px numbers/"current" labels are muted. No alternating
 bands, yellow, full orange fields,
@@ -123,37 +139,32 @@ No card shadows, double borders, repeated pill labels or Q/A circles. Plain
 muted section labels, white headings, underlined text tabs, three plain
 number tiles (a clean two-column grid or single-column list on mobile),
 three numbered step items, hairline tables/FAQ and two-column
-safety and decision lists. Only the call example uses conversation bubbles.
+safety and decision lists. Conversation bubbles appear only in the call example
+and the decorative hero chat.
 Keep pill CTAs and arrows; only hero/final are large, middle CTAs medium.
 No Mincho, vertical text, CSS gradients, glows, emoji or external fonts/assets.
-Use only the original six illustrations in `ja/phone/img/`, no stock photos:
-`hero.webp` (1600x1195) with `hero-800.webp` (800x598) in its srcset, the three
-`scene-*.webp` files (960x717), and `steps.webp` (1800x764) once as a wide strip
+Keep the three original `scene-*.webp` illustrations (960x717), and
+`steps.webp` (1800x764) once as a wide strip
 above three equal step columns on desktop (its objects align with those columns),
 and above three stacked steps on mobile. Show the whole artwork with intrinsic
 dimensions, width 100%, height auto and `object-fit: contain`, inside the page
-width. Hero/scene panels are fixed 4:3; steps retains 1800:764. Panels have 20px
+width. Scene panels are fixed 4:3; steps retains 1800:764. These panels have 20px
 radius, hidden overflow, only a 1px inner rgba(255,255,255,.06) border, no shadow
 or brightness filter. Use the actual sampled top-left file pixel as the scoped
-background: hero/steps `#FDF2EA`, hero-800 `#FBF4E8`, all scenes `#F8F3E9`;
-the responsive hero follows its loaded currentSrc. Do not assume all textured
+background: steps/chat `#FDF2EA`, all scenes `#F8F3E9`. Do not assume all textured
 corner pixels are identical. All three scene panels share size/position and
-hidden scenes do not affect layout. Hero artwork appears only once,
-in the hero; the final CTA and quiz introduction have no image. Quiz results and
-exit dialogs may use a small scene-callback illustration. Use descriptive Japanese alt
-text, a matching responsive hero preload, high fetch priority and sync decoding;
-lazy-load and async-decode the other illustrations. Publish these six
-illustration files; delete all six stock-photo files and `CREDITS.txt`.
-Keep the labelled example number horizontally centred, straddling the panel's
-bottom edge half inside and half below, with 32px bottom space on desktop and
-mobile; plate text is centred and width fits its content. Keep the
+hidden scenes do not affect layout. Final CTA, quiz and exit dialogs have no image.
+Use descriptive Japanese alt text; lazy-load and async-decode the illustrations.
+Publish the four illustrations and two hero photos, not `CREDITS.txt`.
+Remove unused `hero.webp` / `hero-800.webp` and their allowlist entries.
+Keep the
 single-column transcript with request above, result below and a compact failure
 example. Hero contains only the plain advance-application label, rotating
-two-line headline, one supporting sentence, primary CTA, short payment/
-verification line, text quiz link and illustration/number plate. Combine all
-hero caveats into one small muted unboxed line. No speech bubbles, badges or
-offer boxes. Illustrations' cream panels and the off-white `#F4F2EE` number plate are the
-only light windows on the page.
+three-line headline, one supporting sentence, primary CTA, short payment/
+verification line, text quiz link and paired cards/number plate. Keep the
+prelaunch caveat in the left copy and the single image/support caveat below the
+cards. No badges or offer boxes. Cream illustration/chat panels, the hero photo
+card and the off-white `#F4F2EE` number plate are the only light windows.
 Use exactly four in-page primary application CTAs: hero, the single campaign
 band under the hero, after the comparison table (retain `from=how`), and final.
 Keep `data-cta`/`from` attribution; context lines only when informative. The
@@ -191,17 +202,15 @@ Record checks and copy awaiting review in `.copilot-runs/jin-phone/build-report.
 
 Hero names are edited only in
 `heroAiNames` in `config.js`, starting with AI; they do not promise launch support.
-Keep the static title/h1 and accessible name with AI. Set the slot to the current
-word's natural width on first paint and every swap, left-aligned, with no width
-transition or empty gap before the suffix. Use one common size for all names and
-the suffix; desktop never shrinks below 85%. Prefer a slightly smaller mobile
-h1 to fit all names on one line. For future names that still cannot fit at 85%,
-wrap the whole suffix, never split it after "に". Pause hidden tabs and stop
-rotation under reduced motion. Limit each viewport to seven type sizes, none
+Keep the static title/h1 and accessible name with AI. The name is alone in a
+fixed-height 1.3em line, left-aligned; the suffix is its own block, with an identical
+bounding box for every name. All three lines use one size (48px desktop, 32px phones);
+do not resize per name. Pause all hero rotation in hidden tabs and reset to
+AI / first photo / first conversation under reduced motion. Limit each viewport to seven type sizes, none
 below 12px. The supporting
 line stays static. Names after AI are free-form; preserve the owner's list and
 fit its longest name at 375px without overflow or changing the h1/other content's
-height. The suffix following the current word may move with it. Use only local opacity/
+height. Use only local opacity/
 transform motion, progressive one-time reveals, stable counters and no libraries.
 Keep entrance, count-up, tab cross-fade, conversation reveal and name rotation;
 remove pulsing/nudging CTA and floating illustration loops. Reduced motion shows everything

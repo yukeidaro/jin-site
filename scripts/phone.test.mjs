@@ -25,6 +25,7 @@ function documentFixture(html) {
       this.disabled = Object.hasOwn(attributes, "disabled");
       this.checked = Object.hasOwn(attributes, "checked");
       this.value = attributes.value || "";
+      if (tag === "img") { this.complete = true; this.naturalWidth = Number(attributes.width); }
       this.ownText = "";
       this.rect = { top: 10, bottom: 100, left: 10, right: 500 };
     }
@@ -197,8 +198,7 @@ function documentFixture(html) {
 function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false, observers = false } = {}) {
   const document = documentFixture(html);
   if (html === phoneHtml) {
-    document.getElementById("hero-heading").baseFontSize = width < 600 ? 30 : 48;
-    document.querySelector(".phone-hero-keyword").rect = { top: 100, bottom: 165, left: 0, right: width < 960 ? width - 40 : 576 };
+    document.getElementById("hero-heading").baseFontSize = width < 600 ? 32 : 48;
     // Fixtures must distinguish offscreen section links from the hero action.
     document.getElementById("main").querySelectorAll("a[data-cta]").forEach(link => {
       link.rect = { top: 5000, bottom: 5100 };
@@ -318,47 +318,73 @@ test("hero rotation cycles every configured name, pauses in hidden tabs and stop
   const f = fixture({ html: phoneHtml });
   f.run(phoneSource);
   const word = f.document.querySelector("[data-hero-ai-name]");
+  const slideshow = f.document.querySelector("[data-hero-slideshow]");
+  const slides = slideshow.querySelectorAll("[data-hero-slide]");
+  const conversations = slideshow.querySelectorAll("[data-hero-chat]");
+  const fullCycleTicks = f.window.JIN_PHONE.heroAiNames.length * 2;
+  const assertSynchronized = index => {
+    assert.equal(word.textContent, f.window.JIN_PHONE.heroAiNames[index % f.window.JIN_PHONE.heroAiNames.length]);
+    assert.equal(f.document.querySelector("[data-hero-chat-name]").textContent, word.textContent);
+    assert.equal(slideshow.dataset.nameIndex, String(index % f.window.JIN_PHONE.heroAiNames.length));
+    assert.equal(slideshow.dataset.slideIndex, String(index % slides.length));
+    assert.deepEqual(slides.filter(slide => slide.dataset.active === "true"), [slides[index % slides.length]]);
+    const activeChat = conversations.filter(chat => chat.dataset.active === "true");
+    assert.equal(activeChat.length, 1);
+    assert.equal(slideshow.dataset.conversationIndex, String(index % conversations.length));
+    assert.equal(activeChat[0], conversations[index % conversations.length]);
+  };
+  assertSynchronized(0);
   const fire = delay => {
     const timer = [...f.timers].find(([, timer]) => timer.delay === delay);
     assert.ok(timer, `scheduled ${delay}ms timer`);
     f.timers.delete(timer[0]);
     timer[1].work();
   };
-  for (const name of [...f.window.JIN_PHONE.heroAiNames.slice(1), "AI"]) {
+  for (let tick = 1; tick <= fullCycleTicks; tick++) {
     fire(2220);
     assert.equal(word.dataset.phase, "out");
     fire(180);
-    assert.equal(word.textContent, name);
     assert.equal(word.dataset.phase, "in");
+    assertSynchronized(tick);
   }
   fire(2220);
   f.document.hidden = true;
   await f.document.dispatch("visibilitychange");
   assert.equal(word.textContent, "AI");
+  assertSynchronized(fullCycleTicks);
   assert.ok(![...f.timers.values()].some(timer => [2220, 180].includes(timer.delay)));
   f.document.hidden = false;
   await f.document.dispatch("visibilitychange");
   fire(2220);
   fire(180);
   assert.equal(word.textContent, f.window.JIN_PHONE.heroAiNames[1]);
+  assertSynchronized(fullCycleTicks + 1);
   f.media.matches = true;
   await f.document.dispatch("change");
   assert.equal(word.textContent, "AI");
+  assertSynchronized(0);
   assert.ok(![...f.timers.values()].some(timer => [2220, 180].includes(timer.delay)));
   const reduced = fixture({ html: phoneHtml, reducedMotion: true, observers: true });
   reduced.run(phoneSource);
   assert.equal(reduced.document.querySelector("[data-hero-ai-name]").textContent, "AI");
+  assert.equal(reduced.document.querySelector("[data-hero-chat-name]").textContent, "AI");
+  assert.equal(reduced.document.querySelector("[data-hero-slideshow]").dataset.slideIndex, "0");
+  assert.deepEqual(reduced.document.querySelectorAll('[data-hero-slide][data-active="true"]'),
+    [reduced.document.querySelector("[data-hero-slide]")]);
   assert.ok(![...reduced.timers.values()].some(timer => [2220, 180].includes(timer.delay)));
   assert.equal(reduced.document.documentElement.classList.contains("phone-motion-ready"), false);
   assert.equal(reduced.document.querySelectorAll('[data-phone-reveal="pending"]').length, 0);
 });
 
-test("current-word slots fit on first paint and every swap, with one common type size", () => {
+test("the third headline line stays outside the fixed-height rotating line at one common type size", () => {
   const f = fixture({ html: phoneHtml });
   f.run(phoneSource);
-  const slot = f.document.querySelector(".phone-ai-slot");
   const word = f.document.querySelector("[data-hero-ai-name]");
-  assert.equal(slot.style.width, "44px");
+  const line = f.document.querySelector(".phone-hero-keyword");
+  const suffix = f.document.querySelector(".phone-hero-suffix");
+  assert.equal(suffix.parentElement, f.get("hero-heading"));
+  assert.equal(suffix.textContent, "におまかせ。");
+  assert.equal(line.querySelector(".phone-hero-suffix"), null);
   const size = f.get("hero-heading").style.fontSize;
   for (const name of [...f.window.JIN_PHONE.heroAiNames.slice(1), "AI"]) {
     for (const delay of [2220, 180]) {
@@ -368,21 +394,67 @@ test("current-word slots fit on first paint and every swap, with one common type
       timer[1].work();
     }
     assert.equal(word.textContent, name);
-    assert.equal(parseFloat(slot.style.width), name.length * 22);
     assert.equal(f.get("hero-heading").style.fontSize, size);
+    assert.equal(suffix.textContent, "におまかせ。");
     assert.equal(word.style["--phone-ai-scale"], undefined);
   }
   assert.match(phoneStyles, /\.phone-ai-slot\s*\{[^}]*justify-content: flex-start;/);
+  assert.match(phoneStyles, /\.phone-hero-keyword\s*\{[^}]*display: block;[^}]*height: 1\.3em;/);
+  assert.match(phoneStyles, /\.phone-hero-suffix\s*\{[^}]*display: block;[^}]*white-space: nowrap;/);
+  assert.doesNotMatch(phoneSource, /headline\.style\.fontSize|phone-name-wrap/);
   assert.doesNotMatch(phoneStyles, /transition:\s*width/);
 });
 
-test("future oversized names use a shared size no smaller than 85%, then wrap the entire suffix", () => {
+test("decorative slanted cards have one static accessible description, with an example and support caveat", () => {
   const f = fixture({ html: phoneHtml });
-  f.window.JIN_PHONE.heroAiNames.push("An owner-added assistant");
-  f.run(phoneSource);
-  assert.equal(parseFloat(f.get("hero-heading").style.fontSize), 48 * .85);
-  assert.equal(f.document.querySelector(".phone-hero-keyword").classList.contains("phone-name-wrap"), true);
-  assert.equal(parseFloat(f.document.querySelector(".phone-ai-slot").style.width), 44 * .85);
+  const visual = f.document.querySelector(".phone-call-visual");
+  const slideshow = visual.querySelector("[data-hero-slideshow]");
+  assert.equal(slideshow.getAttribute("aria-hidden"), "true");
+  assert.equal(slideshow.querySelectorAll(".phone-hero-card").length, 2);
+  assert.equal(slideshow.querySelectorAll("[aria-live]").length, 0);
+  assert.equal(visual.querySelector(".phone-visually-hidden").textContent,
+    "AI アシスタントに電話を頼み、Jin Phone が電話をかける様子の例");
+  assert.equal(visual.querySelector("figcaption").textContent,
+    "画面はイメージです。対応する AI は提供開始前にご案内します。");
+  assert.equal((phoneHtml.match(/対応する AI は提供開始前にご案内します。/g) || []).length, 1);
+  assert.match(phoneStyles, /\.phone-hero-card\s*\{[^}]*border-radius: 28px;[^}]*transform: skewY\(-6deg\);/);
+  assert.match(phoneStyles, /\.phone-hero-card-content\s*\{[^}]*transform: skewY\(6deg\);/);
+});
+
+test("the next photo is decoded one tick ahead; a pending or failed decode never advances either card or name", async () => {
+  for (const fail of [false, true]) {
+    const f = fixture({ html: phoneHtml });
+    const slides = f.document.querySelectorAll("[data-hero-slide]");
+    let resolve;
+    let reject;
+    slides[1].decode = () => new Promise((ok, error) => { resolve = ok; reject = error; });
+    f.run(phoneSource);
+    assert.equal(slides[1].loading, "eager");
+    const fire = delay => {
+      const timer = [...f.timers].find(([, timer]) => timer.delay === delay);
+      assert.ok(timer);
+      f.timers.delete(timer[0]);
+      timer[1].work();
+    };
+    fire(2220);
+    assert.equal(f.document.querySelector("[data-hero-ai-name]").textContent, "AI");
+    assert.equal(slides[0].dataset.active, "true");
+    assert.ok(![...f.timers.values()].some(timer => timer.delay === 180));
+    if (fail) reject(new Error("Broken photo"));
+    else resolve();
+    await Promise.resolve();
+    fire(2220);
+    if (fail) {
+      assert.equal(slides[0].dataset.active, "true");
+      assert.equal(f.document.querySelector("[data-hero-chat-name]").textContent, "AI");
+      assert.match(f.logs[0][0], /hero slide could not be decoded/);
+    } else {
+      fire(180);
+      assert.equal(slides[1].dataset.active, "true");
+      assert.equal(f.document.querySelector("[data-hero-chat-name]").textContent, "Muse");
+      assert.equal(slides[0].loading, "eager");
+    }
+  }
 });
 
 test("reveals and numeric tiles run once, keep final specifications and settle when motion is reduced", async () => {
@@ -935,12 +1007,15 @@ test("numeric specifications share one source; example and preview footnotes rem
   assert.doesNotMatch(live.get("phone-pricing").textContent, /[円¥]/);
 });
 
-test("original local illustrations preserve the example, STEP cards and radio choices", () => {
+test("local illustrations and hero-only photos preserve the example, steps and radio choices", () => {
   for (const html of [phoneHtml, applyHtml, welcomeHtml, privacyHtml]) {
     const { document } = fixture({ html });
     assert.ok(document.querySelectorAll("img").every(image =>
       /^\/brand\/jin-mark(?:-white)?\.svg$/.test(image.getAttribute("src")) ||
-      /^\/ja\/phone\/img\/(?:hero(?:-800)?|scene-(?:reserve|callback|inquiry)|steps)\.webp$/.test(image.getAttribute("src"))));
+      /^\/ja\/phone\/img\/(?:scene-(?:reserve|callback|inquiry)|steps)\.webp$/.test(image.getAttribute("src")) ||
+      (/^\/ja\/phone\/img\/photo-(?:sofa|street)\.webp$/.test(image.getAttribute("src")) &&
+        image.closest(".phone-hero-call") && html === phoneHtml)));
+    assert.doesNotMatch(html, /\/img\/hero(?:-800)?\.webp/);
     assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
     assert.equal(document.querySelector(".phone-header").querySelector("img").getAttribute("src"), "/brand/jin-mark-white.svg");
     for (const landmark of ["header", "footer"]) {
@@ -954,9 +1029,9 @@ test("original local illustrations preserve the example, STEP cards and radio ch
   }
   const f = fixture({ html: phoneHtml });
   const visual = f.document.querySelector(".phone-call-visual");
-  assert.equal(visual.querySelector("figcaption"), null);
+  assert.match(visual.querySelector("figcaption").textContent, /画面はイメージです/);
   assert.match(f.document.querySelector(".phone-hero").textContent, /現在は提供開始前です/);
-  assert.match(visual.querySelector("strong").textContent, /050-0000-0000.*例/);
+  assert.match(visual.querySelector(".phone-number-card").textContent, /050-0000-0000.*例/);
   const script = f.get("call-example").querySelector(".phone-transcript");
   assert.equal(script.querySelectorAll("div").length, 6);
   assert.match(script.textContent, /AI アシスタントです/);
@@ -982,18 +1057,16 @@ test("original local illustrations preserve the example, STEP cards and radio ch
     label.querySelector('input[type="radio"]') && label.querySelector("span"))));
 });
 
-test("illustrations retain their intrinsic dimensions, descriptive Japanese alternatives and high-priority hero preload", () => {
+test("illustrations and hero photos retain dimensions, Japanese alternatives and correct image priorities", () => {
   const f = fixture({ html: phoneHtml });
   const illustrations = new Map([
-    ["hero", [1600, 1195, /自宅.*くつろぐ.*スマートフォン.*お店.*電話.*点線/]],
-    ["hero-800", [800, 598, /自宅.*くつろぐ.*スマートフォン.*お店.*電話.*点線/]],
     ["scene-reserve", [960, 717, /書類.*手が離せない.*スマートフォン.*お店.*電話/]],
     ["scene-callback", [960, 717, /電車.*つり革.*折り返し.*電話.*文字.*メモ/]],
     ["scene-inquiry", [960, 717, /スマートフォン.*電話.*問い合わせ窓口.*点線/]],
     ["steps", [1800, 764, /左から.*本人確認.*カード.*番号.*スマートフォン.*AI.*電話/]]
   ]);
   const images = f.document.querySelectorAll(".phone-illustration");
-  assert.equal(images.length, 5);
+  assert.equal(images.length, 4);
   for (const image of images) {
     const name = image.getAttribute("src").match(/\/([a-z0-9-]+)\.webp$/)?.[1];
     assert.ok(illustrations.has(name), `unapproved illustration: ${image.getAttribute("src")}`);
@@ -1001,39 +1074,37 @@ test("illustrations retain their intrinsic dimensions, descriptive Japanese alte
     assert.equal(image.getAttribute("width"), String(width));
     assert.equal(image.getAttribute("height"), String(height));
     assert.match(image.getAttribute("alt"), description);
-    assert.equal(image.getAttribute("decoding"), name === "hero" ? "sync" : "async");
-    assert.equal(image.getAttribute("loading"), name === "hero" ? null : "lazy");
-    assert.equal(image.getAttribute("fetchpriority"), name === "hero" ? "high" : null);
+    assert.equal(image.getAttribute("decoding"), "async");
+    assert.equal(image.getAttribute("loading"), "lazy");
+    assert.equal(image.getAttribute("fetchpriority"), null);
   }
-  const hero = f.document.querySelector(".phone-hero-art");
-  assert.equal(hero.querySelector(".phone-number-card").parent, hero);
-  const image = hero.querySelector(".phone-illustration");
+  const hero = f.document.querySelector(".phone-hero-call");
+  assert.equal(hero.querySelector(".phone-number-card").parent, hero.querySelector(".phone-hero-card-content"));
+  const image = hero.querySelector("[data-hero-slide]");
   const preload = f.document.querySelector('link[rel="preload"]');
   assert.equal(preload.getAttribute("as"), "image");
   assert.equal(preload.getAttribute("href"), image.getAttribute("src"));
   assert.equal(preload.getAttribute("fetchpriority"), "high");
-  assert.equal(preload.getAttribute("imagesrcset"), image.getAttribute("srcset"));
-  assert.equal(preload.getAttribute("imagesizes"), image.getAttribute("sizes"));
-  assert.equal(image.getAttribute("srcset"),
-    "/ja/phone/img/hero-800.webp 800w, /ja/phone/img/hero.webp 1600w");
+  assert.equal(image.getAttribute("src"), "/ja/phone/img/photo-sofa.webp");
+  const slides = hero.querySelectorAll("[data-hero-slide]");
+  assert.equal(slides.length, 2);
+  slides.forEach((slide, index) => {
+    assert.equal(slide.getAttribute("src"), `/ja/phone/img/photo-${index === 0 ? "sofa" : "street"}.webp`);
+    assert.equal(slide.getAttribute("width"), index === 0 ? "1200" : "800");
+    assert.equal(slide.getAttribute("height"), index === 0 ? "800" : "1200");
+    assert.match(slide.getAttribute("alt"), /スマートフォン.*女性/);
+    assert.equal(slide.getAttribute("style"), `object-position: ${index === 0 ? "45% 40%" : "50% 60%"}`);
+    assert.equal(slide.getAttribute("decoding"), index === 0 ? "sync" : "async");
+    assert.equal(slide.getAttribute("loading"), index === 0 ? "eager" : "lazy");
+    assert.equal(slide.getAttribute("fetchpriority"), index === 0 ? "high" : null);
+  });
   assert.ok(images.every(image => image.parent.classList.contains("phone-art-panel")));
   assert.match(phoneStyles, /\.phone-illustration\s*\{[^}]*width: 100%;[^}]*height: auto;[^}]*object-fit: contain;[^}]*border: 0;/);
   assert.match(phoneStyles, /\.phone-art-panel\s*\{[^}]*aspect-ratio: 4 \/ 3;[^}]*overflow: hidden;[^}]*border-radius: 20px;[^}]*background: var\(--phone-art\);/);
   assert.match(phoneStyles, /\.phone-steps-art\s*\{[^}]*aspect-ratio: 1800 \/ 764;/);
-  assert.doesNotMatch(phoneStyles, /object-fit:\s*cover|brightness\(/);
+  assert.match(phoneStyles, /\.phone-hero-slide\s*\{[^}]*object-fit: cover;/);
+  assert.doesNotMatch(phoneStyles, /brightness\(/);
   assert.doesNotMatch(phoneStyles, /\.phone-hero-grid\s*\{[^}]*max-width: none;|\.phone-call-visual\s*\{[^}]*margin-inline: -/);
-});
-
-test("responsive hero panel follows the loaded illustration's sampled background", async () => {
-  const f = fixture({ html: phoneHtml });
-  f.run(phoneSource);
-  const image = f.document.querySelector(".phone-hero-panel").querySelector("img");
-  image.currentSrc = "http://localhost/ja/phone/img/hero-800.webp";
-  await image.dispatch("load");
-  assert.equal(image.parent.style["--phone-art"], "var(--phone-art-hero-small)");
-  image.currentSrc = "http://localhost/ja/phone/img/hero.webp";
-  await image.dispatch("load");
-  assert.equal(image.parent.style["--phone-art"], "");
 });
 
 test("each selected scene retains its own single matching illustration", async () => {

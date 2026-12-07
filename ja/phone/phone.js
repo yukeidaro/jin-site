@@ -80,13 +80,6 @@
   }
 
   const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
-  const heroImage = document.querySelector(".phone-hero-panel img");
-  function matchHeroPanel() {
-    heroImage.parentElement.style.setProperty("--phone-art",
-      heroImage.currentSrc.endsWith("/hero-800.webp") ? "var(--phone-art-hero-small)" : "");
-  }
-  heroImage.addEventListener("load", matchHeroPanel);
-  if (heroImage.complete) matchHeroPanel();
   const moving = () => !motionPreference.matches && !document.hidden;
   const runningAnimations = new Set();
   function animate(element, frames, duration = 180) {
@@ -388,9 +381,10 @@
 
   const word = document.querySelector("[data-hero-ai-name]");
   const slot = word.parentElement;
-  const headline = document.getElementById("hero-heading");
-  const keyword = document.querySelector(".phone-hero-keyword");
-  const suffix = document.querySelector(".phone-hero-suffix");
+  const slideshow = document.querySelector("[data-hero-slideshow]");
+  const chatName = document.querySelector("[data-hero-chat-name]");
+  const slides = [...slideshow.querySelectorAll("[data-hero-slide]")];
+  const conversations = [...slideshow.querySelectorAll("[data-hero-chat]")];
   const names = settings.heroAiNames;
   if (!Array.isArray(names) || names[0] !== "AI" || names.some(name => typeof name !== "string" || !name.trim())) {
     throw new Error("Jin Phone heroAiNames must start with AI and contain nonempty names.");
@@ -398,34 +392,38 @@
   document.querySelector("[data-hero-ai-static]").textContent = "AI";
   slot.setAttribute("aria-hidden", "true");
   let nameIndex = 0;
+  let slideIndex = 0;
+  let conversationIndex = 0;
   let rotationTimer;
   let swapTimer;
-  let widths = [];
-  function setName() {
-    word.textContent = names[nameIndex];
-    slot.style.width = widths[nameIndex] + "px";
-  }
-  function fitNames() {
-    headline.style.fontSize = "";
-    keyword.classList.remove("phone-name-wrap");
-    const measure = document.createElement("span");
-    measure.className = "phone-ai-measure";
-    slot.append(measure);
-    const measureNames = () => names.map(name => {
-      measure.textContent = name;
-      return Math.max(1, measure.getBoundingClientRect().width);
-    });
-    widths = measureNames();
-    const available = keyword.getBoundingClientRect().width;
-    const required = Math.max(...widths) + suffix.getBoundingClientRect().width;
-    if (required > available) {
-      const size = parseFloat(getComputedStyle(headline).fontSize);
-      headline.style.fontSize = `${size * Math.max(.85, available / required)}px`;
-      widths = measureNames();
-      keyword.classList.toggle("phone-name-wrap", Math.max(...widths) + suffix.getBoundingClientRect().width > available + .5);
+  const slideStates = slides.map(() => ({ requested: false, ready: false }));
+  function prepareSlide(index) {
+    const state = slideStates[index];
+    if (state.requested) return;
+    state.requested = true;
+    const image = slides[index];
+    image.loading = "eager";
+    const ready = () => { state.ready = true; };
+    const failed = error => console.error("Jin Phone hero slide could not be decoded.", image.getAttribute("src"), error);
+    if (typeof image.decode === "function") image.decode().then(ready, failed);
+    else if (image.complete && image.naturalWidth > 0) ready();
+    else {
+      image.addEventListener("load", ready, { once: true });
+      image.addEventListener("error", failed, { once: true });
     }
-    measure.remove();
-    setName();
+  }
+  function renderHero() {
+    word.textContent = names[nameIndex];
+    chatName.textContent = names[nameIndex];
+    slideshow.dataset.nameIndex = nameIndex;
+    slideshow.dataset.slideIndex = slideIndex;
+    slideshow.dataset.conversationIndex = conversationIndex;
+    slides.forEach((slide, index) => {
+      slide.dataset.active = String(index === slideIndex);
+    });
+    conversations.forEach((conversation, index) => {
+      conversation.dataset.active = String(index === conversationIndex);
+    });
   }
   function clearRotation() {
     clearTimeout(rotationTimer);
@@ -434,20 +432,27 @@
   }
   function scheduleRotation() {
     if (!moving() || names.length < 2) return;
+    const nextName = (nameIndex + 1) % names.length;
+    const nextSlide = (slideIndex + 1) % slides.length;
+    prepareSlide(nextSlide);
     rotationTimer = setTimeout(() => {
+      if (!moving()) return;
+      if (!slideStates[nextSlide].ready) { scheduleRotation(); return; }
       word.dataset.phase = "out";
       swapTimer = setTimeout(() => {
         if (!moving()) return;
-        nameIndex = (nameIndex + 1) % names.length;
-        setName();
+        nameIndex = nextName;
+        slideIndex = nextSlide;
+        conversationIndex = (conversationIndex + 1) % conversations.length;
+        renderHero();
         word.dataset.phase = "in";
         scheduleRotation();
       }, 180);
     }, 2220);
   }
-  fitNames();
+  prepareSlide(0);
+  renderHero();
   scheduleRotation();
-  window.addEventListener("resize", fitNames);
 
   const counters = new Map();
   document.querySelectorAll(".phone-number-tiles strong").forEach(strong => {
@@ -554,7 +559,9 @@
     clearRotation();
     if (motionPreference.matches) {
       nameIndex = 0;
-      setName();
+      slideIndex = 0;
+      conversationIndex = 0;
+      renderHero();
       revealObserver?.disconnect();
       document.querySelectorAll("[data-phone-reveal]").forEach(target => { target.dataset.phoneReveal = "shown"; });
       settleMotion();

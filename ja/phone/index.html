@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/theme-en.css">
 <link rel="stylesheet" href="/theme-ja.css">
 <link rel="stylesheet" href="/ja/phone/phone.css">
-<link rel="preload" as="image" href="/ja/phone/img/hero.webp" imagesrcset="/ja/phone/img/hero-800.webp 800w, /ja/phone/img/hero.webp 1600w" imagesizes="(max-width: 600px) calc(100vw - 40px), (max-width: 959px) calc(100vw - 64px), (max-width: 1120px) calc((100vw - 112px) / 2), 504px" fetchpriority="high">
+<link rel="preload" as="image" href="/ja/phone/img/photo-sofa.webp" fetchpriority="high">
 <script src="/copy.js" defer></script>
 <script src="/ja/phone/config.js" defer></script>
 <script src="/ja/phone/phone.js" defer></script>
@@ -67,22 +67,54 @@
     <div class="wrap phone-hero-grid">
       <div class="phone-hero-copy">
         <p class="phone-launch-label">先行申込 受付中</p>
-        <h1 id="hero-heading" aria-label="予約の電話、AI におまかせ。"><span class="ja-phrase">予約の電話、</span><br><span class="phone-hero-keyword"><span class="phone-ai-slot"><span class="phone-ai-word" data-hero-ai-name>AI</span></span><span class="phone-visually-hidden" data-hero-ai-static></span><span class="phone-hero-suffix">におまかせ。</span></span></h1>
+        <h1 id="hero-heading" aria-label="予約の電話、AI におまかせ。"><span class="ja-phrase">予約の電話、</span><span class="phone-hero-keyword"><span class="phone-ai-slot"><span class="phone-ai-word" data-hero-ai-name>AI</span></span><span class="phone-visually-hidden" data-hero-ai-static></span></span><span class="phone-hero-suffix">におまかせ。</span></h1>
         <p class="phone-lead">あなたの AI が電話の発信と着信を代行する、<br><span class="ja-phrase">個人向けサービスです。</span></p>
         <div class="phone-hero-actions">
           <a class="btn btn-p btn-xl" id="hero-apply" data-cta="hero" href="/ja/phone/apply/?from=hero">無料で先行申込する <svg width="20" height="20" aria-hidden="true"><use href="#phone-icon-arrow"/></svg></a>
           <div class="phone-hero-meta"><p class="phone-action-note">お支払い・本人確認は提供開始後</p><button class="phone-text-link" type="button" data-quiz-open data-cta="quiz" aria-haspopup="dialog" hidden>使い方診断（2問）</button><noscript><a class="phone-text-link" href="#call-example">通話の例を見る</a></noscript></div>
         </div>
-        <p class="phone-source">現在は提供開始前です。対応する AI は提供開始前にご案内します。</p>
+        <p class="phone-source">現在は提供開始前です。</p>
       </div>
       <figure class="phone-call-visual">
-        <div class="phone-hero-art">
-          <div class="phone-art-panel phone-hero-panel"><img class="phone-illustration" src="/ja/phone/img/hero.webp" srcset="/ja/phone/img/hero-800.webp 800w, /ja/phone/img/hero.webp 1600w" sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 959px) calc(100vw - 64px), (max-width: 1120px) calc((100vw - 112px) / 2), 504px" width="1600" height="1195" alt="自宅のソファでくつろぐ人のスマートフォンと、お店の電話が点線でつながるイラスト。" fetchpriority="high" decoding="sync"></div>
-          <div class="phone-number-card">
-            <span class="phone-number-brand">あなたの AI が使う番号</span>
-            <strong>050-0000-0000<small>（例）</small></strong>
+        <p class="phone-visually-hidden">AI アシスタントに電話を頼み、Jin Phone が電話をかける様子の例</p>
+        <div class="phone-hero-cards" data-hero-slideshow data-name-index="0" data-slide-index="0" aria-hidden="true">
+          <div class="phone-hero-card phone-hero-request">
+            <div class="phone-hero-card-face"><div class="phone-hero-card-content">
+              <div class="phone-chat-header"><strong data-hero-chat-name>AI</strong><span class="phone-chat-status">Jin Phone 接続中</span></div>
+              <div class="phone-chat-stage">
+                <div class="phone-hero-chat-slide" data-hero-chat="reserve" data-active="true">
+                  <p class="phone-chat-user">土曜19時、2名で予約して</p>
+                  <div class="phone-chat-assistant phone-chat-detail"><p>宛先と用件を確認します</p><span class="phone-chat-confirm">お店 / 土曜19時・2名</span></div>
+                  <p class="phone-chat-user phone-chat-detail">OK</p>
+                  <p class="phone-chat-assistant">Jin Phone で電話します</p>
+                </div>
+                <div class="phone-hero-chat-slide" data-hero-chat="callback" data-active="false">
+                  <p class="phone-chat-user">予約先からの折り返しに出られない</p>
+                  <div class="phone-chat-assistant phone-chat-detail"><p>AI が着信を受けて、相手の用件を文字で残します</p></div>
+                  <p class="phone-chat-user phone-chat-detail">OK</p>
+                  <p class="phone-chat-assistant">折り返しの電話の用件を文字で残します</p>
+                </div>
+                <div class="phone-hero-chat-slide" data-hero-chat="inquiry" data-active="false">
+                  <p class="phone-chat-user">確認したいことを、電話で聞きたい</p>
+                  <div class="phone-chat-assistant phone-chat-detail"><p>宛先と用件を確認します</p><span class="phone-chat-confirm">問い合わせ窓口 / 用件の確認</span></div>
+                  <p class="phone-chat-user phone-chat-detail">OK</p>
+                  <p class="phone-chat-assistant">あなたが確認した用件を、AI が窓口に伝えます</p>
+                </div>
+              </div>
+            </div></div>
+          </div>
+          <div class="phone-hero-card phone-hero-call">
+            <div class="phone-hero-card-face"><div class="phone-hero-card-content">
+              <img class="phone-hero-slide" data-hero-slide data-active="true" src="/ja/phone/img/photo-sofa.webp" style="object-position: 45% 40%" width="1200" height="800" alt="自宅のソファに座り、スマートフォンを見る女性。" loading="eager" fetchpriority="high" decoding="sync">
+              <img class="phone-hero-slide" data-hero-slide data-active="false" src="/ja/phone/img/photo-street.webp" style="object-position: 50% 60%" width="800" height="1200" alt="横断歩道でスマートフォンを持つ女性の後ろ姿。" loading="lazy" decoding="async">
+              <div class="phone-number-card">
+                <span class="phone-number-brand">AI が使う番号</span>
+                <strong>050-0000-0000<small>（例）</small></strong>
+              </div>
+            </div></div>
           </div>
         </div>
+        <figcaption class="phone-source">画面はイメージです。対応する AI は提供開始前にご案内します。</figcaption>
       </figure>
     </div>
   </section>
