@@ -2113,9 +2113,9 @@ check(/heroAiNames:\s*\[\s*"AI"/.test(phoneConfig) &&
 const phoneIllustrations = new Map([
   ["photo-sofa.webp", [1200, 800]],
   ["photo-street.webp", [800, 1200]],
-  ["scene-reserve.webp", [960, 717]],
-  ["scene-callback.webp", [960, 717]],
-  ["scene-inquiry.webp", [960, 717]],
+  ["scene-reserve.webp", [1200, 896]],
+  ["scene-callback.webp", [1200, 896]],
+  ["scene-inquiry.webp", [1200, 896]],
   ["steps.webp", [1800, 764]]
 ]);
 for (const name of phoneIllustrations.keys()) {

@@ -1060,10 +1060,10 @@ test("local illustrations and hero-only photos preserve the example, steps and r
 test("illustrations and hero photos retain dimensions, Japanese alternatives and correct image priorities", () => {
   const f = fixture({ html: phoneHtml });
   const illustrations = new Map([
-    ["scene-reserve", [960, 717, /書類.*手が離せない.*スマートフォン.*お店.*電話/]],
-    ["scene-callback", [960, 717, /電車.*つり革.*折り返し.*電話.*文字.*メモ/]],
-    ["scene-inquiry", [960, 717, /スマートフォン.*電話.*問い合わせ窓口.*点線/]],
-    ["steps", [1800, 764, /左から.*本人確認.*カード.*番号.*スマートフォン.*AI.*電話/]]
+    ["scene-reserve", [1200, 896, /書類.*スマートフォン.*点線.*お店/]],
+    ["scene-callback", [1200, 896, /電車.*つり革.*スマートフォン.*着信.*メモ/]],
+    ["scene-inquiry", [1200, 896, /スマートフォン.*電話.*窓口.*点線/]],
+    ["steps", [1800, 764, /左から.*本人確認.*カード.*番号.*スマートフォン.*受話器/]]
   ]);
   const images = f.document.querySelectorAll(".phone-illustration");
   assert.equal(images.length, 4);
