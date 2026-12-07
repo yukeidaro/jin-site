@@ -659,7 +659,7 @@ test("all mock application states retain data and never call the API", async () 
     assert.equal(f.get("phone-pay").hidden, true);
     assert.equal(f.get("email").value, "phone+test@example.com");
     if (state === "error") {
-      assert.match(f.get("phone-status").textContent, /もう一度『先行申込を送信する』/);
+      assert.match(f.get("phone-status").textContent, /もう一度「先行申込を送信する」/);
       assert.equal(f.get("phone-status").dataset.state, "error");
       assert.equal(f.document.activeElement, f.get("phone-status"));
       assert.equal(f.get("phone-status").scrolledIntoView.block, "center");
@@ -880,7 +880,7 @@ test("quiz result includes both choices and forwards only permitted selections",
   quiz.querySelector('input[name="ai"][value="gemini"]').checked = true;
   await quiz.dispatch("submit");
   assert.match(f.get("quiz-suggestion").textContent, /折り返し/);
-  assert.match(f.get("quiz-suggestion").textContent, /選んだ AI で使えるかどうか/);
+  assert.match(f.get("quiz-suggestion").textContent, /お使いの AI で使えるかどうか/);
   assert.doesNotMatch(f.get("quiz-suggestion").textContent, /Gemini|対応予定/);
   assert.equal(f.get("quiz-progress").textContent, "結果");
   assert.match(f.get("quiz-result-title").textContent, /折り返し/);
@@ -970,7 +970,7 @@ test("canceled checkout is neutral, retains the saved application and returns to
   assert.doesNotMatch(f.get("welcome-message").textContent, /完了していません/);
   assert.equal(f.get("welcome-link").getAttribute("href"), "/ja/phone/");
   assert.match(f.document.title, /お支払いは完了していません/);
-  assert.equal(f.get("welcome-apply").hidden, true);
+  assert.equal(f.get("welcome-apply").hidden, false);
 });
 
 test("one-screen application preserves entered text and succeeds on a safe retry", async () => {
@@ -1075,7 +1075,7 @@ test("one advance-application band keeps factual copy, no unset offers or dates,
   const banners = f.document.querySelectorAll("[data-phone-campaign]");
   assert.equal(banners.length, 1);
   for (const banner of banners) {
-    assert.match(banner.textContent, /先行申込の順にメールでご案内します/);
+    assert.match(banner.textContent, /申し込んだ順に、メールでご案内します。/);
     assert.match(banner.textContent, /無料/);
     assert.equal(banner.querySelector("[data-campaign-extraBenefit]").hidden, true);
     assert.equal(banner.querySelector("[data-campaign-period]").hidden, true);
@@ -1093,18 +1093,20 @@ test("one advance-application band keeps factual copy, no unset offers or dates,
   assert.equal(applicationFixture.requests[0].payload.from, "campaign");
 });
 
-test("numeric specifications share one source; example and preview footnotes remain local", () => {
+test("numeric specifications reference the factual list; example and preview footnotes remain local", () => {
   const f = fixture({ html: phoneHtml, query: "?pricing=preview" });
   f.run(phoneSource);
   for (const id of ["numbers", "how", "features", "safety", "pricing", "faq"]) {
     const section = f.get(id);
     const sources = section.querySelectorAll("p").filter(p => p.getAttribute("class") === "phone-source" || p.className === "phone-source");
     assert.equal(sources.length, ["pricing", "faq"].includes(id) ? 1 : 0, `${id} has no repeated specification footnote`);
-    if (sources.length) assert.match(sources[0].textContent, /Jin Phone の仕様|仮料金/);
+    if (sources.length) assert.match(sources[0].textContent, /仮料金/);
   }
   assert.equal(f.document.querySelector(".phone-connection").querySelectorAll(".phone-source").length, 0);
   assert.equal(f.document.querySelector(".phone-number-tiles").getAttribute("aria-describedby"), "phone-pricing-source");
   assert.equal(f.document.querySelector(".phone-comparison").getAttribute("aria-describedby"), "phone-pricing-source");
+  assert.equal(f.get("phone-pricing-source").tagName, "UL");
+  assert.match(f.get("phone-pricing-source").textContent, /050 番号ひとつ.*発信は1分に3回・1日30回まで.*文字起こしは30日保存/);
   const number = f.get("phone-pricing").querySelector("strong");
   assert.equal(number.textContent, "980");
   const live = fixture({ html: phoneHtml, host: "jinai.md", query: "?pricing=preview" });
@@ -1129,7 +1131,7 @@ test("local illustrations preserve the example, steps and radio choices without 
     }
     assert.equal(document.querySelector(".phone-product"), null);
     assert.ok(document.querySelector("footer").querySelector('a[href="/ja/company/"]'));
-    assert.ok(document.querySelector("footer").querySelector('a[href="/ja/"]'));
+    assert.equal(document.querySelector("footer").querySelector('a[href="/ja/"]'), null);
   }
   const f = fixture({ html: phoneHtml });
   const visual = f.document.querySelector(".phone-call-visual");
@@ -1152,7 +1154,7 @@ test("local illustrations preserve the example, steps and radio choices without 
   assert.equal(f.get("how").querySelector("img").getAttribute("src"), "/ja/phone/img/steps.webp");
   assert.equal(f.document.querySelectorAll("img").filter(image =>
     image.getAttribute("src") === "/ja/phone/img/steps.webp").length, 1);
-  assert.equal((phoneHtml.match(/Jin Phone の仕様によるものです/g) || []).length, 1);
+  assert.doesNotMatch(phoneHtml, /Jin Phone の仕様(?:です|によるものです)/);
   for (const id of ["final-cta", "quiz-intro"]) assert.equal(f.get(id).querySelectorAll("img").length, 0);
   for (const id of ["quiz-result", "phone-exit"]) assert.equal(f.get(id).querySelectorAll("img").length, 0);
   const choices = f.document.querySelectorAll(".phone-quiz-choices");
@@ -1224,7 +1226,7 @@ test("correcting a field clears only its own error without moving focus", async 
     assert.equal(f.get(`${id}-error`).textContent, {
       useCase: "任せたい電話を選んでください。",
       aiTool: "使っている AI を選んでください。",
-      name: "お名前を入力してください。",
+      name: "お名前を100字以内で入力してください。",
       email: "メールアドレスを正しく入力してください。",
       note: "ひとことは500字以内で入力してください。",
       consent: "個人情報の取り扱いと案内メールの受信に同意してください。"
@@ -1403,7 +1405,7 @@ test("welcome never asserts payment without a session, including local mock and 
   const canceled = fixture({ html: welcomeHtml, query: "?canceled=1&session_id=cs_test" });
   canceled.run(phoneSource);
   assert.equal(canceled.requests.length, 0);
-  assert.equal(canceled.get("welcome-apply").hidden, true);
+  assert.equal(canceled.get("welcome-apply").hidden, false);
 });
 
 test("welcome verifies payment via the status API and handles unpaid, invalid, malformed and failed responses", async () => {
@@ -1426,9 +1428,9 @@ test("welcome verifies payment via the status API and handles unpaid, invalid, m
     assert.equal(f.get("welcome-message").getAttribute("aria-busy"), "false");
     assert.equal(f.get("welcome-heading").textContent.includes("確認しました"), state === "paid");
     assert.equal(f.document.title.includes("確認しました"), state === "paid");
+    assert.equal(f.get("welcome-apply").hidden, state === "paid");
     if (state === "pending") assert.match(f.get("welcome-message").textContent, /確認が取れしだい、メール/);
     if (state === "error") assert.match(f.get("welcome-message").textContent, /お支払いが完了している場合は、あらためてメールでご案内します/);
-    if (state === "unavailable") assert.equal(f.get("welcome-apply").hidden, false);
   }
 });
 
@@ -1440,6 +1442,7 @@ test("welcome mock states and status timeout never misreport a completed payment
     assert.equal(f.requests.length, 0);
     assert.equal(f.get("welcome-heading").textContent.includes("確認しました"), state === "ok");
     assert.equal(f.get("welcome-message").dataset.state, { ok: "paid", nopay: "pending", error: "error" }[state]);
+    assert.equal(f.get("welcome-apply").hidden, state === "ok");
   }
   const timeout = fixture({ html: welcomeHtml, query: "?session_id=cs_test",
     fetch: (_, options) => new Promise((resolve, reject) => {

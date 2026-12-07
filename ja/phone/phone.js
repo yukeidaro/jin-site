@@ -4,8 +4,8 @@
   document.querySelectorAll('a[data-cta]').forEach(link => {
     link.href = settings.applyUrl(link.dataset.cta);
   });
-  settings.renderPricing(document.getElementById("phone-pricing"), document.getElementById("phone-pricing-source"));
-  settings.renderPricing(document.getElementById("phone-faq-pricing"), document.getElementById("phone-faq-source"));
+  settings.renderPricing(document.getElementById("phone-pricing"));
+  settings.renderPricing(document.getElementById("phone-faq-pricing"));
   document.querySelectorAll("[data-phone-campaign]").forEach(settings.renderCampaign);
   document.querySelectorAll("[data-phone-campaign-line]").forEach(line => {
     line.hidden = !settings.campaign.enabled;
@@ -20,7 +20,7 @@
     if (params.get("canceled") === "1") {
       document.getElementById("welcome-heading").textContent = "お支払いは完了していません";
       document.getElementById("welcome-message").textContent = "先行申込は受け付けました。\nお支払いの方法は、メールであらためてご案内します。";
-      document.getElementById("welcome-apply").hidden = true;
+      document.getElementById("welcome-apply").hidden = false;
       document.title = "お支払いは完了していません | Jin Phone";
     } else if (params.get("session_id")?.trim()) {
       async function checkPayment() {
@@ -31,9 +31,9 @@
           document.title = `${title} | Jin Phone`;
           message.textContent = text;
           message.dataset.state = state;
+          document.getElementById("welcome-apply").hidden = state === "paid";
         };
         setResult("お支払いを確認しています", "確認が取れしだい、メールでご案内します。", "pending");
-        document.getElementById("welcome-apply").hidden = true;
         message.setAttribute("aria-busy", "true");
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 20000);
@@ -57,7 +57,6 @@
           if (status === 400 || status === 404) {
             console.warn("Jin Phone checkout session could not be found.", { status });
             setResult("お手続き後のご案内", "お支払いの手続きをした方へのご案内です。", "unavailable");
-            document.getElementById("welcome-apply").hidden = false;
           } else {
             if (status !== 200 || data?.ok !== true || typeof data.paid !== "boolean") {
               throw new Error(`Invalid phone-checkout-status response (${status}).`);
@@ -325,11 +324,11 @@
     const suggestions = {
       reserve: "予約・変更・キャンセルの電話を、AI アシスタントに任せる使い方が合いそうです。",
       callback: "折り返しの電話を AI アシスタントが受けて、用件を文字起こしで残す使い方が合いそうです。",
-      inquiry: "窓口への確認を AI アシスタントに任せる使い方が合いそうです。",
+      inquiry: "窓口への問い合わせを、AI アシスタントに任せる使い方が合いそうです。",
       undecided: "まずは、電話でしかできない予約や、折り返しの電話を受ける場面から考えてみませんか。"
     };
     const aiSuggestion = ai === "claude" ? "Claude とつなぐ手順は、提供開始前にご案内します。" :
-      ["chatgpt", "gemini"].includes(ai) ? "選んだ AI で使えるかどうかは、提供開始前にご案内します。" :
+      ["chatgpt", "gemini"].includes(ai) ? "お使いの AI で使えるかどうかは、提供開始前にご案内します。" :
         "対応する AI アシスタントと設定の詳細は、提供開始前にご案内します。";
     document.getElementById("quiz-suggestion").textContent = suggestions[use] + aiSuggestion;
     const resultTitles = { reserve: ["予約の電話を", "任せる"], callback: ["折り返しを", "AI が受ける"], inquiry: ["問い合わせを", "任せる"], undecided: ["電話を任せる", "場面を探す"] };

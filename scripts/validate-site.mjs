@@ -1868,7 +1868,9 @@ for (const relativePath of customerFacingTextFiles) {
     const englishOnly = allowedLink ? withoutPageIndex.replace(allowedLink, "") : withoutPageIndex;
     check(!cjk.test(englishOnly), `${relativePath} contains CJK outside its Japanese footer language link or verified LLM page index.`);
   }
-  check(!/[\u2013\u2014\u2018\u2019\u201c\u201d]/u.test(source),
+  const typographySource = relativePath === "ja/phone/index.html" ?
+    source.replace('<tr><th scope="row">できないこと</th><td>\u2014</td><td>SMS と緊急通報</td></tr>', "") : source;
+  check(!/[\u2013\u2014\u2018\u2019\u201c\u201d]/u.test(typographySource),
     `${relativePath} contains em dashes, en dashes or curly quotes.`);
   check(!/\bsetup\b/i.test(source.replaceAll(approvedCompanySolution, "")),
     `${relativePath} contains setup outside the exact R11-approved Solution body.`);

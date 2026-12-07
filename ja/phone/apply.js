@@ -81,7 +81,7 @@
   function validate(names, focus = true) {
     const data = values();
     const messages = {
-      name: data.name && data.name.length <= 100 ? "" : "お名前を入力してください。",
+      name: data.name && data.name.length <= 100 ? "" : "お名前を100字以内で入力してください。",
       email: data.email && data.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) ? "" : "メールアドレスを正しく入力してください。",
       useCase: Object.hasOwn(settings.useCases, data.useCase) ? "" : "任せたい電話を選んでください。",
       aiTool: Object.hasOwn(settings.aiTools, data.aiTool) ? "" : "使っている AI を選んでください。",
@@ -106,7 +106,7 @@
   submit.hidden = false;
 
   const serverErrors = {
-    invalid_name: ["name", "お名前を確認してください。"],
+    invalid_name: ["name", "お名前を入力し直してください。"],
     invalid_email: ["email", "メールアドレスを正しく入力してください。"],
     invalid_use_case: ["useCase", "任せたい電話を選び直してください。"],
     invalid_ai_tool: ["aiTool", "使っている AI を選び直してください。"],
@@ -179,9 +179,9 @@
           focusField(name);
           applicationError("入力内容を確認してください。修正のうえ、もう一度送信してください。", false);
         } else {
-          applicationError(response.status === 429 ? "ただいま混み合っています。少し時間をおいて、もう一度『先行申込を送信する』を押してください。" :
+          applicationError(response.status === 429 ? "ただいま混み合っています。少し時間をおいて、もう一度「先行申込を送信する」を押してください。" :
             response.status === 400 ? "送信内容に不備がありました。入力を確認して、もう一度送信してください。" :
-              "先行申込を送信できませんでした。入力内容は残っています。もう一度『先行申込を送信する』を押してください。");
+              "先行申込を送信できませんでした。入力内容は残っています。もう一度「先行申込を送信する」を押してください。");
         }
         console.error("Jin Phone application failed.", { status: response.status, error: data?.error });
         return;
@@ -207,7 +207,7 @@
         document.getElementById("payment-plan").hidden = false;
         document.getElementById("payment-notice").hidden = false;
         const source = document.getElementById("payment-source");
-        source.textContent = settings.preview ? "※ 仮料金はローカル検証専用です（実際の料金ではありません）。" : "※ Jin Phone の確定料金設定に基づきます。";
+        source.textContent = settings.preview ? "※ 仮料金はローカル検証専用です（実際の料金ではありません）。" : "※ 確定した料金です。";
         source.hidden = false;
       }
       const heading = document.getElementById("complete-heading");
@@ -218,8 +218,8 @@
       status.textContent = "";
     } catch (error) {
       console.error("Jin Phone application could not be completed.", error);
-      applicationError(error.name === "AbortError" ? "通信に時間がかかりすぎました。入力内容は残っています。もう一度『先行申込を送信する』を押してください。" :
-        "通信できませんでした。入力内容は残っています。接続を確認して、もう一度『先行申込を送信する』を押してください。");
+      applicationError(error.name === "AbortError" ? "通信に時間がかかりすぎました。入力内容は残っています。もう一度「先行申込を送信する」を押してください。" :
+        "通信できませんでした。入力内容は残っています。接続を確認して、もう一度「先行申込を送信する」を押してください。");
     } finally { lockForm(false); }
   });
 
