@@ -381,10 +381,9 @@
 
   const word = document.querySelector("[data-hero-ai-name]");
   const slot = word.parentElement;
-  const slideshow = document.querySelector("[data-hero-slideshow]");
+  const heroVisual = document.querySelector("[data-hero-visual]");
   const chatName = document.querySelector("[data-hero-chat-name]");
-  const slides = [...slideshow.querySelectorAll("[data-hero-slide]")];
-  const conversations = [...slideshow.querySelectorAll("[data-hero-chat]")];
+  const conversations = [...heroVisual.querySelectorAll("[data-hero-chat]")];
   const names = settings.heroAiNames;
   if (!Array.isArray(names) || names[0] !== "AI" || names.some(name => typeof name !== "string" || !name.trim())) {
     throw new Error("Jin Phone heroAiNames must start with AI and contain nonempty names.");
@@ -392,35 +391,14 @@
   document.querySelector("[data-hero-ai-static]").textContent = "AI";
   slot.setAttribute("aria-hidden", "true");
   let nameIndex = 0;
-  let slideIndex = 0;
   let conversationIndex = 0;
   let rotationTimer;
   let swapTimer;
-  const slideStates = slides.map(() => ({ requested: false, ready: false }));
-  function prepareSlide(index) {
-    const state = slideStates[index];
-    if (state.requested) return;
-    state.requested = true;
-    const image = slides[index];
-    image.loading = "eager";
-    const ready = () => { state.ready = true; };
-    const failed = error => console.error("Jin Phone hero slide could not be decoded.", image.getAttribute("src"), error);
-    if (typeof image.decode === "function") image.decode().then(ready, failed);
-    else if (image.complete && image.naturalWidth > 0) ready();
-    else {
-      image.addEventListener("load", ready, { once: true });
-      image.addEventListener("error", failed, { once: true });
-    }
-  }
   function renderHero() {
     word.textContent = names[nameIndex];
     chatName.textContent = names[nameIndex];
-    slideshow.dataset.nameIndex = nameIndex;
-    slideshow.dataset.slideIndex = slideIndex;
-    slideshow.dataset.conversationIndex = conversationIndex;
-    slides.forEach((slide, index) => {
-      slide.dataset.active = String(index === slideIndex);
-    });
+    heroVisual.dataset.nameIndex = nameIndex;
+    heroVisual.dataset.conversationIndex = conversationIndex;
     conversations.forEach((conversation, index) => {
       conversation.dataset.active = String(index === conversationIndex);
     });
@@ -433,16 +411,12 @@
   function scheduleRotation() {
     if (!moving() || names.length < 2) return;
     const nextName = (nameIndex + 1) % names.length;
-    const nextSlide = (slideIndex + 1) % slides.length;
-    prepareSlide(nextSlide);
     rotationTimer = setTimeout(() => {
       if (!moving()) return;
-      if (!slideStates[nextSlide].ready) { scheduleRotation(); return; }
       word.dataset.phase = "out";
       swapTimer = setTimeout(() => {
         if (!moving()) return;
         nameIndex = nextName;
-        slideIndex = nextSlide;
         conversationIndex = (conversationIndex + 1) % conversations.length;
         renderHero();
         word.dataset.phase = "in";
@@ -450,9 +424,133 @@
       }, 180);
     }, 2220);
   }
-  prepareSlide(0);
   renderHero();
   scheduleRotation();
+
+  const recordings = settings.heroRecordings;
+  if (!Array.isArray(recordings)) throw new Error("Jin Phone heroRecordings must be a list.");
+  const mock = document.querySelector("[data-hero-mock]");
+  const recordingStage = document.querySelector("[data-hero-recordings]");
+  const recordingLabel = document.querySelector("[data-hero-recording-label]");
+  const heroCaption = document.querySelector("[data-hero-caption]");
+  const mockCaption = heroCaption.textContent;
+  let recordingInView = typeof IntersectionObserver !== "function";
+  let recordingFailed = false;
+  let currentRecording = null;
+  let pendingRecording = null;
+  let fadeTimer;
+  const recordingVisible = media => media === currentRecording || media === pendingRecording;
+  const canPlayRecording = () => moving() && recordingInView;
+  function removeRecording(media) {
+    if (media.tagName === "VIDEO") {
+      media.pause();
+      media.removeAttribute("autoplay");
+      media.removeAttribute("src");
+    }
+    media.remove();
+  }
+  function clearRecordings() {
+    clearTimeout(fadeTimer);
+    currentRecording = null;
+    pendingRecording = null;
+    [...recordingStage.children].forEach(removeRecording);
+  }
+  function recordingFallback(error) {
+    console.error("Jin Phone hero recording could not be loaded; showing the chat example.", error);
+    recordingFailed = true;
+    clearRecordings();
+    recordingStage.hidden = true;
+    mock.hidden = false;
+    recordingLabel.hidden = true;
+    heroCaption.textContent = mockCaption;
+    heroVisual.dataset.mode = "mock";
+  }
+  function syncRecordingPlayback() {
+    [...recordingStage.children].filter(media => media.tagName === "VIDEO").forEach(video => {
+      if (video !== (pendingRecording || currentRecording) || !canPlayRecording()) {
+        video.removeAttribute("autoplay");
+        video.pause();
+        return;
+      }
+      video.setAttribute("autoplay", "");
+      video.play().catch(error => {
+        if (!recordingVisible(video) || !canPlayRecording()) return;
+        if (error.name === "NotAllowedError") console.warn("Jin Phone hero recording autoplay was blocked.", error);
+        else recordingFallback(error);
+      });
+    });
+  }
+  function showRecording(index) {
+    const entry = recordings[index];
+    const posterOnly = motionPreference.matches;
+    const media = document.createElement(posterOnly ? "img" : "video");
+    media.className = "phone-hero-recording";
+    media.dataset.active = "false";
+    media.setAttribute("width", entry.width);
+    media.setAttribute("height", entry.height);
+    if (posterOnly) {
+      media.setAttribute("alt", entry.label);
+    } else {
+      media.muted = true;
+      media.defaultMuted = true;
+      media.setAttribute("muted", "");
+      media.setAttribute("playsinline", "");
+      media.setAttribute("preload", "metadata");
+      media.setAttribute("poster", entry.poster);
+      media.addEventListener("ended", () => {
+        if (currentRecording === media && !pendingRecording) showRecording((index + 1) % recordings.length);
+      });
+    }
+    pendingRecording = media;
+    media.addEventListener("error", () => {
+      if (recordingVisible(media)) recordingFallback(new Error(`Unable to load ${entry.src}`));
+    });
+    media.addEventListener(posterOnly ? "load" : "loadeddata", () => {
+      if (pendingRecording !== media) return;
+      const previous = currentRecording;
+      // Commit the initial transparent frame before starting the cross-fade.
+      media.getBoundingClientRect();
+      media.dataset.active = "true";
+      if (previous) previous.dataset.active = "false";
+      currentRecording = media;
+      pendingRecording = null;
+      mock.hidden = true;
+      recordingStage.hidden = false;
+      recordingLabel.textContent = entry.label;
+      recordingLabel.hidden = false;
+      heroCaption.textContent = "実際の画面の録画です。";
+      heroVisual.dataset.mode = posterOnly ? "poster" : "recording";
+      heroVisual.dataset.recordingIndex = index;
+      clearTimeout(fadeTimer);
+      // Only the outgoing frame survives the fade; it must never resume playback.
+      [...recordingStage.children].filter(item => item !== media).forEach(item => {
+        if (item.tagName === "VIDEO") item.pause();
+        if (item !== previous) removeRecording(item);
+      });
+      if (previous) fadeTimer = setTimeout(() => removeRecording(previous), 300);
+      syncRecordingPlayback();
+    }, { once: true });
+    recordingStage.append(media);
+    media.setAttribute("src", posterOnly ? entry.poster : entry.src);
+    syncRecordingPlayback();
+  }
+  function resetRecordings() {
+    clearRecordings();
+    recordingStage.hidden = true;
+    mock.hidden = false;
+    recordingLabel.hidden = true;
+    heroCaption.textContent = mockCaption;
+    heroVisual.dataset.mode = "mock";
+    if (recordings.length && !recordingFailed) showRecording(0);
+  }
+  if (recordings.length && typeof IntersectionObserver === "function") {
+    const recordingObserver = new IntersectionObserver(entries => {
+      recordingInView = entries.some(entry => entry.isIntersecting);
+      syncRecordingPlayback();
+    }, { threshold: 0 });
+    recordingObserver.observe(heroVisual);
+  }
+  resetRecordings();
 
   const counters = new Map();
   document.querySelectorAll(".phone-number-tiles strong").forEach(strong => {
@@ -554,12 +652,12 @@
     clearRotation();
     if (document.hidden) settleMotion();
     else scheduleRotation();
+    syncRecordingPlayback();
   });
   motionPreference.addEventListener("change", () => {
     clearRotation();
     if (motionPreference.matches) {
       nameIndex = 0;
-      slideIndex = 0;
       conversationIndex = 0;
       renderHero();
       revealObserver?.disconnect();
@@ -570,6 +668,7 @@
       document.documentElement.classList.add("phone-motion-ready");
       scheduleRotation();
     }
+    resetRecordings();
   });
   document.documentElement.classList.toggle("phone-tab-hidden", document.hidden);
   if (!motionPreference.matches) document.documentElement.classList.add("phone-motion-ready");

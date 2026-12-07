@@ -80,33 +80,42 @@ Several agent sessions (Claude Code, Copilot CLI) work on this repo at the same 
 `/ja/phone/`, its application, welcome and privacy pages, and the English-only `/phone/`
 redirect follow `.copilot-runs/jin-phone/BRIEF.md`. Only these product pages
 override the no-pricing, B2B-audience, bilingual-pair and fixed black/orange
-rules: Jin Phone is for individuals and is Japanese-only. Stock photos are
-allowed only inside the hero's call card.
+rules: Jin Phone is for individuals and is Japanese-only. No stock photos
+anywhere; the hero supports real screen recordings only, with the existing HTML
+chat mock while recordings are unavailable.
 Round 10 (`.copilot-runs/jin-phone/review-r10.md`) and its final
 "Implementation decisions from the session lead" supersede Round 9 where they
 differ; preserve the core sections, application/quiz funnel and Round 8 motion.
 Round 12 (`.copilot-runs/jin-phone/review-r12.md`) supersedes the brand,
 alignment and image-panel rules below where they differ from earlier reviews.
-Round 13 (`.copilot-runs/jin-phone/review-r13.md`) supersedes earlier hero rules:
-three fixed headline lines (intro / rotating name / suffix), paired slanted cards
-and one 2.4s controller for the name, example chat and photo slideshow.
-The owner's photo update replaces the illustration crops with local
-`photo-sofa.webp` (1200x800, object-position 45% 40%) and `photo-street.webp`
-(800x1200, 50% 60%). Alternate photos on every tick, including the name-list wrap;
-rotate the three chat scenarios independently on that same tick. Add future photos
-as one `data-hero-slide` image entry with its dimensions, Japanese alt and position.
-Preload/eager-load the first photo; decode the next before advancing any content.
-Keep the example number upright inside card 2's bottom. The decorative region is
-aria-hidden, with one static hidden description and the image/support caveat below.
-Use 28px corners, skewY(-6deg) / inner skewY(6deg), full-color orange slabs 14px
-below; desktop gap 24px, 420px height, second card 40px lower; mobile gap 12px,
-290px height, second card 20px lower, chat header and two bubbles only.
+Round 14 (`.copilot-runs/jin-phone/review-r14.md`) supersedes earlier hero rules.
+Keep the current two headline lines (rotating name / に、電話番号を。), the fixed
+second line and one 2.4s controller for the name and three example chat scenarios.
+Use ONE portrait slanted card, 300x540px on desktop, horizontally centred in the
+right column and vertically centred against the left copy; 240x432px on mobile,
+centred below the CTA block. Keep 28px corners, skewY(-6deg) / inner skewY(6deg)
+and one full-color orange slab 14px below. No second card or example number plate.
+Remove the two stock photos, CREDITS.txt, preload and photo slideshow.
+`heroRecordings: []` in `config.js` is the recording source. Entry shape:
+`{ name: "Grok Bot", src: "/ja/phone/img/rec-grok-bot.mp4", poster: "/ja/phone/img/rec-grok-bot.webp", width: 720, height: 1296, label: "Grok Bot の実際の画面" }`.
+Only same-origin /ja/phone/img/ mp4/webm and local image posters are allowed.
+Build derives its recording allowlist from config; validation must fail on drift,
+invalid paths or extra/missing deployed files. Render muted, playsinline,
+autoplay video with preload="metadata", poster, no controls, upright cover fit.
+Cross-fade to the next entry on ended and loop. Pause in hidden tabs and offscreen
+using IntersectionObserver; reduced motion creates only the first poster, no
+video/autoplay. Loading failure logs an error and restores the synchronized mock.
+With recordings, show the current label and "実際の画面の録画です。" below the card;
+otherwise retain the exact existing image/support caveat and HTML chat.
+The decorative region stays aria-hidden, with one static hidden description.
+Mobile mock retains its header and two bubbles. Preserve the dark illustrations
+and their motion layers, the owner's heroAiNames and campaign.enabled: false.
 Use gothic sans headings, buttons and large numbers at weight 800. Base black
 `#0A0A0B` for every section, raised surfaces and inputs `#161618`,
 hairlines `#2C2C30`, text `#F4F2EE`, muted `#A9A49C`. One orange accent:
 filled CTAs `#E0703F` with bold `#111` text, hover `#C95F31`; orange is only for
 filled buttons, the rotating name, key tile/three-step numerals, the active tab
-underline, link hover and focus rings, plus Round 13's card slabs, status dot and
+underline, link hover and focus rings, plus the hero card slab, status dot and
 confirmation-chip outline. Selected radio chips use an orange border
 but white text. All h2 text is white; eyebrows, speaker labels, FAQ marks and the
 application timeline's 14px numbers/"current" labels are muted. No alternating
@@ -127,11 +136,12 @@ desktop and 56 to 64px mobile padding on an 8px spacing scale. Use the same
 container/left edge for section headings, text, list/table outer boxes and
 buttons, including the comparison CTA and quiz introduction; only the final
 CTA closing block is centred. Paragraph width is about 36em. Hero/scenes use
-equal columns with a 48px gap, text left and full-column visual right, vertically
+equal columns with a 48px gap, text left and visual right, vertically
 centred against each other; section h2 is above both. At 1280px, container edges
-are 112..1168 and right panels fill 664..1168 (504px); at 375px all panels fill
-20..355 (335px). Preserve intentional internal columns/table cells, conversation
-bubbles and the horizontal campaign button. Hero actions and its caveat belong
+are 112..1168 and scene panels fill 664..1168 (504px); at 375px scene panels fill
+20..355 (335px). The single hero card is centred within that column. Preserve
+intentional internal columns/table cells, conversation bubbles and the horizontal
+campaign button. Hero actions and its caveat belong
 to the left text block. Timeline numbers and the current marker share one line
 so all five labels have the same baseline.
 Each viewport has one focal point and aims for at most two button-like shapes.
@@ -155,21 +165,22 @@ background: steps/chat `#FDF2EA`, all scenes `#F8F3E9`. Do not assume all textur
 corner pixels are identical. All three scene panels share size/position and
 hidden scenes do not affect layout. Final CTA, quiz and exit dialogs have no image.
 Use descriptive Japanese alt text; lazy-load and async-decode the illustrations.
-Publish the four illustrations and two hero photos, not `CREDITS.txt`.
+Publish the four illustrations and only the video/poster files in heroRecordings.
 Remove unused `hero.webp` / `hero-800.webp` and their allowlist entries.
 Keep the
 single-column transcript with request above, result below and a compact failure
 example. Hero contains only the plain advance-application label, rotating
-three-line headline, one supporting sentence, primary CTA, short payment/
-verification line, text quiz link and paired cards/number plate. Keep the
+two-line headline, one supporting sentence, primary CTA, short payment/
+verification line, text quiz link and single recording-ready card. Keep the
 prelaunch caveat in the left copy and the single image/support caveat below the
-cards. No badges or offer boxes. Cream illustration/chat panels, the hero photo
-card and the off-white `#F4F2EE` number plate are the only light windows.
+card. No badges or offer boxes. The chat mock and real screen recordings retain
+their original colors; stock photos and number plates are not light windows.
 Use exactly four in-page primary application CTAs: hero, the single campaign
 band under the hero, after the comparison table (retain `from=how`), and final.
 Keep `data-cta`/`from` attribution; context lines only when informative. The
-campaign is a slim dark raised band, one short white text line including "free",
-one medium button, no ribbons. Remove the second band and the pricing-section CTA.
+campaign remains disabled in config. When enabled it is a slim dark raised band,
+one short white text line including "free", one medium button, no ribbons.
+Remove the second band and the pricing-section CTA.
 Remove the floating quiz card entirely, including its automatic timer/scroll
 logic and tests. Preserve the click-only two-question quiz with exactly two
 entries: the hero text link alongside its note, and the "still deciding" section.
@@ -204,10 +215,10 @@ Hero names are edited only in
 `heroAiNames` in `config.js`, starting with AI; they do not promise launch support.
 Keep the static title/h1 and accessible name with AI. The name is alone in a
 fixed-height 1.3em line, left-aligned; the suffix is its own block, with an identical
-bounding box for every name. All three lines use one size (48px desktop, 32px phones);
+bounding box for every name. Both lines use one size (48px desktop, 32px phones);
 do not resize per name. Pause all hero rotation in hidden tabs and reset to
-AI / first photo / first conversation under reduced motion. Limit each viewport to seven type sizes, none
-below 12px. The supporting
+AI / first conversation, and the first recording's poster if configured, under
+reduced motion. Limit each viewport to seven type sizes, none below 12px. The supporting
 line stays static. Names after AI are free-form; preserve the owner's list and
 fit its longest name at 375px without overflow or changing the h1/other content's
 height. Use only local opacity/

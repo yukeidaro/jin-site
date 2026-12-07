@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { CONSENT_VERSION, isAppsScriptEndpoint } from "../waitlist.mjs";
+import { phoneRecordingFiles } from "./build-pages.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const site = path.join(root, "_site");
@@ -71,6 +72,10 @@ function headingLines(source) {
     .replace(/&#(?:46|x2e);|&period;/gi, ".").replace(/&nbsp;|&#160;/gi, " ").trim());
 }
 
+const phoneMediaFiles = phoneRecordingFiles(await text("ja/phone/config.js"));
+check(JSON.stringify(phoneMediaFiles) === JSON.stringify(
+  phoneRecordingFiles(await readFile(path.join(root, "ja/phone/config.js"), "utf8"))),
+  "The deployed hero recording allowlist must match the source configuration.");
 const expectedFiles = [
   ".nojekyll",
   "6252d6a938298e86f40672b512227d4b.txt",
@@ -126,8 +131,7 @@ const expectedFiles = [
   "ja/phone/phone.js",
   "ja/phone/apply.js",
   "ja/phone/config.js",
-  "ja/phone/img/photo-sofa.webp",
-  "ja/phone/img/photo-street.webp",
+  ...phoneMediaFiles,
   "ja/phone/img/scene-reserve.webp",
   "ja/phone/img/scene-callback.webp",
   "ja/phone/img/scene-inquiry.webp",
@@ -2106,13 +2110,11 @@ check(/heroAiNames:\s*\[\s*"AI"/.test(phoneConfig) &&
   phoneClient.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
   phoneClient.includes("nameIndex = 0;") && phoneClient.includes("renderHero();") &&
   /phone-hero-keyword\s*\{[^}]*height: 1\.3em;/.test(phoneStyles) &&
-  /<\/span><span class="phone-hero-suffix">に、電話番号を。<\/span>$/.test(phoneHeroHeading) &&
+  /<\/span><span class="phone-hero-suffix">電話番号を。<\/span>$/.test(phoneHeroHeading) &&
   phoneClient.includes("clearRotation();") &&
   phoneStyles.includes("@media (prefers-reduced-motion: no-preference)"),
   "Jin Phone must keep static and accessible AI hero copy, an editable AI-first name list, the support caveat and reduced-motion-safe rotation.");
 const phoneIllustrations = new Map([
-  ["photo-sofa.webp", [1200, 800]],
-  ["photo-street.webp", [800, 1200]],
   ["scene-reserve.webp", [1200, 896]],
   ["scene-callback.webp", [1200, 896]],
   ["scene-inquiry.webp", [1200, 896]],
@@ -2151,15 +2153,8 @@ for (const [filename, source, noindex] of phonePages) {
       attributes.includes(`width="${dimensions[0]}"`) && attributes.includes(`height="${dimensions[1]}"`) &&
       cjk.test(alt),
       `${filename} must use approved local images with intrinsic dimensions and descriptive Japanese alt text.`);
-    if (name.startsWith("photo-")) {
-      const callCard = phoneHtml.match(/<div class="phone-hero-card phone-hero-call">[\s\S]*?<\/figure>/)?.[0] || "";
-      check(filename === "ja/phone/index.html" && callCard.includes(`<img${attributes}>`) && /\bdata-hero-slide\b/.test(attributes),
-        "Stock photos are allowed only as slides inside the hero call card.");
-    }
-    check(name === "photo-sofa.webp" ?
-      attributes.includes('fetchpriority="high"') && attributes.includes('decoding="sync"') && attributes.includes('loading="eager"') :
-      attributes.includes('loading="lazy"') && attributes.includes('decoding="async"'),
-      `${filename} must prioritize the first hero photo and lazy-load other images.`);
+    check(attributes.includes('loading="lazy"') && attributes.includes('decoding="async"'),
+      `${filename} must lazy-load and asynchronously decode the illustrations.`);
   }
   for (const stylesheet of ["base.css", "theme-en.css", "theme-ja.css", "ja/phone/phone.css"]) {
     check(source.includes(`<link rel="stylesheet" href="/${stylesheet}">`),
@@ -2182,14 +2177,17 @@ for (const [filename, source, noindex] of phonePages) {
 }
 check(!phonePages.some(([, source]) => /<video\b/.test(source)) &&
   !/url\s*\(|gradient\s*\(/i.test(phoneStyles),
-  "Jin Phone must use local images, no video, external CSS assets or gradients.");
-const phoneHeroImage = phoneHtml.match(/<img\b[^>]*src="\/ja\/phone\/img\/photo-sofa\.webp"[^>]*>/)?.[0] || "";
-const phoneHeroPreload = phoneHtml.match(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/)?.[0] || "";
-check(phoneHeroImage.includes('loading="eager"') &&
-  phoneHeroPreload.includes('href="/ja/phone/img/photo-sofa.webp"') &&
-  phoneHeroPreload.includes('fetchpriority="high"') &&
-  phoneHeroImage.includes('fetchpriority="high"'),
-  "Jin Phone must preload the same first hero photo that it displays at high priority.");
+  "Jin Phone must keep recordings config-driven, without static videos, external CSS assets or gradients.");
+check(/heroRecordings:\s*\[/.test(phoneConfig) &&
+  phoneClient.includes('document.createElement(posterOnly ? "img" : "video")') &&
+  phoneClient.includes('media.setAttribute("preload", "metadata")') &&
+  phoneClient.includes('media.setAttribute("muted", "")') &&
+  phoneClient.includes('media.setAttribute("playsinline", "")') &&
+  phoneClient.includes('media.addEventListener("ended"') &&
+  phoneClient.includes("syncRecordingPlayback();") &&
+  phoneClient.includes("recordingFallback(") &&
+  phoneClient.includes("実際の画面の録画です。"),
+  "Jin Phone must support local recordings, looping on ended, poster-only reduced motion, visibility pauses and a logged mock fallback.");
 for (const name of ["reserve", "callback", "inquiry"]) {
   const scene = phoneHtml.match(new RegExp(`<div class="phone-scene" id="scene-${name}"[\\s\\S]*?<\\/figure>`))?.[0] || "";
   check(count(scene, /<img\b/g) === 1 && scene.includes(`src="/ja/phone/img/scene-${name}.webp"`),
@@ -2201,10 +2199,13 @@ for (const id of ["quiz-result", "phone-exit"]) {
     `Round 11 keeps Jin Phone ${id} focused on its text and actions, without illustrations.`);
 }
 check(!phonePages.some(([, source]) => /\/img\/hero(?:-800)?\.webp/.test(source)) &&
-  count(phoneHtml, /data-hero-slide\b/g) === 2 &&
-  /data-hero-slideshow\b[^>]*aria-hidden="true"/.test(phoneHtml) &&
+  count(phoneHtml, /class="phone-hero-card /g) === 1 &&
+  !/data-hero-slide\b|phone-hero-call|phone-number-card|photo-(?:sofa|street)/.test(phoneHtml + phoneClient) &&
+  /data-hero-visual\b[^>]*aria-hidden="true"/.test(phoneHtml) &&
+  /data-hero-recordings hidden/.test(phoneHtml) &&
+  /data-hero-mock/.test(phoneHtml) &&
   !/<section\b[^>]*id="final-cta"[\s\S]*?<img\b[\s\S]*?<\/section>/.test(phoneHtml),
-  "Round 13 uses two photos in the decorative hero, no retired hero illustrations, and no artwork in the final CTA.");
+  "Round 14 uses one decorative recording-ready card with the existing mock, no stock photos or number plate, and no final CTA artwork.");
 const phonePalette = new Map([
   ["--phone-bg", "#0A0A0B"], ["--phone-section", "var(--phone-bg)"],
   ["--phone-surface", "#161618"], ["--phone-surface-high", "var(--phone-surface)"],
@@ -2226,21 +2227,21 @@ check(/\.phone-page \.phone-header\s*\{[^}]*background: var\(--phone-bg\);[^}]*c
   /\.phone-art-panel\s*\{[^}]*aspect-ratio: 4 \/ 3;[^}]*overflow: hidden;[^}]*border-radius: 20px;[^}]*background: var\(--phone-art\);/.test(phoneStyles) &&
   /\.phone-art-panel::after\s*\{[^}]*border: 1px solid rgba\(255,255,255,\.06\);/.test(phoneStyles) &&
   /\.phone-steps-art\s*\{[^}]*aspect-ratio: 1800 \/ 764;/.test(phoneStyles) &&
-  /\.phone-hero-slide\s*\{[^}]*object-fit: cover;/.test(phoneStyles) &&
+  /\.phone-hero-recording\s*\{[^}]*object-fit: cover;/.test(phoneStyles) &&
+  /\.phone-hero-card\s*\{[^}]*width: 300px;[^}]*height: 540px;/.test(phoneStyles) &&
+  /\.phone-hero-card\s*\{[^}]*width: 240px;[^}]*height: 432px;/.test(phoneStyles) &&
   !/brightness\(|Mincho|writing-mode:/.test(phoneStyles) &&
   !/\.phone-hero-grid\s*\{[^}]*max-width: none;|\.phone-call-visual\s*\{[^}]*margin-inline: -/.test(phoneStyles),
-  "Jin Phone must retain whole scene/steps illustrations in Round 12 panels, with Round 13 portrait hero slides, without dimming, Mincho or vertical copy.");
+  "Jin Phone must retain whole scene/steps illustrations and one portrait hero card, without dimming, Mincho or vertical copy.");
 const phoneConnection = phoneHtml.match(/<ol class="phone-connection">([\s\S]*?)<\/ol>/)?.[1] || "";
 const phoneHowSection = phoneHtml.match(/<section\b[^>]*id="how"[\s\S]*?<\/section>/)?.[0] || "";
-check(phoneHtml.includes('class="phone-number-card"') &&
-  phoneHtml.includes("050-0000-0000<small>（例）</small>") &&
-  /<dl class="phone-transcript">[\s\S]*?<dt>AI<\/dt>[\s\S]*?<dt>お店<\/dt>/.test(phoneHtml) &&
+check(/<dl class="phone-transcript">[\s\S]*?<dt>AI<\/dt>[\s\S]*?<dt>お店<\/dt>/.test(phoneHtml) &&
   count(phoneConnection, /<li>/g) === 3 && !/class="phone-source"/.test(phoneConnection) &&
   !/<img\b/.test(phoneConnection) &&
   count(phoneHtml, /src="\/ja\/phone\/img\/steps\.webp"/g) === 1 &&
   phoneHowSection.includes('src="/ja/phone/img/steps.webp"') &&
   ["01", "02", "03"].every(number => phoneConnection.includes(`>${number}</span>`)),
-  "Jin Phone must retain its labelled number and example transcript, with one wide illustration accompanying three numbered steps.");
+  "Jin Phone must retain its example transcript, with one wide illustration accompanying three numbered steps.");
 for (const id of ["numbers", "scenes", "call-example", "how", "features", "safety", "pricing", "application-flow", "faq", "consider", "final-cta"]) {
   check(phoneHtml.includes(`id="${id}"`), `Jin Phone must retain its ${id} section.`);
 }

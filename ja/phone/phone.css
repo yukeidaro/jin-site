@@ -100,13 +100,12 @@
 .phone-page .phone-art-dot { fill: var(--accent); }
 .phone-page .phone-art-ring { fill: none; stroke: var(--accent); stroke-width: 5; }
 @media (prefers-reduced-motion: reduce) { .phone-page .phone-art-motion { display: none; } }
-.phone-page .phone-hero-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-block: 14px 28px; }
-.phone-page .phone-hero-card { position: relative; height: 420px; min-width: 0; border-radius: 28px; transform: skewY(-6deg); }
+.phone-page .phone-hero-stage { display: flex; justify-content: center; padding-block: 16px; }
+.phone-page .phone-hero-card { position: relative; width: 300px; height: 540px; min-width: 0; border-radius: 28px; transform: skewY(-6deg); }
 .phone-page .phone-hero-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform: translateY(14px); }
 .phone-page .phone-hero-card-face { position: relative; height: 100%; overflow: hidden; border-radius: inherit; background: var(--phone-art); color: var(--phone-ink); }
 .phone-page .phone-hero-card-content { position: absolute; inset: -16px 0; transform: skewY(6deg); }
-.phone-page .phone-hero-call { margin-top: 40px; }
-.phone-page .phone-hero-request .phone-hero-card-content { padding: 40px 16px 40px; display: flex; flex-direction: column; }
+.phone-page .phone-hero-request [data-hero-mock] { padding: 40px 16px; display: flex; flex-direction: column; }
 .phone-page .phone-chat-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; border-bottom: 1px solid var(--phone-ink); padding-bottom: 16px; font-size: 14px; }
 .phone-page .phone-chat-header strong { font-weight: 800; }
 .phone-page .phone-chat-status { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
@@ -117,12 +116,10 @@
 .phone-page .phone-chat-user { justify-self: end; background: var(--phone-ink); color: var(--phone-art); }
 .phone-page .phone-chat-assistant { justify-self: start; border: 1px solid var(--phone-ink); }
 .phone-page .phone-chat-confirm { display: block; margin-top: 8px; padding: 4px; border: 1px solid var(--accent); border-radius: 4px; font-size: 12px; }
-.phone-page .phone-hero-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-.phone-page .phone-hero-slide[data-active="true"], .phone-page .phone-hero-chat-slide[data-active="true"] { opacity: 1; }
-.phone-page .phone-number-card { position: absolute; right: 12px; bottom: 40px; left: 12px; background: var(--phone-text); color: var(--phone-ink); border-radius: 12px; padding: 8px; text-align: center; }
-.phone-page .phone-number-brand { display: block; font-size: 12px; line-height: 20px; }
-.phone-page .phone-number-card strong { display: block; font-size: 16px; font-weight: 800; line-height: 24px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.phone-page .phone-number-card small { font-size: 12px; line-height: 1; margin-left: 4px; }
+.phone-page .phone-hero-recordings { position: absolute; inset: -16px 0; transform: skewY(6deg); }
+.phone-page .phone-hero-recording { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.phone-page .phone-hero-recording[data-active="true"], .phone-page .phone-hero-chat-slide[data-active="true"] { opacity: 1; }
+.phone-page .phone-recording-label { display: block; margin-bottom: 8px; }
 .phone-page .phone-call-visual > .phone-source { position: absolute; top: 100%; left: 0; width: 100%; margin-top: 16px; text-align: left; }
 .phone-page .phone-hero-actions { max-width: 400px; margin-top: 24px; }
 .phone-page .phone-hero-meta { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 0 16px; margin-top: 8px; min-height: 44px; }
@@ -367,16 +364,12 @@
   .phone-page .phone-nav > .btn { display: none; }
   .phone-page .phone-hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "art"; gap: 32px; }
   .phone-page .phone-hero h1, .phone-page .phone-hero-copy { text-align: left; }
-  .phone-page .phone-hero-cards { gap: 12px; padding-block: 10px 24px; }
-  .phone-page .phone-hero-card { height: 290px; }
-  .phone-page .phone-hero-call { margin-top: 20px; }
-  .phone-page .phone-hero-request .phone-hero-card-content { padding: 40px 12px 40px; }
+  .phone-page .phone-hero-card { width: 240px; height: 432px; }
+  .phone-page .phone-hero-request [data-hero-mock] { padding: 40px 12px; }
   .phone-page .phone-chat-header { padding-bottom: 12px; }
   .phone-page .phone-hero-chat-slide { font-size: 12px; }
   .phone-page .phone-chat-user, .phone-page .phone-chat-assistant { padding: 8px; }
   .phone-page .phone-chat-detail { display: none; }
-  .phone-page .phone-number-card strong { font-size: 12px; }
-  .phone-page .phone-number-card small { margin-left: 0; }
   .phone-page .phone-call-visual > .phone-source { position: static; }
   .phone-page .phone-hero-actions { width: 100%; justify-self: start; }
   .phone-page .phone-announcement-main > p { font-size: 14px; }
@@ -474,8 +467,7 @@
   .phone-motion-ready .phone-page .phone-hero h1 { animation: phone-enter 300ms 40ms ease-out both; }
   .phone-motion-ready .phone-page .phone-lead { animation: phone-enter 300ms 80ms ease-out both; }
   .phone-motion-ready .phone-page .phone-hero-actions { animation: phone-enter 300ms 120ms ease-out both; }
-  .phone-motion-ready .phone-page .phone-number-card { animation: phone-enter 300ms 100ms ease-out both; }
-  .phone-motion-ready .phone-page .phone-hero-slide, .phone-motion-ready .phone-page .phone-hero-chat-slide { transition: opacity 300ms ease-out; }
+  .phone-motion-ready .phone-page .phone-hero-recording, .phone-motion-ready .phone-page .phone-hero-chat-slide { transition: opacity 300ms ease-out; }
   .phone-motion-ready .phone-page .phone-sticky:not([hidden]) { animation: phone-slide 240ms ease-out both; }
   .phone-motion-ready .phone-page .phone-ai-word { transition: transform 180ms ease-out, opacity 180ms ease-out; }
   .phone-motion-ready .phone-page .phone-ai-word[data-phase="out"] { opacity: 0; transform: translateY(-8px); }

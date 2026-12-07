@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
+import { phoneRecordingFiles } from "./build-pages.mjs";
 
 const root = new URL("../", import.meta.url);
 const [configSource, applySource, phoneSource, applyHtml, phoneHtml, welcomeHtml, phoneStyles, privacyHtml] = await Promise.all(
@@ -26,6 +27,7 @@ function documentFixture(html) {
       this.checked = Object.hasOwn(attributes, "checked");
       this.value = attributes.value || "";
       if (tag === "img") { this.complete = true; this.naturalWidth = Number(attributes.width); }
+      if (tag === "video") { this.paused = true; this.playCalls = 0; this.ended = false; }
       this.ownText = "";
       this.rect = { top: 10, bottom: 100, left: 10, right: 500 };
     }
@@ -162,6 +164,8 @@ function documentFixture(html) {
     }
     showModal() { this.open = true; }
     close() { this.open = false; return this.dispatch("close"); }
+    play() { this.paused = false; this.ended = false; this.playCalls++; return Promise.resolve(); }
+    pause() { this.paused = true; }
   }
   document = new Element("document");
   const stack = [document];
@@ -195,7 +199,7 @@ function documentFixture(html) {
   return document;
 }
 
-function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false, observers = false } = {}) {
+function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false, observers = false, recordings } = {}) {
   const document = documentFixture(html);
   if (html === phoneHtml) {
     document.getElementById("hero-heading").baseFontSize = width < 600 ? 32 : 48;
@@ -270,6 +274,7 @@ function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetc
     }
   });
   vm.runInContext(confirmed ? configSource.replace("pricingConfirmed: false", "pricingConfirmed: true") : configSource, context);
+  if (recordings) window.JIN_PHONE.heroRecordings = recordings;
   const run = source => vm.runInContext(source, context);
   const get = id => document.getElementById(id);
   return { document, window, location, context, get, run, timers, logs, requests, destinations, media, observed, frames };
@@ -318,19 +323,16 @@ test("hero rotation cycles every configured name, pauses in hidden tabs and stop
   const f = fixture({ html: phoneHtml });
   f.run(phoneSource);
   const word = f.document.querySelector("[data-hero-ai-name]");
-  const slideshow = f.document.querySelector("[data-hero-slideshow]");
-  const slides = slideshow.querySelectorAll("[data-hero-slide]");
-  const conversations = slideshow.querySelectorAll("[data-hero-chat]");
+  const visual = f.document.querySelector("[data-hero-visual]");
+  const conversations = visual.querySelectorAll("[data-hero-chat]");
   const fullCycleTicks = f.window.JIN_PHONE.heroAiNames.length * 2;
   const assertSynchronized = index => {
     assert.equal(word.textContent, f.window.JIN_PHONE.heroAiNames[index % f.window.JIN_PHONE.heroAiNames.length]);
     assert.equal(f.document.querySelector("[data-hero-chat-name]").textContent, word.textContent);
-    assert.equal(slideshow.dataset.nameIndex, String(index % f.window.JIN_PHONE.heroAiNames.length));
-    assert.equal(slideshow.dataset.slideIndex, String(index % slides.length));
-    assert.deepEqual(slides.filter(slide => slide.dataset.active === "true"), [slides[index % slides.length]]);
+    assert.equal(visual.dataset.nameIndex, String(index % f.window.JIN_PHONE.heroAiNames.length));
     const activeChat = conversations.filter(chat => chat.dataset.active === "true");
     assert.equal(activeChat.length, 1);
-    assert.equal(slideshow.dataset.conversationIndex, String(index % conversations.length));
+    assert.equal(visual.dataset.conversationIndex, String(index % conversations.length));
     assert.equal(activeChat[0], conversations[index % conversations.length]);
   };
   assertSynchronized(0);
@@ -368,22 +370,20 @@ test("hero rotation cycles every configured name, pauses in hidden tabs and stop
   reduced.run(phoneSource);
   assert.equal(reduced.document.querySelector("[data-hero-ai-name]").textContent, "AI");
   assert.equal(reduced.document.querySelector("[data-hero-chat-name]").textContent, "AI");
-  assert.equal(reduced.document.querySelector("[data-hero-slideshow]").dataset.slideIndex, "0");
-  assert.deepEqual(reduced.document.querySelectorAll('[data-hero-slide][data-active="true"]'),
-    [reduced.document.querySelector("[data-hero-slide]")]);
+  assert.equal(reduced.document.querySelector("[data-hero-visual]").dataset.conversationIndex, "0");
   assert.ok(![...reduced.timers.values()].some(timer => [2220, 180].includes(timer.delay)));
   assert.equal(reduced.document.documentElement.classList.contains("phone-motion-ready"), false);
   assert.equal(reduced.document.querySelectorAll('[data-phone-reveal="pending"]').length, 0);
 });
 
-test("the third headline line stays outside the fixed-height rotating line at one common type size", () => {
+test("the fixed second headline line stays outside the rotating line at one common type size", () => {
   const f = fixture({ html: phoneHtml });
   f.run(phoneSource);
   const word = f.document.querySelector("[data-hero-ai-name]");
   const line = f.document.querySelector(".phone-hero-keyword");
   const suffix = f.document.querySelector(".phone-hero-suffix");
   assert.equal(suffix.parentElement, f.get("hero-heading"));
-  assert.equal(suffix.textContent, "に、電話番号を。");
+  assert.equal(suffix.textContent, "電話番号を。");
   assert.equal(line.querySelector(".phone-hero-suffix"), null);
   const size = f.get("hero-heading").style.fontSize;
   for (const name of [...f.window.JIN_PHONE.heroAiNames.slice(1), "AI"]) {
@@ -395,7 +395,7 @@ test("the third headline line stays outside the fixed-height rotating line at on
     }
     assert.equal(word.textContent, name);
     assert.equal(f.get("hero-heading").style.fontSize, size);
-    assert.equal(suffix.textContent, "に、電話番号を。");
+    assert.equal(suffix.textContent, "電話番号を。");
     assert.equal(word.style["--phone-ai-scale"], undefined);
   }
   assert.match(phoneStyles, /\.phone-ai-slot\s*\{[^}]*justify-content: flex-start;/);
@@ -405,13 +405,13 @@ test("the third headline line stays outside the fixed-height rotating line at on
   assert.doesNotMatch(phoneStyles, /transition:\s*width/);
 });
 
-test("decorative slanted cards have one static accessible description, with an example and support caveat", () => {
+test("one decorative slanted card has a static accessible description, with the mock and support caveat", () => {
   const f = fixture({ html: phoneHtml });
   const visual = f.document.querySelector(".phone-call-visual");
-  const slideshow = visual.querySelector("[data-hero-slideshow]");
-  assert.equal(slideshow.getAttribute("aria-hidden"), "true");
-  assert.equal(slideshow.querySelectorAll(".phone-hero-card").length, 2);
-  assert.equal(slideshow.querySelectorAll("[aria-live]").length, 0);
+  const stage = visual.querySelector("[data-hero-visual]");
+  assert.equal(stage.getAttribute("aria-hidden"), "true");
+  assert.equal(stage.querySelectorAll(".phone-hero-card").length, 1);
+  assert.equal(stage.querySelectorAll("[aria-live]").length, 0);
   assert.equal(visual.querySelector(".phone-visually-hidden").textContent,
     "AI アシスタントに電話を頼み、Jin Phone が電話をかける様子の例");
   assert.equal(visual.querySelector("figcaption").textContent,
@@ -421,40 +421,146 @@ test("decorative slanted cards have one static accessible description, with an e
   assert.match(phoneStyles, /\.phone-hero-card-content\s*\{[^}]*transform: skewY\(6deg\);/);
 });
 
-test("the next photo is decoded one tick ahead; a pending or failed decode never advances either card or name", async () => {
-  for (const fail of [false, true]) {
-    const f = fixture({ html: phoneHtml });
-    const slides = f.document.querySelectorAll("[data-hero-slide]");
-    let resolve;
-    let reject;
-    slides[1].decode = () => new Promise((ok, error) => { resolve = ok; reject = error; });
+const heroRecordings = [
+  { name: "Grok Bot", src: "/ja/phone/img/rec-grok-bot.mp4", poster: "/ja/phone/img/rec-grok-bot.webp",
+    width: 720, height: 1296, label: "Grok Bot の実際の画面" },
+  { name: "Muse", src: "/ja/phone/img/rec-muse.webm", poster: "/ja/phone/img/rec-muse.webp",
+    width: 720, height: 1296, label: "Muse の実際の画面" }
+];
+const activeRecording = f => f.document.querySelector('.phone-hero-recording[data-active="true"]');
+
+test("an empty recording list preserves the HTML mock without creating media or recording captions", () => {
+  const f = fixture({ html: phoneHtml });
+  f.run(phoneSource);
+  assert.deepEqual(Array.from(f.window.JIN_PHONE.heroRecordings), []);
+  assert.equal(f.document.querySelector("[data-hero-mock]").hidden, false);
+  assert.equal(f.document.querySelector("[data-hero-recordings]").children.length, 0);
+  assert.equal(f.document.querySelector("[data-hero-recording-label]").hidden, true);
+  assert.match(f.document.querySelector("[data-hero-caption]").textContent, /画面はイメージです/);
+});
+
+test("configured recordings cross-fade on ended, retain the previous frame until ready and loop", async () => {
+  const f = fixture({ html: phoneHtml, recordings: heroRecordings });
+  f.run(phoneSource);
+  const first = f.document.querySelector("video");
+  assert.equal(first.getAttribute("src"), heroRecordings[0].src);
+  assert.equal(first.getAttribute("poster"), heroRecordings[0].poster);
+  for (const attribute of ["muted", "playsinline", "autoplay"]) assert.notEqual(first.getAttribute(attribute), null);
+  assert.equal(first.muted, true);
+  assert.equal(first.getAttribute("preload"), "metadata");
+  assert.equal(first.getAttribute("controls"), null);
+  assert.equal(first.getAttribute("width"), "720");
+  assert.equal(first.getAttribute("height"), "1296");
+  assert.equal(f.document.querySelector("[data-hero-mock]").hidden, false);
+  await first.dispatch("loadeddata");
+  assert.equal(activeRecording(f), first);
+  assert.equal(f.document.querySelector("[data-hero-mock]").hidden, true);
+  assert.equal(f.document.querySelector("[data-hero-recording-label]").textContent, heroRecordings[0].label);
+  assert.equal(f.document.querySelector("[data-hero-caption]").textContent, "実際の画面の録画です。");
+  await first.dispatch("ended");
+  const second = f.document.querySelectorAll("video")[1];
+  assert.equal(second.getAttribute("src"), heroRecordings[1].src);
+  assert.equal(activeRecording(f), first);
+  assert.equal(first.paused, true);
+  await second.dispatch("loadeddata");
+  assert.equal(activeRecording(f), second);
+  assert.equal(f.document.querySelector("[data-hero-recording-label]").textContent, heroRecordings[1].label);
+  await second.dispatch("ended");
+  const loop = f.document.querySelectorAll("video")[2];
+  assert.equal(loop.getAttribute("src"), heroRecordings[0].src);
+  await loop.dispatch("loadeddata");
+  assert.equal(activeRecording(f), loop);
+  assert.equal(f.document.querySelectorAll("video").length, 2);
+  const fade = [...f.timers].find(([, timer]) => timer.delay === 300);
+  fade[1].work();
+  assert.equal(f.document.querySelectorAll("video").length, 1);
+  await first.dispatch("error");
+  assert.equal(activeRecording(f), loop);
+});
+
+test("reduced motion creates only the first poster and resets running recordings to that poster", async () => {
+  for (const initiallyReduced of [true, false]) {
+    const f = fixture({ html: phoneHtml, recordings: heroRecordings, reducedMotion: initiallyReduced });
     f.run(phoneSource);
-    assert.equal(slides[1].loading, "eager");
-    const fire = delay => {
-      const timer = [...f.timers].find(([, timer]) => timer.delay === delay);
-      assert.ok(timer);
-      f.timers.delete(timer[0]);
-      timer[1].work();
-    };
-    fire(2220);
+    if (!initiallyReduced) {
+      const video = f.document.querySelector("video");
+      await video.dispatch("loadeddata");
+      f.media.matches = true;
+      await f.document.dispatch("change");
+      assert.equal(video.paused, true);
+      assert.equal(video.getAttribute("autoplay"), null);
+    }
+    assert.equal(f.document.querySelectorAll("video").length, 0);
+    const poster = f.document.querySelector("[data-hero-recordings]").querySelector("img");
+    assert.equal(poster.getAttribute("src"), heroRecordings[0].poster);
+    assert.equal(poster.getAttribute("alt"), heroRecordings[0].label);
+    await poster.dispatch("load");
+    assert.equal(activeRecording(f), poster);
+    assert.equal(f.document.querySelector("[data-hero-visual]").dataset.mode, "poster");
     assert.equal(f.document.querySelector("[data-hero-ai-name]").textContent, "AI");
-    assert.equal(slides[0].dataset.active, "true");
-    assert.ok(![...f.timers.values()].some(timer => timer.delay === 180));
-    if (fail) reject(new Error("Broken photo"));
-    else resolve();
-    await Promise.resolve();
-    fire(2220);
-    if (fail) {
-      assert.equal(slides[0].dataset.active, "true");
-      assert.equal(f.document.querySelector("[data-hero-chat-name]").textContent, "AI");
-      assert.match(f.logs[0][0], /hero slide could not be decoded/);
-    } else {
-      fire(180);
-      assert.equal(slides[1].dataset.active, "true");
+    assert.equal(f.document.querySelector("[data-hero-caption]").textContent, "実際の画面の録画です。");
+  }
+});
+
+test("recordings pause offscreen and in hidden tabs; only the current recording resumes", async () => {
+  const f = fixture({ html: phoneHtml, recordings: heroRecordings, observers: true });
+  f.run(phoneSource);
+  const video = f.document.querySelector("video");
+  await video.dispatch("loadeddata");
+  assert.equal(video.paused, true);
+  assert.equal(video.getAttribute("autoplay"), null);
+  const visual = f.document.querySelector("[data-hero-visual]");
+  const observer = f.observed.find(observer => observer.targets.has(visual));
+  observer.callback([{ target: visual, isIntersecting: true }]);
+  assert.equal(video.paused, false);
+  observer.callback([{ target: visual, isIntersecting: false }]);
+  assert.equal(video.paused, true);
+  observer.callback([{ target: visual, isIntersecting: true }]);
+  f.document.hidden = true;
+  await f.document.dispatch("visibilitychange");
+  assert.equal(video.paused, true);
+  f.document.hidden = false;
+  await f.document.dispatch("visibilitychange");
+  assert.equal(video.paused, false);
+});
+
+test("video and poster failures log an error and restore the synchronized mock and its caveat", async () => {
+  for (const reducedMotion of [false, true]) {
+    const f = fixture({ html: phoneHtml, recordings: heroRecordings, reducedMotion });
+    f.run(phoneSource);
+    const media = f.document.querySelector("[data-hero-recordings]").children[0];
+    await media.dispatch(reducedMotion ? "load" : "loadeddata");
+    await media.dispatch("error");
+    assert.equal(f.document.querySelector("[data-hero-recordings]").hidden, true);
+    assert.equal(f.document.querySelector("[data-hero-mock]").hidden, false);
+    assert.equal(f.document.querySelector("[data-hero-recording-label]").hidden, true);
+    assert.match(f.document.querySelector("[data-hero-caption]").textContent, /画面はイメージです/);
+    assert.match(f.logs[0][0], /recording could not be loaded/);
+    if (!reducedMotion) {
+      for (const delay of [2220, 180]) {
+        const [id, timer] = [...f.timers].find(([, timer]) => timer.delay === delay);
+        f.timers.delete(id);
+        timer.work();
+      }
       assert.equal(f.document.querySelector("[data-hero-chat-name]").textContent, "Muse");
-      assert.equal(slides[0].loading, "eager");
+      assert.equal(f.document.querySelector("[data-hero-ai-name]").textContent, "Muse");
     }
   }
+});
+
+test("recording allowlists derive exactly from config and reject nonlocal or invalid media", () => {
+  const source = entries => configSource.replace("heroRecordings: []", `heroRecordings: ${JSON.stringify(entries)}`);
+  assert.deepEqual(phoneRecordingFiles(configSource), []);
+  assert.deepEqual(phoneRecordingFiles(source(heroRecordings)),
+    heroRecordings.flatMap(entry => [entry.src.slice(1), entry.poster.slice(1)]).sort());
+  for (const invalid of [
+    { src: "https://example.com/recording.mp4" }, { src: "//example.com/recording.mp4" },
+    { src: "/ja/phone/img/../private.mp4" }, { src: "/ja/phone/img/clip.mp4?track=1" },
+    { src: "/assets/clip.mp4" }, { src: "/ja/phone/img/clip.gif" },
+    { poster: "https://example.com/poster.webp" }, { poster: "/ja/phone/img/../poster.webp" },
+    { poster: "/ja/phone/img/poster.svg" }, { width: 0 }, { label: "" }
+  ]) assert.throws(() => phoneRecordingFiles(source([{ ...heroRecordings[0], ...invalid }])), /heroRecordings/);
+  assert.throws(() => phoneRecordingFiles(source(null)), /heroRecordings must be a list/);
 });
 
 test("reveals and numeric tiles run once, keep final specifications and settle when motion is reduced", async () => {
@@ -1007,14 +1113,12 @@ test("numeric specifications share one source; example and preview footnotes rem
   assert.doesNotMatch(live.get("phone-pricing").textContent, /[円¥]/);
 });
 
-test("local illustrations and hero-only photos preserve the example, steps and radio choices", () => {
+test("local illustrations preserve the example, steps and radio choices without stock photos", () => {
   for (const html of [phoneHtml, applyHtml, welcomeHtml, privacyHtml]) {
     const { document } = fixture({ html });
     assert.ok(document.querySelectorAll("img").every(image =>
       /^\/brand\/jin-mark(?:-white)?\.svg$/.test(image.getAttribute("src")) ||
-      /^\/ja\/phone\/img\/(?:scene-(?:reserve|callback|inquiry)|steps)\.webp$/.test(image.getAttribute("src")) ||
-      (/^\/ja\/phone\/img\/photo-(?:sofa|street)\.webp$/.test(image.getAttribute("src")) &&
-        image.closest(".phone-hero-call") && html === phoneHtml)));
+      /^\/ja\/phone\/img\/(?:scene-(?:reserve|callback|inquiry)|steps)\.webp$/.test(image.getAttribute("src"))));
     assert.doesNotMatch(html, /\/img\/hero(?:-800)?\.webp/);
     assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
     assert.equal(document.querySelector(".phone-header").querySelector("img").getAttribute("src"), "/brand/jin-mark-white.svg");
@@ -1031,7 +1135,7 @@ test("local illustrations and hero-only photos preserve the example, steps and r
   const visual = f.document.querySelector(".phone-call-visual");
   assert.match(visual.querySelector("figcaption").textContent, /画面はイメージです/);
   assert.match(f.document.querySelector(".phone-hero").textContent, /現在は提供開始前です/);
-  assert.match(visual.querySelector(".phone-number-card").textContent, /050-0000-0000.*例/);
+  assert.equal(visual.querySelector(".phone-number-card"), null);
   const script = f.get("call-example").querySelector(".phone-transcript");
   assert.equal(script.querySelectorAll("div").length, 6);
   assert.match(script.textContent, /AI アシスタントです/);
@@ -1057,7 +1161,7 @@ test("local illustrations and hero-only photos preserve the example, steps and r
     label.querySelector('input[type="radio"]') && label.querySelector("span"))));
 });
 
-test("illustrations and hero photos retain dimensions, Japanese alternatives and correct image priorities", () => {
+test("illustrations retain dimensions and Japanese alternatives; the single hero card has no photo preload", () => {
   const f = fixture({ html: phoneHtml });
   const illustrations = new Map([
     ["scene-reserve", [1200, 896, /書類.*スマートフォン.*点線.*お店/]],
@@ -1078,31 +1182,13 @@ test("illustrations and hero photos retain dimensions, Japanese alternatives and
     assert.equal(image.getAttribute("loading"), "lazy");
     assert.equal(image.getAttribute("fetchpriority"), null);
   }
-  const hero = f.document.querySelector(".phone-hero-call");
-  assert.equal(hero.querySelector(".phone-number-card").parent, hero.querySelector(".phone-hero-card-content"));
-  const image = hero.querySelector("[data-hero-slide]");
-  const preload = f.document.querySelector('link[rel="preload"]');
-  assert.equal(preload.getAttribute("as"), "image");
-  assert.equal(preload.getAttribute("href"), image.getAttribute("src"));
-  assert.equal(preload.getAttribute("fetchpriority"), "high");
-  assert.equal(image.getAttribute("src"), "/ja/phone/img/photo-sofa.webp");
-  const slides = hero.querySelectorAll("[data-hero-slide]");
-  assert.equal(slides.length, 2);
-  slides.forEach((slide, index) => {
-    assert.equal(slide.getAttribute("src"), `/ja/phone/img/photo-${index === 0 ? "sofa" : "street"}.webp`);
-    assert.equal(slide.getAttribute("width"), index === 0 ? "1200" : "800");
-    assert.equal(slide.getAttribute("height"), index === 0 ? "800" : "1200");
-    assert.match(slide.getAttribute("alt"), /スマートフォン.*女性/);
-    assert.equal(slide.getAttribute("style"), `object-position: ${index === 0 ? "45% 40%" : "50% 60%"}`);
-    assert.equal(slide.getAttribute("decoding"), index === 0 ? "sync" : "async");
-    assert.equal(slide.getAttribute("loading"), index === 0 ? "eager" : "lazy");
-    assert.equal(slide.getAttribute("fetchpriority"), index === 0 ? "high" : null);
-  });
+  assert.equal(f.document.querySelector('.phone-call-visual').querySelectorAll("img").length, 0);
+  assert.equal(f.document.querySelector('link[rel="preload"]'), null);
   assert.ok(images.every(image => image.parent.classList.contains("phone-art-panel")));
   assert.match(phoneStyles, /\.phone-illustration\s*\{[^}]*width: 100%;[^}]*height: auto;[^}]*object-fit: contain;[^}]*border: 0;/);
   assert.match(phoneStyles, /\.phone-art-panel\s*\{[^}]*aspect-ratio: 4 \/ 3;[^}]*overflow: hidden;[^}]*border-radius: 20px;[^}]*background: var\(--phone-art\);/);
   assert.match(phoneStyles, /\.phone-steps-art\s*\{[^}]*aspect-ratio: 1800 \/ 764;/);
-  assert.match(phoneStyles, /\.phone-hero-slide\s*\{[^}]*object-fit: cover;/);
+  assert.match(phoneStyles, /\.phone-hero-recording\s*\{[^}]*object-fit: cover;/);
   assert.doesNotMatch(phoneStyles, /brightness\(/);
   assert.doesNotMatch(phoneStyles, /\.phone-hero-grid\s*\{[^}]*max-width: none;|\.phone-call-visual\s*\{[^}]*margin-inline: -/);
 });

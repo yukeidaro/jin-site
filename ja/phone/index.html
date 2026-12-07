@@ -21,7 +21,6 @@
 <link rel="stylesheet" href="/theme-en.css">
 <link rel="stylesheet" href="/theme-ja.css">
 <link rel="stylesheet" href="/ja/phone/phone.css">
-<link rel="preload" as="image" href="/ja/phone/img/photo-sofa.webp" fetchpriority="high">
 <script src="/copy.js" defer></script>
 <script src="/ja/phone/config.js" defer></script>
 <script src="/ja/phone/phone.js" defer></script>
@@ -67,7 +66,7 @@
     <div class="wrap phone-hero-grid">
       <div class="phone-hero-copy">
         <p class="phone-launch-label">先行申込 受付中</p>
-        <h1 id="hero-heading" aria-label="AI に、電話番号を。"><span class="phone-hero-keyword"><span class="phone-ai-slot"><span class="phone-ai-word" data-hero-ai-name>AI</span></span><span class="phone-visually-hidden" data-hero-ai-static></span></span><span class="phone-hero-suffix">に、電話番号を。</span></h1>
+        <h1 id="hero-heading" aria-label="AI に、電話番号を。"><span class="phone-hero-keyword"><span class="phone-ai-slot"><span class="phone-ai-word" data-hero-ai-name>AI</span></span><span class="phone-visually-hidden" data-hero-ai-static></span><span class="phone-hero-particle">に、</span></span><span class="phone-hero-suffix">電話番号を。</span></h1>
         <p class="phone-lead">あなたの AI が電話の発信と着信を代行する、<br><span class="ja-phrase">個人向けサービスです。</span></p>
         <div class="phone-hero-actions">
           <a class="btn btn-p btn-xl" id="hero-apply" data-cta="hero" href="/ja/phone/apply/?from=hero">無料で先行申込する <svg width="20" height="20" aria-hidden="true"><use href="#phone-icon-arrow"/></svg></a>
@@ -77,9 +76,9 @@
       </div>
       <figure class="phone-call-visual">
         <p class="phone-visually-hidden">AI アシスタントに電話を頼み、Jin Phone が電話をかける様子の例</p>
-        <div class="phone-hero-cards" data-hero-slideshow data-name-index="0" data-slide-index="0" aria-hidden="true">
+        <div class="phone-hero-stage" data-hero-visual data-name-index="0" aria-hidden="true">
           <div class="phone-hero-card phone-hero-request">
-            <div class="phone-hero-card-face"><div class="phone-hero-card-content">
+            <div class="phone-hero-card-face"><div class="phone-hero-card-content" data-hero-mock>
               <div class="phone-chat-header"><strong data-hero-chat-name>AI</strong><span class="phone-chat-status">Jin Phone 接続中</span></div>
               <div class="phone-chat-stage">
                 <div class="phone-hero-chat-slide" data-hero-chat="reserve" data-active="true">
@@ -101,20 +100,11 @@
                   <p class="phone-chat-assistant">あなたが確認した用件を、AI が窓口に伝えます</p>
                 </div>
               </div>
+            </div>
+            <div class="phone-hero-recordings" data-hero-recordings hidden></div>
             </div></div>
-          </div>
-          <div class="phone-hero-card phone-hero-call">
-            <div class="phone-hero-card-face"><div class="phone-hero-card-content">
-              <img class="phone-hero-slide" data-hero-slide data-active="true" src="/ja/phone/img/photo-sofa.webp" style="object-position: 45% 40%" width="1200" height="800" alt="自宅のソファに座り、スマートフォンを見る女性。" loading="eager" fetchpriority="high" decoding="sync">
-              <img class="phone-hero-slide" data-hero-slide data-active="false" src="/ja/phone/img/photo-street.webp" style="object-position: 50% 60%" width="800" height="1200" alt="横断歩道でスマートフォンを持つ女性の後ろ姿。" loading="lazy" decoding="async">
-              <div class="phone-number-card">
-                <span class="phone-number-brand">AI が使う番号</span>
-                <strong>050-0000-0000<small>（例）</small></strong>
-              </div>
-            </div></div>
-          </div>
         </div>
-        <figcaption class="phone-source">画面はイメージです。対応する AI は提供開始前にご案内します。</figcaption>
+        <figcaption class="phone-source"><span class="phone-recording-label" data-hero-recording-label hidden></span><span data-hero-caption>画面はイメージです。対応する AI は提供開始前にご案内します。</span></figcaption>
       </figure>
     </div>
   </section>
@@ -198,7 +188,7 @@
       <ol class="phone-connection">
         <li><span class="phone-step-label" aria-hidden="true">01</span><div><h3>本人確認</h3><p>公的個人認証で確認します。</p></div></li>
         <li><span class="phone-step-label" aria-hidden="true">02</span><div><h3>050 番号を受け取る</h3><p>本人確認後に発行します。</p></div></li>
-        <li><span class="phone-step-label" aria-hidden="true">03</span><div><h3>AI につなぐ</h3><p>設定をコピーし、AI に貼ります。</p></div></li>
+        <li><span class="phone-step-label" aria-hidden="true">03</span><div><h3>MCP で AI につなぐ</h3><p>Jin Phone の MCP サーバーの URL を AI アシスタントに登録し、ログインして許可します。</p></div></li>
       </ol>
       </div>
     </div>
