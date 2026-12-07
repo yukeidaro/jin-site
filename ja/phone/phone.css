@@ -95,6 +95,11 @@
 .phone-page .phone-art-panel { background: transparent; border-radius: 0; aspect-ratio: 1200 / 896; }
 .phone-page .phone-art-panel::after { content: none; }
 .phone-page .phone-art-panel .phone-illustration { mix-blend-mode: lighten; clip-path: inset(4px); }
+/* Motion layer drawn over each illustration: a signal dot travels along the drawn dotted line, with a ring at the phone and at the destination. */
+.phone-page .phone-art-motion { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.phone-page .phone-art-dot { fill: var(--accent); }
+.phone-page .phone-art-ring { fill: none; stroke: var(--accent); stroke-width: 5; }
+@media (prefers-reduced-motion: reduce) { .phone-page .phone-art-motion { display: none; } }
 .phone-page .phone-hero-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-block: 14px 28px; }
 .phone-page .phone-hero-card { position: relative; height: 420px; min-width: 0; border-radius: 28px; transform: skewY(-6deg); }
 .phone-page .phone-hero-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform: translateY(14px); }

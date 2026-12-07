@@ -7,7 +7,7 @@ window.JIN_PHONE_CONFIG = {
     { id: "standard", name: "スタンダード", monthlyYenTaxIncluded: 0, includes: ["050 番号 1つ", "AI による発信と着信", "通話の文字起こしと履歴"], notes: [] }
   ],
   campaign: {
-    enabled: true,
+    enabled: false,
     label: "先行申込 受付中",
     title: "先行申込の順に、メールでご案内します",
     benefits: ["提供開始のお知らせをメールでお届け", "提供開始後、本人確認と番号の発行を順番にご案内"],
