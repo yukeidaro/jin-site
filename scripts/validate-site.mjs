@@ -2000,7 +2000,9 @@ for (const [relativePath, source] of htmlCache) {
   const footer = source.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] || "";
   const footerCommunityLink = relativePath.startsWith("ja/phone/") ?
     communityLink.replace("Discord</a>", 'Discord<span class="phone-visually-hidden">（新しいタブで開きます）</span></a>') : communityLink;
-  const connect = `<div class="${relativePath === "agent/index.html" ? "shell " : ""}footer-column"><h2>${japanesePage ? "つながる" : "Connect"}</h2>${footerCommunityLink}</div>`;
+  const communityHeading = relativePath.startsWith("ja/phone/") && relativePath !== "ja/phone/privacy/index.html" ?
+    "コミュニティ" : japanesePage ? "つながる" : "Connect";
+  const connect = `<div class="${relativePath === "agent/index.html" ? "shell " : ""}footer-column"><h2>${communityHeading}</h2>${footerCommunityLink}</div>`;
   if (footer && !relativePath.startsWith("assets/")) check(footer.includes(connect) && count(footer, /https:\/\/discord\.gg\//g) === 1,
     `${relativePath} footer must contain one Connect column with only the approved Discord link.`);
   let elsewhere = relativePath.startsWith("assets/") ? source : source.replace(footer, "");
@@ -2106,7 +2108,7 @@ check(/heroAiNames:\s*\[\s*"AI"/.test(phoneConfig) &&
   phoneHeroHeading.replace(/<[^>]*>/g, "") === "AIに、電話番号を。" &&
   phoneHtml.includes('aria-label="AI に、電話番号を。"') &&
   phoneHeroHeading.includes("data-hero-ai-static") && !/aria-live/.test(phoneHeroHeading) &&
-  phoneHtml.includes("対応する AI は提供開始前にご案内します。") &&
+  phoneHtml.includes("対応する AI アシスタントは提供開始前にご案内します。") &&
   phoneClient.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
   phoneClient.includes("nameIndex = 0;") && phoneClient.includes("renderHero();") &&
   /phone-hero-keyword\s*\{[^}]*height: 1\.3em;/.test(phoneStyles) &&

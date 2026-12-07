@@ -62,7 +62,7 @@
     };
   }
   function fieldError(name, message) {
-    document.getElementById(`${name}-error`).textContent = message ? `入力エラー: ${message}` : "";
+    document.getElementById(`${name}-error`).textContent = message;
     form.querySelectorAll(`[name="${name}"]`).forEach(control => {
       if (message) control.setAttribute("aria-invalid", "true");
       else control.removeAttribute("aria-invalid");
@@ -82,7 +82,7 @@
     const data = values();
     const messages = {
       name: data.name && data.name.length <= 100 ? "" : "お名前を入力してください。",
-      email: data.email && data.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) ? "" : "メールアドレスを確認してください。",
+      email: data.email && data.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) ? "" : "メールアドレスを正しく入力してください。",
       useCase: Object.hasOwn(settings.useCases, data.useCase) ? "" : "任せたい電話を選んでください。",
       aiTool: Object.hasOwn(settings.aiTools, data.aiTool) ? "" : "使っている AI を選んでください。",
       plan: !settings.pricingConfirmed || settings.plans.some(plan => plan.id === data.plan) ? "" : "プランを選んでください。",
@@ -107,7 +107,7 @@
 
   const serverErrors = {
     invalid_name: ["name", "お名前を確認してください。"],
-    invalid_email: ["email", "メールアドレスを確認してください。"],
+    invalid_email: ["email", "メールアドレスを正しく入力してください。"],
     invalid_use_case: ["useCase", "任せたい電話を選び直してください。"],
     invalid_ai_tool: ["aiTool", "使っている AI を選び直してください。"],
     invalid_consent: ["consent", "同意内容を確認し、チェックを入れてください。"]
@@ -139,7 +139,7 @@
   function lockForm(locked) {
     sending = locked;
     controls.forEach(control => { control.disabled = locked; });
-    submitLabel.textContent = locked ? "送信しています…" : "申し込みを送る";
+    submitLabel.textContent = locked ? "送信しています…" : "先行申込を送信する";
     form.setAttribute("aria-busy", String(locked));
   }
   function applicationError(message, focus = true) {
@@ -154,7 +154,7 @@
     event.preventDefault();
     if (sending || applicationId) return;
     if (fields.website.value) {
-      applicationError("送信できませんでした。お手数ですが、ページを読み込み直して、もう一度お試しください。");
+      applicationError("送信できませんでした。お手数ですが、ページを再読み込みして、もう一度お試しください。");
       return;
     }
     if (!validate(["name", "email", "useCase", "aiTool", "plan", "note", "consent"])) return;
@@ -177,11 +177,11 @@
           fieldError(name, message);
           lockForm(false);
           focusField(name);
-          applicationError("入力内容を確認してください。修正して、もう一度送信できます。", false);
+          applicationError("入力内容を確認してください。修正のうえ、もう一度送信してください。", false);
         } else {
-          applicationError(response.status === 429 ? "ただいま混み合っています。少し待って、もう一度『申し込みを送る』を押してください。" :
-            response.status === 400 ? "送信内容を確認できませんでした。入力を確認して、もう一度送信してください。" :
-              "先行申込を送信できませんでした。入力はそのままです。もう一度『申し込みを送る』を押してください。");
+          applicationError(response.status === 429 ? "ただいま混み合っています。少し時間をおいて、もう一度『先行申込を送信する』を押してください。" :
+            response.status === 400 ? "送信内容に不備がありました。入力を確認して、もう一度送信してください。" :
+              "先行申込を送信できませんでした。入力内容は残っています。もう一度『先行申込を送信する』を押してください。");
         }
         console.error("Jin Phone application failed.", { status: response.status, error: data?.error });
         return;
@@ -200,7 +200,7 @@
       pay.hidden = !(data.paymentsEnabled && settings.pricingConfirmed);
       const paymentNote = document.getElementById("complete-payment-note");
       paymentNote.hidden = !pay.hidden;
-      if (settings.pricingConfirmed && pay.hidden) paymentNote.textContent = "お支払いの受付については、メールでご案内します。いまお支払いは必要ありません。";
+      if (settings.pricingConfirmed && pay.hidden) paymentNote.textContent = "お支払いの受付については、メールでご案内します。いま、お支払いは必要ありません。";
       if (!pay.hidden) {
         const selected = settings.plans.find(plan => plan.id === savedPlan);
         document.getElementById("payment-plan").textContent = `${planLabel(selected)} ※`;
@@ -218,8 +218,8 @@
       status.textContent = "";
     } catch (error) {
       console.error("Jin Phone application could not be completed.", error);
-      applicationError(error.name === "AbortError" ? "通信が時間切れになりました。入力はそのままです。もう一度『申し込みを送る』を押してください。" :
-        "通信できませんでした。入力はそのままです。接続を確認して、もう一度『申し込みを送る』を押してください。");
+      applicationError(error.name === "AbortError" ? "通信に時間がかかりすぎました。入力内容は残っています。もう一度『先行申込を送信する』を押してください。" :
+        "通信できませんでした。入力内容は残っています。接続を確認して、もう一度『先行申込を送信する』を押してください。");
     } finally { lockForm(false); }
   });
 

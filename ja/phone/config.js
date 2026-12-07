@@ -6,7 +6,7 @@ window.JIN_PHONE_CONFIG = {
   // { name: "Grok Bot", src: "/ja/phone/img/rec-grok-bot.mp4", poster: "/ja/phone/img/rec-grok-bot.webp", width: 720, height: 1296, label: "Grok Bot の実際の画面" }
   heroRecordings: [],
   plans: [
-    { id: "standard", name: "スタンダード", monthlyYenTaxIncluded: 0, includes: ["050 番号 1つ", "AI による発信と着信", "通話の文字起こしと履歴"], notes: [] }
+    { id: "standard", name: "スタンダード", monthlyYenTaxIncluded: 0, includes: ["050 番号ひとつ", "AI による発信と着信", "通話履歴と文字起こし"], notes: [] }
   ],
   campaign: {
     enabled: false,
@@ -93,9 +93,9 @@ window.JIN_PHONE_CONFIG = {
     const source = sectionSource || document.createElement("p");
     source.className = "phone-source";
     source.textContent = preview ?
-      "※ 仮料金はローカル検証専用です。番号・保存期間は Jin Phone の仕様です。" :
+      "※ 仮料金はローカル検証専用です。番号・保存期間は、Jin Phone の仕様によるものです。" :
       "※ 料金は Jin Phone の確定料金設定、番号・保存期間は製品仕様に基づきます。";
-    if (sectionSource) source.textContent += " 番号は 050 のみ、おひとりにひとつ。文字起こしは 30 日保存します。";
+    if (sectionSource) source.textContent += " 番号は 050 のみ、おひとりにひとつ。文字起こしは30日保存します。";
     if (!sectionSource) container.append(source);
   }
 
