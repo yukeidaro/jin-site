@@ -97,13 +97,13 @@
 .phone-page .phone-hero-card-face { position: relative; height: 100%; overflow: hidden; border-radius: inherit; background: var(--phone-art); color: var(--phone-ink); }
 .phone-page .phone-hero-card-content { position: absolute; inset: -16px 0; transform: skewY(6deg); }
 .phone-page .phone-hero-call { margin-top: 40px; }
-.phone-page .phone-hero-request .phone-hero-card-content { padding: 40px 16px 24px; }
+.phone-page .phone-hero-request .phone-hero-card-content { padding: 40px 16px 40px; display: flex; flex-direction: column; }
 .phone-page .phone-chat-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; border-bottom: 1px solid var(--phone-ink); padding-bottom: 16px; font-size: 14px; }
 .phone-page .phone-chat-header strong { font-weight: 800; }
 .phone-page .phone-chat-status { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
 .phone-page .phone-chat-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.phone-page .phone-chat-stage { position: relative; margin-top: 16px; }
-.phone-page .phone-hero-chat-slide { position: absolute; inset: 0 0 auto; display: grid; gap: 12px; font-size: 14px; line-height: 1.6; opacity: 0; }
+.phone-page .phone-chat-stage { position: relative; flex: 1; margin-top: 16px; }
+.phone-page .phone-hero-chat-slide { position: absolute; inset: 0; display: grid; align-content: center; text-align: center; gap: 12px; font-size: 14px; line-height: 1.6; opacity: 0; }
 .phone-page .phone-chat-user, .phone-page .phone-chat-assistant { width: fit-content; max-width: 100%; padding: 8px 12px; border-radius: 12px; }
 .phone-page .phone-chat-user { justify-self: end; background: var(--phone-ink); color: var(--phone-art); }
 .phone-page .phone-chat-assistant { justify-self: start; border: 1px solid var(--phone-ink); }
@@ -361,7 +361,7 @@
   .phone-page .phone-hero-cards { gap: 12px; padding-block: 10px 24px; }
   .phone-page .phone-hero-card { height: 290px; }
   .phone-page .phone-hero-call { margin-top: 20px; }
-  .phone-page .phone-hero-request .phone-hero-card-content { padding: 40px 12px 24px; }
+  .phone-page .phone-hero-request .phone-hero-card-content { padding: 40px 12px 40px; }
   .phone-page .phone-chat-header { padding-bottom: 12px; }
   .phone-page .phone-hero-chat-slide { font-size: 12px; }
   .phone-page .phone-chat-user, .phone-page .phone-chat-assistant { padding: 8px; }
