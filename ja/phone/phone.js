@@ -67,7 +67,7 @@
           }
         } catch (error) {
           console.error("Jin Phone checkout status could not be confirmed.", error);
-          setResult("お支払いを確認できませんでした", "お支払いが完了している場合は、あらためてメールでご案内します。", "error");
+          setResult("お支払いを確認できませんでした", "お支払いが完了している場合は、メールであらためてご案内します。", "error");
         } finally {
           clearTimeout(timeout);
           message.setAttribute("aria-busy", "false");

@@ -767,7 +767,7 @@ test("preview pricing and payments both gate checkout; local success opens the m
   assert.equal(f.get("plan-field").hidden, false);
   await f.get("phone-form").dispatch("submit");
   assert.equal(f.get("phone-pay").hidden, false);
-  assert.match(f.get("payment-plan").textContent, /スタンダード 月額 980円/);
+  assert.match(f.get("payment-plan").textContent, /スタンダード 月額980円/);
   assert.equal(f.get("payment-notice").hidden, false);
   assert.equal(f.get("payment-source").hidden, false);
   assert.match(f.get("payment-source").textContent, /仮料金/);
@@ -1430,7 +1430,7 @@ test("welcome verifies payment via the status API and handles unpaid, invalid, m
     assert.equal(f.document.title.includes("確認しました"), state === "paid");
     assert.equal(f.get("welcome-apply").hidden, state === "paid");
     if (state === "pending") assert.match(f.get("welcome-message").textContent, /確認が取れしだい、メール/);
-    if (state === "error") assert.match(f.get("welcome-message").textContent, /お支払いが完了している場合は、あらためてメールでご案内します/);
+    if (state === "error") assert.match(f.get("welcome-message").textContent, /お支払いが完了している場合は、メールであらためてご案内します/);
   }
 });
 
@@ -1452,5 +1452,5 @@ test("welcome mock states and status timeout never misreport a completed payment
   [...timeout.timers.values()].find(timer => timer.delay === 20000).work();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(timeout.get("welcome-message").dataset.state, "error");
-  assert.match(timeout.get("welcome-message").textContent, /完了している場合は、あらためてメール/);
+  assert.match(timeout.get("welcome-message").textContent, /完了している場合は、メールであらためて/);
 });

@@ -28,7 +28,7 @@
   if (Object.hasOwn(settings.aiTools, params.get("ai"))) choose("aiTool", params.get("ai"));
   document.getElementById("phone-prefill").hidden = !(from === "quiz" &&
     Object.hasOwn(settings.useCases, params.get("use")) && Object.hasOwn(settings.aiTools, params.get("ai")));
-  const planLabel = plan => `${plan.name} 月額 ${plan.monthlyYenTaxIncluded.toLocaleString("ja-JP")}円（税込）`;
+  const planLabel = plan => `${plan.name} 月額${plan.monthlyYenTaxIncluded.toLocaleString("ja-JP")}円（税込）`;
   if (settings.pricingConfirmed) {
     document.getElementById("plan-field").hidden = false;
     fields.plan.required = true;
@@ -207,7 +207,7 @@
         document.getElementById("payment-plan").hidden = false;
         document.getElementById("payment-notice").hidden = false;
         const source = document.getElementById("payment-source");
-        source.textContent = settings.preview ? "※ 仮料金はローカル検証専用です（実際の料金ではありません）。" : "※ 確定した料金です。";
+        source.textContent = settings.preview ? "※ 仮料金はローカル検証専用です（実際の料金ではありません）。" : "※ 料金は確定した金額です。";
         source.hidden = false;
       }
       const heading = document.getElementById("complete-heading");
