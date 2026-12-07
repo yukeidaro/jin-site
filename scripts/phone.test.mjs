@@ -304,8 +304,8 @@ test("hero name list starts with AI; static title, heading and accessible name s
   assert.ok(names.length > 1 && names.every(name => typeof name === "string" && name.trim()));
   assert.match(configSource, /heroAiNames/);
   const staticHeading = phoneHtml.match(/<h1\b[^>]*id="hero-heading"[^>]*>([\s\S]*?)<\/h1>/)[1];
-  assert.equal(staticHeading.replace(/<[^>]*>/g, ""), "予約の電話、AIにおまかせ。");
-  assert.equal(f.get("hero-heading").getAttribute("aria-label"), "予約の電話、AI におまかせ。");
+  assert.equal(staticHeading.replace(/<[^>]*>/g, ""), "AIに、電話番号を。");
+  assert.equal(f.get("hero-heading").getAttribute("aria-label"), "AI に、電話番号を。");
   assert.match(phoneHtml, /<title>Jin Phone \| AI に、あなたの電話番号を。<\/title>/);
   assert.match(phoneHtml, /対応する AI は提供開始前にご案内します。/);
   f.run(phoneSource);
@@ -383,7 +383,7 @@ test("the third headline line stays outside the fixed-height rotating line at on
   const line = f.document.querySelector(".phone-hero-keyword");
   const suffix = f.document.querySelector(".phone-hero-suffix");
   assert.equal(suffix.parentElement, f.get("hero-heading"));
-  assert.equal(suffix.textContent, "におまかせ。");
+  assert.equal(suffix.textContent, "に、電話番号を。");
   assert.equal(line.querySelector(".phone-hero-suffix"), null);
   const size = f.get("hero-heading").style.fontSize;
   for (const name of [...f.window.JIN_PHONE.heroAiNames.slice(1), "AI"]) {
@@ -395,7 +395,7 @@ test("the third headline line stays outside the fixed-height rotating line at on
     }
     assert.equal(word.textContent, name);
     assert.equal(f.get("hero-heading").style.fontSize, size);
-    assert.equal(suffix.textContent, "におまかせ。");
+    assert.equal(suffix.textContent, "に、電話番号を。");
     assert.equal(word.style["--phone-ai-scale"], undefined);
   }
   assert.match(phoneStyles, /\.phone-ai-slot\s*\{[^}]*justify-content: flex-start;/);

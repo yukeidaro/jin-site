@@ -2099,14 +2099,14 @@ const phoneClient = await text("ja/phone/phone.js");
 const phoneFormClient = await text("ja/phone/apply.js");
 const phoneHeroHeading = phoneHtml.match(/<h1\b[^>]*id="hero-heading"[^>]*>([\s\S]*?)<\/h1>/)?.[1] || "";
 check(/heroAiNames:\s*\[\s*"AI"/.test(phoneConfig) &&
-  phoneHeroHeading.replace(/<[^>]*>/g, "") === "予約の電話、AIにおまかせ。" &&
-  phoneHtml.includes('aria-label="予約の電話、AI におまかせ。"') &&
+  phoneHeroHeading.replace(/<[^>]*>/g, "") === "AIに、電話番号を。" &&
+  phoneHtml.includes('aria-label="AI に、電話番号を。"') &&
   phoneHeroHeading.includes("data-hero-ai-static") && !/aria-live/.test(phoneHeroHeading) &&
   phoneHtml.includes("対応する AI は提供開始前にご案内します。") &&
   phoneClient.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
   phoneClient.includes("nameIndex = 0;") && phoneClient.includes("renderHero();") &&
   /phone-hero-keyword\s*\{[^}]*height: 1\.3em;/.test(phoneStyles) &&
-  /<\/span><span class="phone-hero-suffix">におまかせ。<\/span>$/.test(phoneHeroHeading) &&
+  /<\/span><span class="phone-hero-suffix">に、電話番号を。<\/span>$/.test(phoneHeroHeading) &&
   phoneClient.includes("clearRotation();") &&
   phoneStyles.includes("@media (prefers-reduced-motion: no-preference)"),
   "Jin Phone must keep static and accessible AI hero copy, an editable AI-first name list, the support caveat and reduced-motion-safe rotation.");
