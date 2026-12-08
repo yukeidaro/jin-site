@@ -120,6 +120,9 @@
 .phone-page .phone-chat-assistant { justify-self: start; border: 1px solid var(--phone-ink); }
 .phone-page .phone-chat-confirm { display: block; margin-top: 8px; padding: 4px; border: 1px solid var(--accent); border-radius: 4px; font-size: 12px; }
 .phone-page .phone-hero-recordings { position: absolute; inset: -16px 0; transform: skewY(6deg); }
+/* A screen clip is shown as it is: while one is on screen the card stands straight, with no slant. */
+.phone-page .phone-hero-card:has(.phone-hero-recordings:not([hidden])) { transform: none; }
+.phone-page .phone-hero-card:has(.phone-hero-recordings:not([hidden])) .phone-hero-recordings { inset: 0; transform: none; }
 .phone-page .phone-hero-recording { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .phone-page .phone-hero-recording[data-active="true"], .phone-page .phone-hero-chat-slide[data-active="true"] { opacity: 1; }
 .phone-page .phone-recording-label { display: block; margin-bottom: 8px; }

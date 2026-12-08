@@ -428,6 +428,8 @@ test("one decorative slanted card has a static accessible description, with the 
   assert.equal((phoneHtml.match(/対応する AI アシスタントは提供開始前にご案内します。/g) || []).length, 1);
   assert.match(phoneStyles, /\.phone-hero-card\s*\{[^}]*border-radius: 28px;[^}]*transform: skewY\(-6deg\);/);
   assert.match(phoneStyles, /\.phone-hero-card-content\s*\{[^}]*transform: skewY\(6deg\);/);
+  // A screen clip is shown straight: the slant is removed while the recordings are on screen.
+  assert.match(phoneStyles, /\.phone-hero-card:has\(\.phone-hero-recordings:not\(\[hidden\]\)\)\s*\{\s*transform: none;/);
 });
 
 const heroRecordings = [
