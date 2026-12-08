@@ -659,7 +659,7 @@ for (const route of ["how-it-works", "security", "company", "privacy", "accessib
   ]);
 }
 
-for (const route of ["how-it-works", "security", "company"]) {
+for (const route of ["how-it-works", "security", "company", "privacy", "accessibility"]) {
   await updateGeneratedFile(path.join(root, "ja", route, "index.html"), [
     ["JSON_LD", document => renderPageJsonLd(data, document, "ja")]
   ]);
