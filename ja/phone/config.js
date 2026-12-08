@@ -17,7 +17,86 @@ window.JIN_PHONE_CONFIG = {
     period: null,
     conditions: ["先行申込に料金はかかりません。", "提供開始の時期は、決まりしだいメールでお知らせします。"]
   },
-  consentVersion: "phone-preorder-v1"
+  consentVersion: "phone-preorder-v1",
+  locale: "ja-JP",
+  basePath: "/ja/phone/",
+  useCases: {"reserve":"予約・変更・キャンセル","callback":"折り返しの電話","inquiry":"問い合わせ","undecided":"まだ決めていない"},
+  aiTools: {"claude":"Claude","chatgpt":"ChatGPT","gemini":"Gemini","other":"その他","none":"まだ使っていない"},
+  ui: {
+    "welcomeCanceledHeading": "お支払いは完了していません",
+    "welcomeCanceledMessage": "先行申込は受け付けました。\nお支払いの方法は、メールであらためてご案内します。",
+    "welcomeCanceledTitle": "お支払いは完了していません | Jin Phone",
+    "welcomePendingHeading": "お支払いを確認しています",
+    "welcomePendingMessage": "確認が取れしだい、メールでご案内します。",
+    "welcomeUnavailableHeading": "お手続き後のご案内",
+    "welcomeUnavailableMessage": "お支払いの手続きをした方へのご案内です。",
+    "welcomePaidHeading": "お支払いを確認しました",
+    "welcomePaidMessage": "お手続きありがとうございます。提供開始については、メールでご案内します。",
+    "welcomeErrorHeading": "お支払いを確認できませんでした",
+    "welcomeErrorMessage": "お支払いが完了している場合は、メールであらためてご案内します。",
+    "useRequired": "任せたい電話を選んでください。",
+    "aiRequired": "使っている AI を選んでください。",
+    "suggestReserve": "予約・変更・キャンセルの電話を、AI アシスタントに任せる使い方が合いそうです。",
+    "suggestCallback": "折り返しの電話を AI アシスタントが受けて、用件を文字起こしで残す使い方が合いそうです。",
+    "suggestInquiry": "窓口への問い合わせを、AI アシスタントに任せる使い方が合いそうです。",
+    "suggestUndecided": "まずは、電話でしかできない予約や、折り返しの電話を受ける場面から考えてみませんか。",
+    "suggestClaude": "Claude とつなぐ手順は、提供開始前にご案内します。",
+    "suggestKnownAi": "お使いの AI で使えるかどうかは、提供開始前にご案内します。",
+    "suggestOtherAi": "対応する AI アシスタントと設定の詳細は、提供開始前にご案内します。",
+    "quizResult": "結果",
+    "recordingCaption": "実際の画面の録画です。",
+    "nameRequired": "お名前を100字以内で入力してください。",
+    "emailRequired": "メールアドレスを正しく入力してください。",
+    "planRequired": "プランを選んでください。",
+    "noteTooLong": "ひとことは500字以内で入力してください。",
+    "consentRequired": "個人情報の取り扱いと案内メールの受信に同意してください。",
+    "nameInvalid": "お名前を入力し直してください。",
+    "useInvalid": "任せたい電話を選び直してください。",
+    "aiInvalid": "使っている AI を選び直してください。",
+    "consentInvalid": "同意内容を確認し、チェックを入れてください。",
+    "submitBusy": "送信しています…",
+    "submit": "先行申込を送信する",
+    "honeypotError": "送信できませんでした。お手数ですが、ページを再読み込みして、もう一度お試しください。",
+    "sending": "先行申込を送信しています。",
+    "fieldErrors": "入力内容を確認してください。修正のうえ、もう一度送信してください。",
+    "rateLimited": "ただいま混み合っています。少し時間をおいて、もう一度「先行申込を送信する」を押してください。",
+    "invalidPayload": "送信内容に不備がありました。入力を確認して、もう一度送信してください。",
+    "submitError": "先行申込を送信できませんでした。入力内容は残っています。もう一度「先行申込を送信する」を押してください。",
+    "paymentLater": "お支払いの受付については、メールでご案内します。いま、お支払いは必要ありません。",
+    "previewPaymentSource": "※ 仮料金はローカル検証専用です（実際の料金ではありません）。",
+    "confirmedPriceSource": "※ 料金は確定した金額です。",
+    "completeHeading": "先行申込を受け付けました",
+    "completeTitle": "先行申込を受け付けました | Jin Phone",
+    "timeoutError": "通信に時間がかかりすぎました。入力内容は残っています。もう一度「先行申込を送信する」を押してください。",
+    "networkError": "通信できませんでした。入力内容は残っています。接続を確認して、もう一度「先行申込を送信する」を押してください。",
+    "checkoutBusy": "お支払いページを準備しています。",
+    "checkoutError": "先行申込は受け付けました。お支払いの受付は準備中です。メールでご案内します。",
+    "previewCaption": "料金プレビュー（ローカル検証専用）",
+    "planCaption": "Jin Phone のプラン",
+    "monthly": "月額",
+    "currencyUnit": "円（税込）",
+    "priceMarker": "※",
+    "previewPriceSource": "※ 仮料金はローカル検証専用です。",
+    "aiName": "AI",
+    "planLabel": "{name} 月額{amount}円（税込）",
+    "titleReserve": [
+      "予約の電話を",
+      "任せる"
+    ],
+    "titleCallback": [
+      "折り返しを",
+      "AI が受ける"
+    ],
+    "titleInquiry": [
+      "問い合わせを",
+      "任せる"
+    ],
+    "titleUndecided": [
+      "電話を任せる",
+      "場面を探す"
+    ]
+  },
+  ...window.JIN_PHONE_CONFIG
 };
 
 (() => {
@@ -28,13 +107,12 @@ window.JIN_PHONE_CONFIG = {
   const config = window.JIN_PHONE_CONFIG;
   const plans = preview ? config.plans.map(plan => ({ ...plan, monthlyYenTaxIncluded: 980 })) : config.plans;
   const pricingConfirmed = preview || config.pricingConfirmed;
-  const useCases = { reserve: "予約・変更・キャンセル", callback: "折り返しの電話", inquiry: "問い合わせ", undecided: "まだ決めていない" };
-  const aiTools = { claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini", other: "その他", none: "まだ使っていない" };
+  const { useCases, aiTools, ui: text } = config;
   const sources = ["header", "hero", "sticky", "float", "quiz", "exit", "pricing", "final", "campaign",
     "scenes", "how", "features", "safety", "flow", "faq"];
 
   function applyUrl(from, selections = {}) {
-    const url = new URL("/ja/phone/apply/", location.origin);
+    const url = new URL(`${config.basePath}apply/`, location.origin);
     url.searchParams.set("from", sources.includes(from) ? from : "hero");
     for (const [key, choices] of [["use", useCases], ["ai", aiTools]]) {
       if (Object.hasOwn(choices, selections[key])) url.searchParams.set(key, selections[key]);
@@ -53,7 +131,7 @@ window.JIN_PHONE_CONFIG = {
     const table = document.createElement("table");
     table.className = "phone-plan-table";
     const caption = document.createElement("caption");
-    caption.textContent = preview ? "料金プレビュー（ローカル検証専用）" : "Jin Phone のプラン";
+    caption.textContent = preview ? text.previewCaption : text.planCaption;
     table.append(caption);
     for (const plan of plans) {
       const body = document.createElement("tbody");
@@ -65,13 +143,13 @@ window.JIN_PHONE_CONFIG = {
       const amount = document.createElement("p");
       amount.className = "phone-price";
       const monthly = document.createElement("span");
-      monthly.textContent = "月額";
+      monthly.textContent = text.monthly;
       const number = document.createElement("strong");
-      number.textContent = plan.monthlyYenTaxIncluded.toLocaleString("ja-JP");
+      number.textContent = plan.monthlyYenTaxIncluded.toLocaleString(config.locale);
       const unit = document.createElement("span");
-      unit.textContent = "円（税込）";
+      unit.textContent = text.currencyUnit;
       const marker = document.createElement("sup");
-      marker.textContent = "※";
+      marker.textContent = text.priceMarker;
       amount.append(monthly, number, unit, marker);
       const list = document.createElement("ul");
       plan.includes.forEach(item => {
@@ -93,8 +171,8 @@ window.JIN_PHONE_CONFIG = {
     const source = document.createElement("p");
     source.className = "phone-source";
     source.textContent = preview ?
-      "※ 仮料金はローカル検証専用です。" :
-      "※ 料金は確定した金額です。";
+      text.previewPriceSource :
+      text.confirmedPriceSource;
     container.append(source);
   }
 
@@ -105,7 +183,7 @@ window.JIN_PHONE_CONFIG = {
       const slot = container.querySelector(`[data-campaign-${key}]`);
       if (!slot) continue;
       const text = config.campaign[key] || "";
-      if (key === "title") {
+      if (key === "title" && config.locale === "ja-JP") {
         slot.replaceChildren(...text.split(/(?<=、)/u).filter(Boolean).map(text => {
           const phrase = document.createElement("span");
           phrase.className = "ja-phrase";
@@ -130,6 +208,7 @@ window.JIN_PHONE_CONFIG = {
   window.JIN_PHONE = {
     ...config, plans, pricingConfirmed, preview, mock,
     mockState: ["ok", "nopay", "error"].includes(params.get("mock")) ? params.get("mock") : "ok",
-    useCases, aiTools, sources, applyUrl, renderPricing, renderCampaign
+    useCases, aiTools, sources, applyUrl, renderPricing, renderCampaign,
+    format: (key, values) => text[key].replace(/\{(\w+)\}/g, (_, name) => values[name])
   };
 })();

@@ -72,10 +72,15 @@ function headingLines(source) {
     .replace(/&#(?:46|x2e);|&period;/gi, ".").replace(/&nbsp;|&#160;/gi, " ").trim());
 }
 
-const phoneMediaFiles = phoneRecordingFiles(await text("ja/phone/config.js"));
-check(JSON.stringify(phoneMediaFiles) === JSON.stringify(
-  phoneRecordingFiles(await readFile(path.join(root, "ja/phone/config.js"), "utf8"))),
-  "The deployed hero recording allowlist must match the source configuration.");
+const phoneMediaFiles = [...new Set((await Promise.all(
+  ["ja/phone/config.js", "phone/config.js"].map(async filename => {
+    const files = phoneRecordingFiles(await text(filename));
+    check(JSON.stringify(files) === JSON.stringify(
+      phoneRecordingFiles(await readFile(path.join(root, filename), "utf8"))),
+      `${filename} deployed hero recording allowlist must match the source configuration.`);
+    return files;
+  })
+)).flat())];
 const expectedFiles = [
   ".nojekyll",
   "6252d6a938298e86f40672b512227d4b.txt",
@@ -137,6 +142,9 @@ const expectedFiles = [
   "ja/phone/img/scene-inquiry.webp",
   "ja/phone/img/steps.webp",
   "phone/index.html",
+  "phone/apply/index.html",
+  "phone/welcome/index.html",
+  "phone/config.js",
   "ja/resources/ai-harness/index.html",
   "language.js",
   "how-it-works/index.html",
@@ -604,8 +612,8 @@ const sitemapPageUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match
 const sitemapUrls = [...sitemapPageUrls].sort();
 check(JSON.stringify(sitemapUrls) === JSON.stringify(
   [...pagePairs.flatMap(([route]) => [`https://jinai.md/${route}`, `https://jinai.md/ja/${route}`]),
-    "https://jinai.md/ja/phone/"].sort()),
-  "Sitemap must contain the twelve paired content URLs and only the Japanese Jin Phone landing page, without redirects or private application routes.");
+    "https://jinai.md/ja/phone/", "https://jinai.md/phone/"].sort()),
+  "Sitemap must contain the twelve paired content URLs and both Jin Phone landing pages, without redirects or private application routes.");
 const sitemapMaxLastmod = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 for (const [, entry] of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
   const url = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
@@ -1858,12 +1866,14 @@ for (const relativePath of customerFacingTextFiles) {
   check(!/Please enable JavaScript to request a demo here\.|デモのお申し込みには JavaScript を有効にしてください。/.test(readable),
     `${relativePath} contains a retired demo-only noscript fallback.`);
   check(!source.includes("JinAI"), `${relativePath} contains the obsolete JinAI spelling.`);
-  if (relativePath.startsWith("ja/")) {
+  if (relativePath.startsWith("ja/") && !["ja/phone/phone.js", "ja/phone/apply.js"].includes(relativePath)) {
     check(cjk.test(source), `${relativePath} must contain Japanese text.`);
   } else {
     const englishRoute = englishPages.find(([route]) => relativePath === `${route}index.html`)?.[0];
-    const allowedLink = englishRoute === undefined ? "" :
-      '<a href="/ja/" lang="ja" hreflang="ja" data-jin-lang="ja">日本語</a>';
+    const allowedLink = relativePath.startsWith("phone/") && relativePath.endsWith("index.html") ?
+      `<a href="/ja/${relativePath.replace(/index\.html$/, "")}" lang="ja" hreflang="ja">日本語</a>` :
+      englishRoute === undefined ? "" :
+        '<a href="/ja/" lang="ja" hreflang="ja" data-jin-lang="ja">日本語</a>';
     const withoutPageIndex = relativePath === "llms.txt" && exactLlmsPages ? source.replace(llmsPages, "") : source;
     const englishOnly = allowedLink ? withoutPageIndex.replace(allowedLink, "") : withoutPageIndex;
     check(!cjk.test(englishOnly), `${relativePath} contains CJK outside its Japanese footer language link or verified LLM page index.`);
@@ -1946,7 +1956,7 @@ check(Array.isArray(questions) && questions.length === content.direct_answers.le
     question.acceptedAnswer.text === content.direct_answers[index].answer),
   "Agent FAQPage questions and answers must match every direct_answers entry exactly, in order.");
 const japaneseSitemapUrls = sitemapUrls.filter(url => new URL(url).pathname.startsWith("/ja/"));
-const englishWebPageUrls = ["how-it-works", "security", "company", "privacy", "accessibility"]
+const englishWebPageUrls = ["how-it-works", "security", "company", "privacy", "accessibility", "phone"]
   .map(route => `https://jinai.md/${route}/`);
 // Only the Japanese Privacy and Accessibility pages still use hand-written WebPage JSON-LD.
 const generatedJapaneseWebPages = new Set([
@@ -1969,7 +1979,7 @@ for (const url of [...japaneseSitemapUrls, ...englishWebPageUrls]) {
     pages[0]["@context"] === "https://schema.org" && pages[0]["@id"] === `${url}#webpage` &&
     pages[0].url === url && pages[0].name === name && pages[0].inLanguage === language &&
     pages[0].isPartOf?.["@id"] === "https://jinai.md/#website" &&
-    pages[0].about?.["@id"] === (filename === "ja/phone/index.html" ?
+    pages[0].about?.["@id"] === (["ja/phone/index.html", "phone/index.html"].includes(filename) ?
       "https://jinai.md/ja/phone/#service" : `https://jinai.md/#${generatedPage ? "software" : "organization"}`) &&
     (filename !== "ja/index.html" || pages[0].about?.["@id"] === homeWebPage?.about?.["@id"]) &&
     pages[0].publisher?.["@id"] === "https://jinai.md/#organization",
@@ -2000,8 +2010,8 @@ for (const [relativePath, source] of htmlCache) {
     count(markup, /class="copy-email"/g) === components.length,
     `${relativePath} must pair every visible contact email with the exact selectable copy component and its language label.`);
   const footer = source.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] || "";
-  const footerCommunityLink = relativePath.startsWith("ja/phone/") ?
-    communityLink.replace("Discord</a>", 'Discord<span class="phone-visually-hidden">（新しいタブで開きます）</span></a>') : communityLink;
+  const footerCommunityLink = /^(?:ja\/)?phone\//.test(relativePath) ?
+    communityLink.replace("Discord</a>", `Discord<span class="phone-visually-hidden">${japanesePage ? "（新しいタブで開きます）" : " (opens in a new tab)"}</span></a>`) : communityLink;
   const communityHeading = relativePath.startsWith("ja/phone/") && relativePath !== "ja/phone/privacy/index.html" ?
     "コミュニティ" : japanesePage ? "つながる" : "Connect";
   const connect = `<div class="${relativePath === "agent/index.html" ? "shell " : ""}footer-column"><h2>${communityHeading}</h2>${footerCommunityLink}</div>`;
@@ -2100,7 +2110,9 @@ const phoneHtml = await text("ja/phone/index.html");
 const phoneApply = await text("ja/phone/apply/index.html");
 const phoneWelcome = await text("ja/phone/welcome/index.html");
 const phonePrivacy = await text("ja/phone/privacy/index.html");
-const phoneAlias = await text("phone/index.html");
+const englishPhone = await text("phone/index.html");
+const englishPhoneApply = await text("phone/apply/index.html");
+const englishPhoneWelcome = await text("phone/welcome/index.html");
 const phoneConfig = await text("ja/phone/config.js");
 const phoneStyles = await text("ja/phone/phone.css");
 const phoneClient = await text("ja/phone/phone.js");
@@ -2133,19 +2145,35 @@ const phonePages = [
   ["ja/phone/index.html", phoneHtml, false],
   ["ja/phone/apply/index.html", phoneApply, true],
   ["ja/phone/welcome/index.html", phoneWelcome, true],
-  ["ja/phone/privacy/index.html", phonePrivacy, true]
+  ["ja/phone/privacy/index.html", phonePrivacy, true],
+  ["phone/index.html", englishPhone, false],
+  ["phone/apply/index.html", englishPhoneApply, true],
+  ["phone/welcome/index.html", englishPhoneWelcome, true]
 ];
 for (const [filename, source, noindex] of phonePages) {
   const url = `https://jinai.md/${filename.replace(/index\.html$/, "")}`;
-  check(source.includes('<html lang="ja">') && count(source, /<h1\b/g) === 1 &&
+  const japanese = filename.startsWith("ja/");
+  const language = japanese ? "ja" : "en";
+  check(source.includes(`<html lang="${language}">`) && count(source, /<h1\b/g) === 1 &&
     /<main\b/.test(source) && source.includes(`<link rel="canonical" href="${url}">`) &&
-    count(source, /rel="canonical"/g) === 1 && !/\bhreflang=/.test(source),
-    `${filename} must be a Japanese-only, self-canonical product page with one H1 and a main landmark.`);
+    count(source, /rel="canonical"/g) === 1,
+    `${filename} must be a self-canonical product page with its correct language, one H1 and a main landmark.`);
+  if (filename !== "ja/phone/privacy/index.html") {
+    const route = filename.replace(/^ja\//, "").replace(/index\.html$/, "");
+    for (const [lang, prefix] of [["ja", "ja/"], ["en", ""], ["x-default", "ja/"]]) {
+      check(source.includes(`<link rel="alternate" hreflang="${lang}" href="https://jinai.md/${prefix}${route}">`),
+        `${filename} needs reciprocal Phone alternates with x-default=ja.`);
+    }
+    check(count(source, /<link rel="alternate" hreflang=/g) === 3 &&
+      source.match(/<footer\b[\s\S]*?<\/footer>/)?.[0].includes(
+        `<a href="/${japanese ? "" : "ja/"}${route}" lang="${japanese ? "en" : "ja"}" hreflang="${japanese ? "en" : "ja"}">${japanese ? "English" : "日本語"}</a>`),
+      `${filename} needs one matching footer language link and exactly three head alternates.`);
+  } else check(!/\bhreflang=/.test(source), "Phone privacy must remain Japanese-only.");
   check(noindex ? source.includes('<meta name="robots" content="noindex,follow">') :
     source.includes('<meta name="robots" content="index,follow,max-image-preview:large">'),
     `${filename} has incorrect indexing directives.`);
   check(!/<(?:script|link)\b[^>]*(?:src|href)=["'](?:https?:)?\/\/[^>]*(?:>|$)/i.test(
-    source.replace(/<link\b[^>]*rel="canonical"[^>]*>/g, "")),
+    source.replace(/<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/g, "")),
     `${filename} must not load external scripts, stylesheets or fonts.`);
   for (const [, attributes] of source.matchAll(/<img\b([^>]*)>/g)) {
     const src = attributes.match(/\bsrc="([^"]+)"/)?.[1] || "";
@@ -2155,16 +2183,17 @@ for (const [filename, source, noindex] of phonePages) {
     const alt = attributes.match(/\balt="([^"]+)"/)?.[1] || "";
     check(src === `/ja/phone/img/${name}` && dimensions &&
       attributes.includes(`width="${dimensions[0]}"`) && attributes.includes(`height="${dimensions[1]}"`) &&
-      cjk.test(alt),
-      `${filename} must use approved local images with intrinsic dimensions and descriptive Japanese alt text.`);
+      (japanese ? cjk.test(alt) : alt.trim() && !cjk.test(alt)),
+      `${filename} must use approved local images with intrinsic dimensions and descriptive alt text in its language.`);
     check(attributes.includes('loading="lazy"') && attributes.includes('decoding="async"'),
       `${filename} must lazy-load and asynchronously decode the illustrations.`);
   }
-  for (const stylesheet of ["base.css", "theme-en.css", "theme-ja.css", "ja/phone/phone.css"]) {
+  for (const stylesheet of ["base.css", "theme-en.css", ...(japanese ? ["theme-ja.css"] : []), "ja/phone/phone.css"]) {
     check(source.includes(`<link rel="stylesheet" href="/${stylesheet}">`),
       `${filename} must use the shared local styles and scoped Phone styles.`);
   }
-  check(source.includes("現在は提供開始前です") && /提供開始後/.test(source),
+  check(japanese ? source.includes("現在は提供開始前です") && /提供開始後/.test(source) :
+    source.includes("Not yet available.") && /after launch/i.test(source),
     `${filename} must not imply immediate availability or number issuance.`);
   if (/pricingConfirmed:\s*false/.test(phoneConfig)) {
     check(!/[円¥￥]/u.test(source),
@@ -2174,7 +2203,7 @@ for (const [filename, source, noindex] of phonePages) {
     `${filename} must not use banned marketing words.`);
   for (const landmark of ["header", "footer"]) {
     const section = source.match(new RegExp(`<${landmark}\\b[\\s\\S]*?<\\/${landmark}>`))?.[0] || "";
-    check(/<a class="brand" href="\/ja\/phone\/"[^>]*><img src="\/brand\/jin-mark-white\.svg"[^>]*>Jin Phone<\/a>/.test(section) &&
+    check(new RegExp(`<a class="brand" href="/${japanese ? "ja/" : ""}phone/"[^>]*><img src="/brand/jin-mark-white\\.svg"[^>]*>Jin Phone</a>`).test(section) &&
       !/class="phone-product"/.test(section),
       `${filename} ${landmark} must use only the Jin Phone brand, linked to its product page.`);
   }
@@ -2190,7 +2219,7 @@ check(/heroRecordings:\s*\[/.test(phoneConfig) &&
   phoneClient.includes('media.addEventListener("ended"') &&
   phoneClient.includes("syncRecordingPlayback();") &&
   phoneClient.includes("recordingFallback(") &&
-  phoneClient.includes("実際の画面の録画です。"),
+  phoneClient.includes("text.recordingCaption") && phoneConfig.includes("実際の画面の録画です。"),
   "Jin Phone must support local recordings, looping on ended, poster-only reduced motion, visibility pauses and a logged mock fallback.");
 for (const name of ["reserve", "callback", "inquiry"]) {
   const scene = phoneHtml.match(new RegExp(`<div class="phone-scene" id="scene-${name}"[\\s\\S]*?<\\/figure>`))?.[0] || "";
@@ -2302,12 +2331,34 @@ check(phoneFormClient.includes("crypto.randomUUID()") && phoneFormClient.include
   phoneConfig.includes('local && params.get("pricing") === "preview"') &&
   phoneConfig.includes('local && params.get("api") === "mock"'),
   "Jin Phone must retain its API contract, idempotent identifiers, timeout, trusted checkout host and local-only overrides.");
-check(!cjk.test(phoneAlias) && phoneAlias.includes('content="0;url=/ja/phone/"') &&
-  phoneAlias.includes("location.replace('/ja/phone/');") &&
-  phoneAlias.includes('<link rel="canonical" href="https://jinai.md/ja/phone/">') &&
-  phoneAlias.includes('<meta name="robots" content="noindex,follow">') &&
-  phoneAlias.includes('<a href="/ja/phone/">'),
-  "The Phone alias must be CJK-free, noindex and redirect only to the Japanese landing page with a fallback link.");
+const phoneSectionIds = source => [...source.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]);
+check(JSON.stringify(phoneSectionIds(englishPhone)) === JSON.stringify(phoneSectionIds(phoneHtml)) &&
+  !/http-equiv="refresh"|location\.replace/.test(englishPhone) &&
+  englishPhone.includes('aria-label="Give your AI a phone number."') &&
+  englishPhone.includes('<span class="phone-hero-suffix">a phone number.</span>') &&
+  englishPhone.includes("<title>Jin Phone | Give your AI a phone number.</title>") &&
+  count(englishPhone.match(/<main\b[\s\S]*?<\/main>/)?.[0] || "", /<a\b[^>]*data-cta=/g) === 4 &&
+  count(englishPhone, /data-quiz-open\b/g) === 2 &&
+  count(englishPhone, /<details\b/g) === 7 && !/<details\b[^>]*\bopen/.test(englishPhone),
+  "English Phone must be a real twin landing page with the same section order, fixed headline, four primary CTAs, click-only quiz and seven closed FAQs.");
+for (const source of [englishPhone, englishPhoneApply, englishPhoneWelcome]) {
+  check(!/ja-phrase/.test(source) &&
+    source.includes('href="/ja/phone/privacy/"') && source.includes(">Privacy (Japanese)") &&
+    source.includes('<script src="/phone/config.js" defer></script>\n<script src="/ja/phone/config.js" defer></script>') &&
+    source.includes(`<script src="/ja/phone/${source === englishPhoneApply ? "apply" : "phone"}.js" defer></script>`),
+    "English Phone must use English typography, Japanese privacy and the shared localized controllers.");
+  for (const [, attributes] of source.matchAll(/<a\b([^>]*\bdata-cta="[^"]+"[^>]*)>/g)) {
+    const from = attributes.match(/data-cta="([^"]+)"/)?.[1];
+    check(attributes.includes(`href="/phone/apply/?from=${from}"`),
+      `English Phone ${from} CTA must stay in English and retain attribution.`);
+  }
+}
+check(["phone/apply/", "phone/welcome/"].every(route =>
+  !sitemapPageUrls.some(url => new URL(url).pathname.endsWith(`/${route}`))) &&
+  /residents of Japan with a My Number card/.test(englishPhone.match(/class="phone-lead">([^<]+)/)?.[1] || "") &&
+  /residents of Japan with a My Number card/.test(englishPhone.match(/id="faq"[\s\S]*?<\/section>/)?.[0] || "") &&
+  englishPhone.includes("(Example, translated from Japanese.)"),
+  "English Phone must keep private routes out of the sitemap and explain eligibility and the translated call example.");
 
 if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);

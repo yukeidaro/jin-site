@@ -665,10 +665,12 @@ for (const route of ["how-it-works", "security", "company"]) {
   ]);
 }
 
-// Jin Phone is a Japanese-only product, separate from the Jin AI software entity.
-await updateGeneratedFile(path.join(root, "ja", "phone", "index.html"), [
-  ["JSON_LD", document => renderPageJsonLd(data, document, "ja", "https://jinai.md/ja/phone/#service")]
-]);
+// Both Phone pages describe the same service, separate from the Jin AI software entity.
+for (const [route, language] of [["ja/phone", "ja"], ["phone", "en"]]) {
+  await updateGeneratedFile(path.join(root, route, "index.html"), [
+    ["JSON_LD", document => renderPageJsonLd(data, document, language, "https://jinai.md/ja/phone/#service")]
+  ]);
+}
 
 await updateGeneratedFile(path.join(root, "agent", "index.html"), [
   ["JSON_LD", renderFaqJsonLd(data)],

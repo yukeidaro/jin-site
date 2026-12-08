@@ -1,6 +1,7 @@
 (() => {
   const settings = window.JIN_PHONE;
   if (!settings) throw new Error("Jin Phone configuration is missing.");
+  const text = settings.ui;
   document.querySelectorAll('a[data-cta]').forEach(link => {
     link.href = settings.applyUrl(link.dataset.cta);
   });
@@ -18,10 +19,10 @@
   if (document.getElementById("welcome-heading")) {
     const params = new URLSearchParams(location.search);
     if (params.get("canceled") === "1") {
-      document.getElementById("welcome-heading").textContent = "お支払いは完了していません";
-      document.getElementById("welcome-message").textContent = "先行申込は受け付けました。\nお支払いの方法は、メールであらためてご案内します。";
+      document.getElementById("welcome-heading").textContent = text.welcomeCanceledHeading;
+      document.getElementById("welcome-message").textContent = text.welcomeCanceledMessage;
       document.getElementById("welcome-apply").hidden = false;
-      document.title = "お支払いは完了していません | Jin Phone";
+      document.title = text.welcomeCanceledTitle;
     } else if (params.get("session_id")?.trim()) {
       async function checkPayment() {
         const message = document.getElementById("welcome-message");
@@ -33,7 +34,7 @@
           message.dataset.state = state;
           document.getElementById("welcome-apply").hidden = state === "paid";
         };
-        setResult("お支払いを確認しています", "確認が取れしだい、メールでご案内します。", "pending");
+        setResult(text.welcomePendingHeading, text.welcomePendingMessage, "pending");
         message.setAttribute("aria-busy", "true");
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 20000);
@@ -56,18 +57,18 @@
           }
           if (status === 400 || status === 404) {
             console.warn("Jin Phone checkout session could not be found.", { status });
-            setResult("お手続き後のご案内", "お支払いの手続きをした方へのご案内です。", "unavailable");
+            setResult(text.welcomeUnavailableHeading, text.welcomeUnavailableMessage, "unavailable");
           } else {
             if (status !== 200 || data?.ok !== true || typeof data.paid !== "boolean") {
               throw new Error(`Invalid phone-checkout-status response (${status}).`);
             }
             if (data.paid) {
-              setResult("お支払いを確認しました", "お手続きありがとうございます。提供開始については、メールでご案内します。", "paid");
+              setResult(text.welcomePaidHeading, text.welcomePaidMessage, "paid");
             }
           }
         } catch (error) {
           console.error("Jin Phone checkout status could not be confirmed.", error);
-          setResult("お支払いを確認できませんでした", "お支払いが完了している場合は、メールであらためてご案内します。", "error");
+          setResult(text.welcomeErrorHeading, text.welcomeErrorMessage, "error");
         } finally {
           clearTimeout(timeout);
           message.setAttribute("aria-busy", "false");
@@ -303,7 +304,7 @@
   });
   document.getElementById("quiz-next").addEventListener("click", () => {
     const choice = quizForm.querySelector('input[name="use"]:checked');
-    quizError(quizUse, choice ? "" : "任せたい電話を選んでください。");
+    quizError(quizUse, choice ? "" : text.useRequired);
     if (choice) quizStep(true);
     else quizUse.querySelector("input").focus();
   });
@@ -314,31 +315,31 @@
     const use = values.get("use");
     const ai = values.get("ai");
     if (!Object.hasOwn(settings.useCases, use) || !Object.hasOwn(settings.aiTools, ai)) {
-      quizError(quizUse, Object.hasOwn(settings.useCases, use) ? "" : "任せたい電話を選んでください。");
-      quizError(quizAi, Object.hasOwn(settings.aiTools, ai) ? "" : "使っている AI を選んでください。");
+      quizError(quizUse, Object.hasOwn(settings.useCases, use) ? "" : text.useRequired);
+      quizError(quizAi, Object.hasOwn(settings.aiTools, ai) ? "" : text.aiRequired);
       quizStep(!Object.hasOwn(settings.aiTools, ai) && Object.hasOwn(settings.useCases, use));
       const input = (quizAi.hidden ? quizUse : quizAi).querySelector("input");
       input.focus();
       return;
     }
     const suggestions = {
-      reserve: "予約・変更・キャンセルの電話を、AI アシスタントに任せる使い方が合いそうです。",
-      callback: "折り返しの電話を AI アシスタントが受けて、用件を文字起こしで残す使い方が合いそうです。",
-      inquiry: "窓口への問い合わせを、AI アシスタントに任せる使い方が合いそうです。",
-      undecided: "まずは、電話でしかできない予約や、折り返しの電話を受ける場面から考えてみませんか。"
+      reserve: text.suggestReserve,
+      callback: text.suggestCallback,
+      inquiry: text.suggestInquiry,
+      undecided: text.suggestUndecided
     };
-    const aiSuggestion = ai === "claude" ? "Claude とつなぐ手順は、提供開始前にご案内します。" :
-      ["chatgpt", "gemini"].includes(ai) ? "お使いの AI で使えるかどうかは、提供開始前にご案内します。" :
-        "対応する AI アシスタントと設定の詳細は、提供開始前にご案内します。";
+    const aiSuggestion = ai === "claude" ? text.suggestClaude :
+      ["chatgpt", "gemini"].includes(ai) ? text.suggestKnownAi :
+        text.suggestOtherAi;
     document.getElementById("quiz-suggestion").textContent = suggestions[use] + aiSuggestion;
-    const resultTitles = { reserve: ["予約の電話を", "任せる"], callback: ["折り返しを", "AI が受ける"], inquiry: ["問い合わせを", "任せる"], undecided: ["電話を任せる", "場面を探す"] };
+    const resultTitles = { reserve: text.titleReserve, callback: text.titleCallback, inquiry: text.titleInquiry, undecided: text.titleUndecided };
     document.getElementById("quiz-result-title").replaceChildren(...resultTitles[use].map(text => {
       const phrase = document.createElement("span");
-      phrase.className = "ja-phrase";
+      if (settings.locale === "ja-JP") phrase.className = "ja-phrase";
       phrase.textContent = text;
       return phrase;
     }));
-    document.getElementById("quiz-progress").textContent = "結果";
+    document.getElementById("quiz-progress").textContent = text.quizResult;
     document.getElementById("quiz-progress-bar").setAttribute("data-step", "2");
     document.getElementById("quiz-apply").href = settings.applyUrl("quiz", { use, ai });
     quizForm.hidden = true;
@@ -387,15 +388,15 @@
   if (!Array.isArray(names) || names[0] !== "AI" || names.some(name => typeof name !== "string" || !name.trim())) {
     throw new Error("Jin Phone heroAiNames must start with AI and contain nonempty names.");
   }
-  document.querySelector("[data-hero-ai-static]").textContent = "AI";
+  document.querySelector("[data-hero-ai-static]").textContent = text.aiName;
   slot.setAttribute("aria-hidden", "true");
   let nameIndex = 0;
   let conversationIndex = 0;
   let rotationTimer;
   let swapTimer;
   function renderHero() {
-    word.textContent = names[nameIndex];
-    chatName.textContent = names[nameIndex];
+    word.textContent = names[nameIndex] === "AI" ? text.aiName : names[nameIndex];
+    chatName.textContent = names[nameIndex] === "AI" ? text.aiName : names[nameIndex];
     heroVisual.dataset.nameIndex = nameIndex;
     heroVisual.dataset.conversationIndex = conversationIndex;
     conversations.forEach((conversation, index) => {
@@ -517,7 +518,7 @@
       recordingStage.hidden = false;
       recordingLabel.textContent = entry.label;
       recordingLabel.hidden = false;
-      heroCaption.textContent = "実際の画面の録画です。";
+      heroCaption.textContent = text.recordingCaption;
       heroVisual.dataset.mode = posterOnly ? "poster" : "recording";
       heroVisual.dataset.recordingIndex = index;
       clearTimeout(fadeTimer);

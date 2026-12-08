@@ -1,6 +1,7 @@
 (() => {
   const settings = window.JIN_PHONE;
   if (!settings) throw new Error("Jin Phone configuration is missing.");
+  const text = settings.ui;
   const form = document.getElementById("phone-form");
   const controls = [...form.querySelectorAll("input, select, textarea, button")];
   const status = document.getElementById("phone-status");
@@ -28,7 +29,7 @@
   if (Object.hasOwn(settings.aiTools, params.get("ai"))) choose("aiTool", params.get("ai"));
   document.getElementById("phone-prefill").hidden = !(from === "quiz" &&
     Object.hasOwn(settings.useCases, params.get("use")) && Object.hasOwn(settings.aiTools, params.get("ai")));
-  const planLabel = plan => `${plan.name} 月額${plan.monthlyYenTaxIncluded.toLocaleString("ja-JP")}円（税込）`;
+  const planLabel = plan => settings.format("planLabel", { name: plan.name, amount: plan.monthlyYenTaxIncluded.toLocaleString(settings.locale) });
   if (settings.pricingConfirmed) {
     document.getElementById("plan-field").hidden = false;
     fields.plan.required = true;
@@ -42,7 +43,7 @@
     const updatePlanSummary = () => {
       const selected = settings.plans.find(plan => plan.id === fields.plan.value);
       summary.hidden = !selected;
-      if (selected) summary.textContent = `${planLabel(selected)} ※`;
+      if (selected) summary.textContent = `${planLabel(selected)} ${text.priceMarker}`;
     };
     fields.plan.addEventListener("change", updatePlanSummary);
     updatePlanSummary();
@@ -81,13 +82,13 @@
   function validate(names, focus = true) {
     const data = values();
     const messages = {
-      name: data.name && data.name.length <= 100 ? "" : "お名前を100字以内で入力してください。",
-      email: data.email && data.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) ? "" : "メールアドレスを正しく入力してください。",
-      useCase: Object.hasOwn(settings.useCases, data.useCase) ? "" : "任せたい電話を選んでください。",
-      aiTool: Object.hasOwn(settings.aiTools, data.aiTool) ? "" : "使っている AI を選んでください。",
-      plan: !settings.pricingConfirmed || settings.plans.some(plan => plan.id === data.plan) ? "" : "プランを選んでください。",
-      note: Array.from(data.note).length <= 500 ? "" : "ひとことは500字以内で入力してください。",
-      consent: fields.consent.checked ? "" : "個人情報の取り扱いと案内メールの受信に同意してください。"
+      name: data.name && data.name.length <= 100 ? "" : text.nameRequired,
+      email: data.email && data.email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) ? "" : text.emailRequired,
+      useCase: Object.hasOwn(settings.useCases, data.useCase) ? "" : text.useRequired,
+      aiTool: Object.hasOwn(settings.aiTools, data.aiTool) ? "" : text.aiRequired,
+      plan: !settings.pricingConfirmed || settings.plans.some(plan => plan.id === data.plan) ? "" : text.planRequired,
+      note: Array.from(data.note).length <= 500 ? "" : text.noteTooLong,
+      consent: fields.consent.checked ? "" : text.consentRequired
     };
     names.forEach(name => fieldError(name, messages[name]));
     const invalid = names.find(name => messages[name]);
@@ -106,11 +107,11 @@
   submit.hidden = false;
 
   const serverErrors = {
-    invalid_name: ["name", "お名前を入力し直してください。"],
-    invalid_email: ["email", "メールアドレスを正しく入力してください。"],
-    invalid_use_case: ["useCase", "任せたい電話を選び直してください。"],
-    invalid_ai_tool: ["aiTool", "使っている AI を選び直してください。"],
-    invalid_consent: ["consent", "同意内容を確認し、チェックを入れてください。"]
+    invalid_name: ["name", text.nameInvalid],
+    invalid_email: ["email", text.emailRequired],
+    invalid_use_case: ["useCase", text.useInvalid],
+    invalid_ai_tool: ["aiTool", text.aiInvalid],
+    invalid_consent: ["consent", text.consentInvalid]
   };
   async function post(endpoint, payload) {
     const controller = new AbortController();
@@ -120,7 +121,7 @@
         if (settings.mockState === "error") return { status: 500, data: { ok: false, error: "storage_error" } };
         if (endpoint === "phone-checkout") {
           if (settings.mockState === "nopay") return { status: 503, data: { ok: false, error: "payments_not_configured" } };
-          return { status: 200, data: { ok: true, url: new URL("/ja/phone/welcome/?api=mock&mock=ok&session_id=mock_session", location.origin).href } };
+          return { status: 200, data: { ok: true, url: new URL(`${settings.basePath}welcome/?api=mock&mock=ok&session_id=mock_session`, location.origin).href } };
         }
         return {
           status: 200,
@@ -139,7 +140,7 @@
   function lockForm(locked) {
     sending = locked;
     controls.forEach(control => { control.disabled = locked; });
-    submitLabel.textContent = locked ? "送信しています…" : "先行申込を送信する";
+    submitLabel.textContent = locked ? text.submitBusy : text.submit;
     form.setAttribute("aria-busy", String(locked));
   }
   function applicationError(message, focus = true) {
@@ -154,7 +155,7 @@
     event.preventDefault();
     if (sending || applicationId) return;
     if (fields.website.value) {
-      applicationError("送信できませんでした。お手数ですが、ページを再読み込みして、もう一度お試しください。");
+      applicationError(text.honeypotError);
       return;
     }
     if (!validate(["name", "email", "useCase", "aiTool", "plan", "note", "consent"])) return;
@@ -166,7 +167,7 @@
     }
     lockForm(true);
     status.dataset.state = "sending";
-    status.textContent = "先行申込を送信しています。";
+    status.textContent = text.sending;
     try {
       const response = await post("phone-apply", { requestId, ...payload });
       const data = response.data;
@@ -177,11 +178,11 @@
           fieldError(name, message);
           lockForm(false);
           focusField(name);
-          applicationError("入力内容を確認してください。修正のうえ、もう一度送信してください。", false);
+          applicationError(text.fieldErrors, false);
         } else {
-          applicationError(response.status === 429 ? "ただいま混み合っています。少し時間をおいて、もう一度「先行申込を送信する」を押してください。" :
-            response.status === 400 ? "送信内容に不備がありました。入力を確認して、もう一度送信してください。" :
-              "先行申込を送信できませんでした。入力内容は残っています。もう一度「先行申込を送信する」を押してください。");
+          applicationError(response.status === 429 ? text.rateLimited :
+            response.status === 400 ? text.invalidPayload :
+              text.submitError);
         }
         console.error("Jin Phone application failed.", { status: response.status, error: data?.error });
         return;
@@ -200,26 +201,26 @@
       pay.hidden = !(data.paymentsEnabled && settings.pricingConfirmed);
       const paymentNote = document.getElementById("complete-payment-note");
       paymentNote.hidden = !pay.hidden;
-      if (settings.pricingConfirmed && pay.hidden) paymentNote.textContent = "お支払いの受付については、メールでご案内します。いま、お支払いは必要ありません。";
+      if (settings.pricingConfirmed && pay.hidden) paymentNote.textContent = text.paymentLater;
       if (!pay.hidden) {
         const selected = settings.plans.find(plan => plan.id === savedPlan);
-        document.getElementById("payment-plan").textContent = `${planLabel(selected)} ※`;
+        document.getElementById("payment-plan").textContent = `${planLabel(selected)} ${text.priceMarker}`;
         document.getElementById("payment-plan").hidden = false;
         document.getElementById("payment-notice").hidden = false;
         const source = document.getElementById("payment-source");
-        source.textContent = settings.preview ? "※ 仮料金はローカル検証専用です（実際の料金ではありません）。" : "※ 料金は確定した金額です。";
+        source.textContent = settings.preview ? text.previewPaymentSource : text.confirmedPriceSource;
         source.hidden = false;
       }
       const heading = document.getElementById("complete-heading");
-      heading.textContent = "先行申込を受け付けました";
-      document.title = "先行申込を受け付けました | Jin Phone";
+      heading.textContent = text.completeHeading;
+      document.title = text.completeTitle;
       heading.focus();
       heading.scrollIntoView({ block: "start" });
       status.textContent = "";
     } catch (error) {
       console.error("Jin Phone application could not be completed.", error);
-      applicationError(error.name === "AbortError" ? "通信に時間がかかりすぎました。入力内容は残っています。もう一度「先行申込を送信する」を押してください。" :
-        "通信できませんでした。入力内容は残っています。接続を確認して、もう一度「先行申込を送信する」を押してください。");
+      applicationError(error.name === "AbortError" ? text.timeoutError :
+        text.networkError);
     } finally { lockForm(false); }
   });
 
@@ -228,7 +229,7 @@
     paying = true;
     pay.disabled = true;
     paymentStatus.dataset.state = "sending";
-    paymentStatus.textContent = "お支払いページを準備しています。";
+    paymentStatus.textContent = text.checkoutBusy;
     try {
       const response = await post("phone-checkout", { applicationId, requestId, plan: savedPlan });
       if (response.status !== 200 || response.data?.ok !== true || typeof response.data.url !== "string") {
@@ -236,13 +237,13 @@
       }
       const url = new URL(response.data.url);
       const stripe = url.protocol === "https:" && url.hostname === "checkout.stripe.com" && !url.port && !url.username && !url.password;
-      const mockWelcome = settings.mock && url.origin === location.origin && url.pathname === "/ja/phone/welcome/";
+      const mockWelcome = settings.mock && url.origin === location.origin && url.pathname === `${settings.basePath}welcome/`;
       if (!stripe && !mockWelcome) throw new Error("Untrusted checkout URL.");
       location.assign(url.href);
     } catch (error) {
       console.error("Jin Phone checkout could not be opened.", error);
       paymentStatus.dataset.state = "error";
-      paymentStatus.textContent = "先行申込は受け付けました。お支払いの受付は準備中です。メールでご案内します。";
+      paymentStatus.textContent = text.checkoutError;
       paymentStatus.focus();
       paymentStatus.scrollIntoView({ block: "center" });
     } finally {

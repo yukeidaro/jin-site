@@ -10,6 +10,10 @@ const [configSource, applySource, phoneSource, applyHtml, phoneHtml, welcomeHtml
     "ja/phone/index.html", "ja/phone/welcome/index.html", "ja/phone/phone.css",
     "ja/phone/privacy/index.html"].map(file => readFile(new URL(file, root), "utf8"))
 );
+const [englishConfigSource, englishApplyHtml, englishPhoneHtml, englishWelcomeHtml] = await Promise.all(
+  ["phone/config.js", "phone/apply/index.html", "phone/index.html", "phone/welcome/index.html"]
+    .map(file => readFile(new URL(file, root), "utf8"))
+);
 
 // A small DOM fixture runs the shipped controllers against their actual HTML.
 // It does not measure browser layout or replace a visual browser check.
@@ -201,7 +205,10 @@ function documentFixture(html) {
 
 function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false, observers = false, recordings } = {}) {
   const document = documentFixture(html);
-  if (html === phoneHtml) {
+  const english = html.includes('<html lang="en">');
+  const landing = [phoneHtml, englishPhoneHtml].includes(html);
+  const welcome = [welcomeHtml, englishWelcomeHtml].includes(html);
+  if (landing) {
     document.getElementById("hero-heading").baseFontSize = width < 600 ? 32 : 48;
     // Fixtures must distinguish offscreen section links from the hero action.
     document.getElementById("main").querySelectorAll("a[data-cta]").forEach(link => {
@@ -214,7 +221,7 @@ function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetc
     document.getElementById("final-cta").rect = { top: 5000, bottom: 6000 };
     document.querySelector("footer").rect = { top: 7000, bottom: 8000 };
   }
-  const route = html === phoneHtml ? "ja/phone/" : html === welcomeHtml ? "ja/phone/welcome/" : "ja/phone/apply/";
+  const route = `${english ? "" : "ja/"}phone/${landing ? "" : welcome ? "welcome/" : "apply/"}`;
   const location = new URL(`http://${host}/${route}${query}`);
   const destinations = [];
   location.assign = url => destinations.push(url);
@@ -273,6 +280,8 @@ function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetc
       return fetchImpl(url, options);
     }
   });
+  if (english) vm.runInContext(confirmed ?
+    englishConfigSource.replace('"pricingConfirmed": false', '"pricingConfirmed": true') : englishConfigSource, context);
   vm.runInContext(confirmed ? configSource.replace("pricingConfirmed: false", "pricingConfirmed: true") : configSource, context);
   if (recordings) window.JIN_PHONE.heroRecordings = recordings;
   const run = source => vm.runInContext(source, context);
@@ -1453,4 +1462,237 @@ test("welcome mock states and status timeout never misreport a completed payment
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(timeout.get("welcome-message").dataset.state, "error");
   assert.match(timeout.get("welcome-message").textContent, /完了している場合は、メールであらためて/);
+});
+
+test("English Phone pages are language-linked twins using shared assets and Japanese privacy", () => {
+  for (const [japanese, english, route] of [
+    [phoneHtml, englishPhoneHtml, ""], [applyHtml, englishApplyHtml, "apply/"],
+    [welcomeHtml, englishWelcomeHtml, "welcome/"]
+  ]) {
+    const ja = documentFixture(japanese);
+    const en = documentFixture(english);
+    assert.deepEqual(en.querySelectorAll("section[id]").map(section => section.id),
+      ja.querySelectorAll("section[id]").map(section => section.id));
+    assert.deepEqual(en.querySelectorAll("img").map(image => image.getAttribute("src")),
+      ja.querySelectorAll("img").map(image => image.getAttribute("src")));
+    assert.deepEqual(en.querySelectorAll("[name]").map(field => [field.getAttribute("name"), field.getAttribute("value")]),
+      ja.querySelectorAll("[name]").map(field => [field.getAttribute("name"), field.getAttribute("value")]));
+    for (const document of [ja, en]) {
+      for (const [language, prefix] of [["ja", "/ja/phone/"], ["en", "/phone/"], ["x-default", "/ja/phone/"]]) {
+        assert.equal(document.querySelector(`link[hreflang="${language}"]`).getAttribute("href"),
+          `https://jinai.md${prefix}${route}`);
+      }
+    }
+    assert.equal(en.querySelector('link[rel="canonical"]').getAttribute("href"), `https://jinai.md/phone/${route}`);
+    assert.ok(ja.querySelector("footer").querySelector(`a[href="/phone/${route}"][lang="en"]`));
+    const languageLink = `<a href="/ja/phone/${route}" lang="ja" hreflang="ja">日本語</a>`;
+    assert.ok(english.includes(languageLink));
+    assert.doesNotMatch(english.replace(languageLink, ""), /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
+    assert.doesNotMatch(english, /ja-phrase|http-equiv="refresh"|location\.replace/);
+    assert.match(english, /href="\/ja\/phone\/phone\.css"/);
+    assert.match(english, /src="\/phone\/config\.js"[^>]*><\/script>\s*<script src="\/ja\/phone\/config\.js"/);
+    assert.equal(en.querySelector('a[href="/ja/phone/privacy/"]').textContent.startsWith("Privacy (Japanese)"), true);
+  }
+});
+
+test("English hero translates only the initial name and retains synchronized rotation and reduced motion", async () => {
+  const f = fixture({ html: englishPhoneHtml });
+  f.run(phoneSource);
+  const word = f.document.querySelector("[data-hero-ai-name]");
+  assert.equal(word.textContent, "your AI");
+  assert.equal(f.get("hero-heading").getAttribute("aria-label"), "Give your AI a phone number.");
+  assert.equal(f.document.querySelector("[data-hero-ai-static]").textContent, "your AI");
+  const japanese = fixture();
+  assert.deepEqual(Array.from(f.window.JIN_PHONE.heroAiNames), Array.from(japanese.window.JIN_PHONE.heroAiNames));
+  for (let tick = 1; tick <= f.window.JIN_PHONE.heroAiNames.length; tick++) {
+    for (const delay of [2220, 180]) {
+      const [id, timer] = [...f.timers].find(([, timer]) => timer.delay === delay);
+      f.timers.delete(id);
+      timer.work();
+    }
+    const expected = f.window.JIN_PHONE.heroAiNames[tick % f.window.JIN_PHONE.heroAiNames.length];
+    assert.equal(word.textContent, expected === "AI" ? "your AI" : expected);
+    assert.equal(f.document.querySelector("[data-hero-chat-name]").textContent, word.textContent);
+    assert.equal(Number(f.document.querySelector("[data-hero-visual]").dataset.conversationIndex), tick % 3);
+    assert.equal(f.document.querySelector(".phone-hero-suffix").textContent, "a phone number.");
+  }
+  f.media.matches = true;
+  await f.document.dispatch("change");
+  assert.equal(word.textContent, "your AI");
+  assert.equal([...f.timers.values()].some(timer => [2220, 180].includes(timer.delay)), false);
+});
+
+test("English quiz validates both steps and forwards every choice to the English application", async () => {
+  for (const [use, ai] of [["reserve", "claude"], ["callback", "chatgpt"], ["inquiry", "gemini"],
+    ["undecided", "other"], ["undecided", "none"]]) {
+    const f = fixture({ html: englishPhoneHtml, width: 375 });
+    f.run(phoneSource);
+    quizTrigger(f).focus();
+    await quizTrigger(f).dispatch("click");
+    await f.get("quiz-start").dispatch("click");
+    await f.get("quiz-next").dispatch("click");
+    assert.equal(f.get("quiz-error").textContent, "Choose the kind of call you want help with.");
+    const form = f.get("quiz-form");
+    form.querySelector(`input[name="use"][value="${use}"]`).checked = true;
+    await f.get("quiz-next").dispatch("click");
+    await form.dispatch("submit");
+    assert.equal(f.get("quiz-ai-error").textContent, "Choose the AI you use.");
+    form.querySelector(`input[name="ai"][value="${ai}"]`).checked = true;
+    await form.dispatch("submit");
+    assert.equal(f.get("quiz-result").hidden, false);
+    assert.equal(f.get("quiz-progress").textContent, "Result");
+    assert.equal(f.get("quiz-result-title").querySelectorAll(".ja-phrase").length, 0);
+    assert.doesNotMatch(f.get("quiz-result").textContent, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|undefined/u);
+    assert.match(f.get("quiz-suggestion").textContent, /before launch/);
+    const url = new URL(f.get("quiz-apply").href, f.location);
+    assert.equal(url.pathname, "/phone/apply/");
+    assert.deepEqual([...url.searchParams], [["from", "quiz"], ["use", use], ["ai", ai]]);
+    const application = fixture({ html: englishApplyHtml, query: url.search });
+    application.run(applySource);
+    assert.equal(fieldValue(application, "useCase"), use);
+    assert.equal(fieldValue(application, "aiTool"), ai);
+    assert.equal(application.get("phone-prefill").hidden, false);
+    await f.get("phone-quiz").dispatch("cancel");
+    assert.equal(f.document.activeElement, quizTrigger(f));
+    await f.document.dispatch("mouseout", { relatedTarget: null, clientY: 0 });
+    assert.notEqual(f.get("phone-exit").open, true);
+  }
+});
+
+test("English application validates in English and retains the exact payload and retry identifiers", async () => {
+  let success = false;
+  const f = fixture({ html: englishApplyHtml, query: "?from=how",
+    fetch: () => response(success ? 200 : 500, success ? application : { ok: false, error: "storage_error" }) });
+  f.run(applySource);
+  await f.get("phone-form").dispatch("submit");
+  assert.equal(f.get("name-error").textContent, "Enter your name using no more than 100 characters.");
+  fill(f, { name: "Test Applicant", note: "A question" });
+  await f.get("phone-form").dispatch("submit");
+  const requestId = f.requests[0].payload.requestId;
+  assert.equal(f.get("phone-status").textContent, f.window.JIN_PHONE.ui.submitError);
+  assert.equal(f.get("phone-submit-label").textContent, "Submit pre-order");
+  await f.get("phone-form").dispatch("submit");
+  assert.equal(f.requests[1].payload.requestId, requestId);
+  f.get("note").value = "Another question";
+  success = true;
+  await f.get("phone-form").dispatch("submit");
+  assert.notEqual(f.requests[2].payload.requestId, requestId);
+  assert.deepEqual(f.requests[0].payload, {
+    requestId, name: "Test Applicant", email: "phone+test@example.com", useCase: "reserve",
+    aiTool: "claude", plan: null, note: "A question", consentVersion: "phone-preorder-v1", from: "how", website: ""
+  });
+  assert.match(f.requests[0].url, /\/phone-apply$/);
+  assert.equal(f.get("phone-complete").hidden, false);
+  assert.equal(f.get("complete-heading").textContent, "Pre-order received");
+  assert.equal(f.document.title, "Pre-order received | Jin Phone");
+  assert.equal(f.get("phone-pay").hidden, true);
+  assert.equal(f.get("complete-email").textContent, "phone+test@example.com");
+  assert.equal(f.document.activeElement, f.get("complete-heading"));
+});
+
+test("English validation, server rejection, honeypot and timeouts never fall back to Japanese", async () => {
+  for (const [field, value, message] of [
+    ["email", "invalid", "emailRequired"], ["note", "x".repeat(501), "noteTooLong"],
+    ["useCase", "", "useRequired"], ["aiTool", "", "aiRequired"], ["consent", false, "consentRequired"]
+  ]) {
+    const f = fixture({ html: englishApplyHtml, query: "?api=mock" });
+    f.run(applySource);
+    fill(f, { name: "Test Applicant", ...(field === "consent" ? {} : { [field]: value }) });
+    if (field === "consent") f.get("consent").checked = false;
+    await f.get("phone-form").dispatch("submit");
+    assert.equal(f.get(`${field}-error`).textContent, f.window.JIN_PHONE.ui[message]);
+    assert.doesNotMatch(f.get(`${field}-error`).textContent, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
+  }
+  for (const [status, error, message] of [
+    [400, "invalid_name", "nameInvalid"], [400, "invalid_email", "emailRequired"],
+    [400, "invalid_use_case", "useInvalid"], [400, "invalid_ai_tool", "aiInvalid"],
+    [400, "invalid_consent", "consentInvalid"], [429, "busy", "rateLimited"]
+  ]) {
+    const f = fixture({ html: englishApplyHtml, fetch: () => response(status, { ok: false, error }) });
+    f.run(applySource);
+    fill(f, { name: "Test Applicant" });
+    await f.get("phone-form").dispatch("submit");
+    const visibleError = error === "busy" ? f.get("phone-status") :
+      f.get(`${{ invalid_name: "name", invalid_email: "email", invalid_use_case: "useCase",
+        invalid_ai_tool: "aiTool", invalid_consent: "consent" }[error]}-error`);
+    assert.equal(visibleError.textContent, f.window.JIN_PHONE.ui[message]);
+  }
+  const bot = fixture({ html: englishApplyHtml });
+  bot.run(applySource);
+  bot.get("website").value = "bot";
+  await bot.get("phone-form").dispatch("submit");
+  assert.equal(bot.get("phone-status").textContent, bot.window.JIN_PHONE.ui.honeypotError);
+  assert.equal(bot.requests.length, 0);
+  const timed = fixture({ html: englishApplyHtml,
+    fetch: (_, options) => new Promise((resolve, reject) => {
+      options.signal.addEventListener("abort", () => reject(Object.assign(new Error("Timeout"), { name: "AbortError" })));
+    }) });
+  timed.run(applySource);
+  fill(timed, { name: "Test Applicant" });
+  const pending = timed.get("phone-form").dispatch("submit");
+  assert.equal(timed.get("phone-submit-label").textContent, "Sending...");
+  [...timed.timers.values()].find(timer => timer.delay === 20000).work();
+  await pending;
+  assert.equal(timed.get("phone-status").textContent, timed.window.JIN_PHONE.ui.timeoutError);
+  assert.equal(timed.get("email").value, "phone+test@example.com");
+  assert.equal(timed.get("phone-submit").disabled, false);
+});
+
+test("English local pricing and mock checkout stay localized and cannot run on production", async () => {
+  for (const host of ["localhost", "127.0.0.1", "jinai.md", "localhost.example.com"]) {
+    const f = fixture({ html: englishApplyHtml, host, query: "?pricing=preview&api=mock&mock=ok" });
+    f.run(applySource);
+    const local = ["localhost", "127.0.0.1"].includes(host);
+    assert.equal(f.window.JIN_PHONE.preview, local);
+    assert.equal(f.window.JIN_PHONE.mock, local);
+    assert.equal(f.get("plan-field").hidden, !local);
+    if (!local) {
+      assert.equal(f.get("phone-pricing").textContent, "");
+      assert.equal(f.window.JIN_PHONE.applyUrl("hero"), "/phone/apply/?from=hero");
+      continue;
+    }
+    assert.match(f.get("phone-pricing").textContent, /Pricing preview \(local testing only\)/);
+    assert.doesNotMatch(f.get("phone-pricing").textContent, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
+    fill(f, { name: "Test Applicant" });
+    await f.get("phone-form").dispatch("submit");
+    assert.equal(f.get("phone-pay").hidden, false);
+    assert.match(f.get("payment-plan").textContent, /Standard 980 JPY per month, tax included/);
+    await f.get("phone-pay").dispatch("click");
+    assert.equal(new URL(f.destinations[0]).pathname, "/phone/welcome/");
+    assert.equal(f.requests.length, 0);
+  }
+});
+
+test("English welcome localizes every payment state without changing the status API request", async () => {
+  const canceled = fixture({ html: englishWelcomeHtml, query: "?canceled=1&session_id=cs_test" });
+  canceled.run(phoneSource);
+  assert.equal(canceled.get("welcome-heading").textContent, "Payment not completed");
+  assert.equal(canceled.requests.length, 0);
+  for (const [status, data, state] of [
+    [200, { ok: true, paid: true }, "paid"], [200, { ok: true, paid: false }, "pending"],
+    [404, { ok: false }, "unavailable"], [200, { ok: true, paid: "true" }, "error"], [500, { ok: false }, "error"]
+  ]) {
+    const f = fixture({ html: englishWelcomeHtml, host: "jinai.md",
+      query: "?session_id=cs_test&api=mock&mock=ok", fetch: () => response(status, data) });
+    f.run(phoneSource);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.get("welcome-message").dataset.state, state);
+    assert.deepEqual(f.requests[0].payload, { sessionId: "cs_test" });
+    assert.match(f.requests[0].url, /\/phone-checkout-status$/);
+    assert.doesNotMatch(f.get("welcome-heading").textContent + f.get("welcome-message").textContent,
+      /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|undefined/u);
+    assert.equal(f.get("welcome-apply").hidden, state === "paid");
+  }
+});
+
+test("English recordings localize the caption and restore the English mock on failure", async () => {
+  const f = fixture({ html: englishPhoneHtml, recordings: heroRecordings.map(entry => ({ ...entry, label: `${entry.name} recording` })) });
+  f.run(phoneSource);
+  const first = f.document.querySelector("video");
+  await first.dispatch("loadeddata");
+  assert.equal(f.document.querySelector("[data-hero-caption]").textContent, "Recorded from the actual screen.");
+  await first.dispatch("error");
+  assert.equal(f.document.querySelector("[data-hero-mock]").hidden, false);
+  assert.match(f.document.querySelector("[data-hero-caption]").textContent, /Illustrative screen/);
+  assert.ok(f.logs.some(entry => String(entry[0]).includes("could not be loaded")));
 });

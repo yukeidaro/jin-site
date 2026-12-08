@@ -35,6 +35,7 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 - [プライバシーポリシー | Jin AI](https://jinai.md/ja/privacy/): jinai.md でお預かりする情報と、その使い方について。
 - [アクセシビリティ | Jin AI](https://jinai.md/ja/accessibility/): jinai.md のアクセシビリティの目標と、問題を見つけたときのご連絡先。
 - [Jin Phone | AI に、電話番号を。](https://jinai.md/ja/phone/): あなたの AI アシスタントが、かわりに電話をかけたり受けたりします。マイナンバーカードで本人確認を行う、個人向けの Jin Phone。現在は提供開始前です。無料の先行申込を受け付けています。
+- [Jin Phone | Give your AI a phone number.](https://jinai.md/phone/): Give your AI a phone number to make and answer calls for you. For residents of Japan with a My Number card. Not yet available. Pre-order for free.
 
 ## Direct answers
 

@@ -40,6 +40,9 @@
 .phone-page h1, .phone-page h2, .phone-page h3 { color: inherit; font-family: var(--font-sans); font-weight: 800; word-break: keep-all; text-wrap: balance; overflow-wrap: anywhere; }
 .phone-page h2 { font-size: 32px; line-height: 1.45; text-align: left; }
 .phone-page h3 { font-size: 20px; line-height: 1.5; }
+:lang(en).phone-page :is(h1, h2, h3) { word-break: normal; }
+:lang(en).phone-page [data-hero-chat-name] { display: inline-block; }
+:lang(en).phone-page [data-hero-chat-name]::first-letter { text-transform: uppercase; }
 .phone-page .ja-phrase { display: inline-block; max-width: 100%; white-space: normal; }
 .phone-page a:not(.btn):hover, .phone-page a:not(.btn):focus-visible { color: var(--accent-strong); }
 .phone-page :focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 4px; }

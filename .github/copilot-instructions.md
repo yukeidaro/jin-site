@@ -77,10 +77,13 @@ Several agent sessions (Claude Code, Copilot CLI) work on this repo at the same 
 
 ## Jin Phone pages (Yu, 2026-12-06)
 
-`/ja/phone/`, its application, welcome and privacy pages, and the English-only `/phone/`
-redirect follow `.copilot-runs/jin-phone/BRIEF.md`. Only these product pages
+`/ja/phone/`, its application, welcome and privacy pages follow
+`.copilot-runs/jin-phone/BRIEF.md`. The English landing page `/phone/` and its
+application and welcome pages follow `.copilot-runs/jin-phone/en-brief.md`
+(Yu, 2026-12-08), superseding the former Japanese-only and redirect rules.
+Only these product pages
 override the no-pricing, B2B-audience, bilingual-pair and fixed black/orange
-rules: Jin Phone is for individuals and is Japanese-only. No stock photos
+rules: Jin Phone is for individuals. No stock photos
 anywhere; the hero supports real screen recordings only, with the existing HTML
 chat mock while recordings are unavailable.
 Round 10 (`.copilot-runs/jin-phone/review-r10.md`) and its final
@@ -123,7 +126,7 @@ bands, yellow, full orange fields,
 white-on-orange blocks, light section backgrounds or white shadowed cards.
 Scope variables and styles to `.phone-page` in `ja/phone/phone.css`.
 Header and footer brand use `/brand/jin-mark-white.svg` + **Jin Phone** only,
-linked to `/ja/phone/`, without a Jin AI wordmark, divider or duplicate product
+linked to the current language's Phone landing page, without a Jin AI wordmark, divider or duplicate product
 label. Decorative page/social brand names use Jin Phone. Body/UI do not use
 Jin AI, except the plain footer product-list link and preserved legal/operator
 information in the privacy main text, which must not be reworded. Keep the
@@ -164,7 +167,7 @@ or brightness filter. Use the actual sampled top-left file pixel as the scoped
 background: steps/chat `#FDF2EA`, all scenes `#F8F3E9`. Do not assume all textured
 corner pixels are identical. All three scene panels share size/position and
 hidden scenes do not affect layout. Final CTA, quiz and exit dialogs have no image.
-Use descriptive Japanese alt text; lazy-load and async-decode the illustrations.
+Use descriptive alt text in the page language; lazy-load and async-decode the illustrations.
 Publish the four illustrations and only the video/poster files in heroRecordings.
 Remove unused `hero.webp` / `hero-800.webp` and their allowlist entries.
 Keep the
@@ -207,9 +210,30 @@ advance application fact with words instead. Do not add reviewer items marked
 要Yu判断 unless review-r7.md explicitly approves the style change.
 Local pricing previews and mock APIs must work only on localhost or 127.0.0.1.
 Keep application and welcome pages noindex and out of the sitemap. CJK remains
-restricted to `/ja/` (apart from the existing verified LLM Pages index exception).
+restricted to `/ja/` (apart from English footer language links and the existing
+verified LLM Pages index exception).
 Retain the number-source, accessibility, writing and selectable-email rules.
 Record checks and copy awaiting review in `.copilot-runs/jin-phone/build-report.md`.
+
+English Phone pages reuse `/ja/phone/phone.css`, `phone.js`, `apply.js` and
+the illustrations. `/phone/config.js` holds English strings and the same
+configuration shape; it loads before `/ja/phone/config.js`, whose shared
+bootstrap retains the supplied English configuration. Keep API field names,
+choice values, consent version, attribution and idempotency identical.
+Privacy is not translated: link to `/ja/phone/privacy/` as **Privacy (Japanese)**.
+Landing, application and welcome pairs are self-canonical with reciprocal
+`ja`, `en`, and `x-default=ja` alternates and matching footer language links.
+The only Japanese text allowed on English Phone pages is that **日本語** link.
+Keep the Japanese visible copy and DOM unchanged apart from the footer link.
+English has no `.ja-phrase` spans. Its headline is **Give [name]** followed by
+the fixed **a phone number.**, with accessible name
+**Give your AI a phone number.** Map the owner's initial AI name to "your AI"
+for English display without changing the owner-edited names. Keep the
+width-follows-word slot and stable second line at 375px.
+State Japan residency and a My Number card near the top and in the FAQ;
+do not invent a call-language promise. Campaigns stay off, pricing stays
+unconfirmed, and the service stays explicitly before launch in both languages.
+For the English brief task, do not commit, push or use `gh`, and do not kill processes.
 
 Hero names are edited only in
 `heroAiNames` in `config.js`, starting with AI; they do not promise launch support.
