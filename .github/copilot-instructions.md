@@ -75,6 +75,182 @@ Several agent sessions (Claude Code, Copilot CLI) work on this repo at the same 
 - After the PR merges, remove it: `git worktree remove .claude/worktrees/<task>`.
 - Do not use bare `git stash`; the stash is shared by every worktree.
 
+## Jin Phone pages (Yu, 2026-12-06)
+
+`/ja/phone/`, its application, welcome and privacy pages follow
+`.copilot-runs/jin-phone/BRIEF.md`. The English landing page `/phone/` and its
+application and welcome pages follow `.copilot-runs/jin-phone/en-brief.md`
+(Yu, 2026-12-08), superseding the former Japanese-only and redirect rules.
+Only these product pages
+override the no-pricing, B2B-audience, bilingual-pair and fixed black/orange
+rules: Jin Phone is for individuals. No stock photos
+anywhere; the hero supports real screen recordings only, with the existing HTML
+chat mock while recordings are unavailable.
+Round 10 (`.copilot-runs/jin-phone/review-r10.md`) and its final
+"Implementation decisions from the session lead" supersede Round 9 where they
+differ; preserve the core sections, application/quiz funnel and Round 8 motion.
+Round 12 (`.copilot-runs/jin-phone/review-r12.md`) supersedes the brand,
+alignment and image-panel rules below where they differ from earlier reviews.
+Round 14 (`.copilot-runs/jin-phone/review-r14.md`) supersedes earlier hero rules.
+Keep the current two headline lines (rotating name / に、電話番号を。), the fixed
+second line and one 2.4s controller for the name and three example chat scenarios.
+Use ONE portrait slanted card, 300x540px on desktop, horizontally centred in the
+right column and vertically centred against the left copy; 240x432px on mobile,
+centred below the CTA block. Keep 28px corners, skewY(-6deg) / inner skewY(6deg)
+and one full-color orange slab 14px below. No second card or example number plate.
+Remove the two stock photos, CREDITS.txt, preload and photo slideshow.
+`heroRecordings: []` in `config.js` is the recording source. Entry shape:
+`{ name: "Grok Bot", src: "/ja/phone/img/rec-grok-bot.mp4", poster: "/ja/phone/img/rec-grok-bot.webp", width: 720, height: 1296, label: "Grok Bot の実際の画面" }`.
+Only same-origin /ja/phone/img/ mp4/webm and local image posters are allowed.
+Build derives its recording allowlist from config; validation must fail on drift,
+invalid paths or extra/missing deployed files. Render muted, playsinline,
+autoplay video with preload="metadata", poster, no controls, upright cover fit.
+Cross-fade to the next entry on ended and loop. Pause in hidden tabs and offscreen
+using IntersectionObserver; reduced motion creates only the first poster, no
+video/autoplay. Loading failure logs an error and restores the synchronized mock.
+With recordings, show the current label and "実際の画面の録画です。" below the card;
+otherwise retain the exact existing image/support caveat and HTML chat.
+The decorative region stays aria-hidden, with one static hidden description.
+Mobile mock retains its header and two bubbles. Preserve the dark illustrations
+and their motion layers, the owner's heroAiNames and campaign.enabled: false.
+Use gothic sans headings, buttons and large numbers at weight 800. Base black
+`#0A0A0B` for every section, raised surfaces and inputs `#161618`,
+hairlines `#2C2C30`, text `#F4F2EE`, muted `#A9A49C`. One orange accent:
+filled CTAs `#E0703F` with bold `#111` text, hover `#C95F31`; orange is only for
+filled buttons, the rotating name, key tile/three-step numerals, the active tab
+underline, link hover and focus rings, plus the hero card slab, status dot and
+confirmation-chip outline. Selected radio chips use an orange border
+but white text. All h2 text is white; eyebrows, speaker labels, FAQ marks and the
+application timeline's 14px numbers/"current" labels are muted. No alternating
+bands, yellow, full orange fields,
+white-on-orange blocks, light section backgrounds or white shadowed cards.
+Scope variables and styles to `.phone-page` in `ja/phone/phone.css`.
+Header and footer brand use `/brand/jin-mark-white.svg` + **Jin Phone** only,
+linked to the current language's Phone landing page, without a Jin AI wordmark, divider or duplicate product
+label. Decorative page/social brand names use Jin Phone. Body/UI do not use
+Jin AI, except the plain footer product-list link and preserved legal/operator
+information in the privacy main text, which must not be reworded. Keep the
+Company link and selectable contact email. Footer, dialogs, sticky bar,
+apply, welcome and privacy share the dark system. Form fields are dark with
+light text, readable placeholders and orange focus rings. Measure/report AA
+body contrast and 3:1 large-bold contrast for every text/background pair.
+Separate sections by spacing and necessary hairlines, with 80 to 96px
+desktop and 56 to 64px mobile padding on an 8px spacing scale. Use the same
+container/left edge for section headings, text, list/table outer boxes and
+buttons, including the comparison CTA and quiz introduction; only the final
+CTA closing block is centred. Paragraph width is about 36em. Hero/scenes use
+equal columns with a 48px gap, text left and visual right, vertically
+centred against each other; section h2 is above both. At 1280px, container edges
+are 112..1168 and scene panels fill 664..1168 (504px); at 375px scene panels fill
+20..355 (335px). The single hero card is centred within that column. Preserve
+intentional internal columns/table cells, conversation bubbles and the horizontal
+campaign button. Hero actions and its caveat belong
+to the left text block. Timeline numbers and the current marker share one line
+so all five labels have the same baseline.
+Each viewport has one focal point and aims for at most two button-like shapes.
+No card shadows, double borders, repeated pill labels or Q/A circles. Plain
+muted section labels, white headings, underlined text tabs, three plain
+number tiles (a clean two-column grid or single-column list on mobile),
+three numbered step items, hairline tables/FAQ and two-column
+safety and decision lists. Conversation bubbles appear only in the call example
+and the decorative hero chat.
+Keep pill CTAs and arrows; only hero/final are large, middle CTAs medium.
+No Mincho, vertical text, CSS gradients, glows, emoji or external fonts/assets.
+Keep the three original `scene-*.webp` illustrations (960x717), and
+`steps.webp` (1800x764) once as a wide strip
+above three equal step columns on desktop (its objects align with those columns),
+and above three stacked steps on mobile. Show the whole artwork with intrinsic
+dimensions, width 100%, height auto and `object-fit: contain`, inside the page
+width. Scene panels are fixed 4:3; steps retains 1800:764. These panels have 20px
+radius, hidden overflow, only a 1px inner rgba(255,255,255,.06) border, no shadow
+or brightness filter. Use the actual sampled top-left file pixel as the scoped
+background: steps/chat `#FDF2EA`, all scenes `#F8F3E9`. Do not assume all textured
+corner pixels are identical. All three scene panels share size/position and
+hidden scenes do not affect layout. Final CTA, quiz and exit dialogs have no image.
+Use descriptive alt text in the page language; lazy-load and async-decode the illustrations.
+Publish the four illustrations and only the video/poster files in heroRecordings.
+Remove unused `hero.webp` / `hero-800.webp` and their allowlist entries.
+Keep the
+single-column transcript with request above, result below and a compact failure
+example. Hero contains only the plain advance-application label, rotating
+two-line headline, one supporting sentence, primary CTA, short payment/
+verification line, text quiz link and single recording-ready card. Keep the
+prelaunch caveat in the left copy and the single image/support caveat below the
+card. No badges or offer boxes. The chat mock and real screen recordings retain
+their original colors; stock photos and number plates are not light windows.
+Use exactly four in-page primary application CTAs: hero, the single campaign
+band under the hero, after the comparison table (retain `from=how`), and final.
+Keep `data-cta`/`from` attribution; context lines only when informative. The
+campaign remains disabled in config. When enabled it is a slim dark raised band,
+one short white text line including "free", one medium button, no ribbons.
+Remove the second band and the pricing-section CTA.
+Remove the floating quiz card entirely, including its automatic timer/scroll
+logic and tests. Preserve the click-only two-question quiz with exactly two
+entries: the hero text link alongside its note, and the "still deciding" section.
+Desktop exit dialogs show at most once per seven days and not after quiz exposure.
+At 960px and above, show the header CTA and no bottom sticky bar. Below 960px,
+hide the header CTA and show the one-row sticky after the hero until the footer,
+except while an in-page application CTA is visible or a dialog is open.
+FAQ starts with all seven answers closed. The final CTA is centered, has no
+image, and is at most 400px wide. Application is one screen with
+four required fields, radio choice chips, consent and submit. Preserve field
+names, validation, honeypot, requestId idempotency, API, mock switches and done view.
+Preserve privacy content. No external assets or web fonts.
+Use at most one footnote per section, with "Jin Phone の仕様です" once on the page
+in application information; tiles and comparison reference it with aria-describedby.
+Keep hero, scene and conversation example notes. Ordinals need no source.
+Do not alter existing pages
+or add links from them without Yu's review.
+
+Jin Phone is before launch; advance applications are open. Identity verification
+and number issuance are guided in order after launch, never immediately.
+Keep `pricingConfirmed: false` and display no amounts until Yu confirms prices.
+This also forbids campaign "0 yen" amounts; emphasize the existing free
+advance application fact with words instead. Do not add reviewer items marked
+要Yu判断 unless review-r7.md explicitly approves the style change.
+Local pricing previews and mock APIs must work only on localhost or 127.0.0.1.
+Keep application and welcome pages noindex and out of the sitemap. CJK remains
+restricted to `/ja/` (apart from English footer language links and the existing
+verified LLM Pages index exception).
+Retain the number-source, accessibility, writing and selectable-email rules.
+Record checks and copy awaiting review in `.copilot-runs/jin-phone/build-report.md`.
+
+English Phone pages reuse `/ja/phone/phone.css`, `phone.js`, `apply.js` and
+the illustrations. `/phone/config.js` holds English strings and the same
+configuration shape; it loads before `/ja/phone/config.js`, whose shared
+bootstrap retains the supplied English configuration. Keep API field names,
+choice values, consent version, attribution and idempotency identical.
+Privacy is not translated: link to `/ja/phone/privacy/` as **Privacy (Japanese)**.
+Landing, application and welcome pairs are self-canonical with reciprocal
+`ja`, `en`, and `x-default=ja` alternates and matching footer language links.
+The only Japanese text allowed on English Phone pages is that **日本語** link.
+Keep the Japanese visible copy and DOM unchanged apart from the footer link.
+English has no `.ja-phrase` spans. Its headline is **Give [name]** followed by
+the fixed **a phone number.**, with accessible name
+**Give your AI a phone number.** Map the owner's initial AI name to "your AI"
+for English display without changing the owner-edited names. Keep the
+width-follows-word slot and stable second line at 375px.
+State Japan residency and a My Number card near the top and in the FAQ;
+do not invent a call-language promise. Campaigns stay off, pricing stays
+unconfirmed, and the service stays explicitly before launch in both languages.
+For the English brief task, do not commit, push or use `gh`, and do not kill processes.
+
+Hero names are edited only in
+`heroAiNames` in `config.js`, starting with AI; they do not promise launch support.
+Keep the static title/h1 and accessible name with AI. The name is alone in a
+fixed-height 1.3em line, left-aligned; the suffix is its own block, with an identical
+bounding box for every name. Both lines use one size (48px desktop, 32px phones);
+do not resize per name. Pause all hero rotation in hidden tabs and reset to
+AI / first conversation, and the first recording's poster if configured, under
+reduced motion. Limit each viewport to seven type sizes, none below 12px. The supporting
+line stays static. Names after AI are free-form; preserve the owner's list and
+fit its longest name at 375px without overflow or changing the h1/other content's
+height. Use only local opacity/
+transform motion, progressive one-time reveals, stable counters and no libraries.
+Keep entrance, count-up, tab cross-fade, conversation reveal and name rotation;
+remove pulsing/nudging CTA and floating illustration loops. Reduced motion shows everything
+immediately; unsupported observers and no JS must not hide reading content.
+
 ## Before you finish
 
 Run and report the result of:

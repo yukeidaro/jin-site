@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pre-order | Jin Phone</title>
+<meta name="description" content="Pre-order Jin Phone for free. Tell us which calls you want help with and how to reach you. Identity verification and number issuance follow after launch.">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://jinai.md/phone/apply/">
+<link rel="alternate" hreflang="ja" href="https://jinai.md/ja/phone/apply/">
+<link rel="alternate" hreflang="en" href="https://jinai.md/phone/apply/">
+<link rel="alternate" hreflang="x-default" href="https://jinai.md/ja/phone/apply/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/theme-en.css">
+<link rel="stylesheet" href="/ja/phone/phone.css">
+<script src="/copy.js" defer></script>
+<script src="/phone/config.js" defer></script>
+<script src="/ja/phone/config.js" defer></script>
+<script src="/ja/phone/apply.js" defer></script>
+</head>
+<body class="phone-page">
+<a class="phone-skip" href="#main">Skip to content</a>
+<header class="phone-header">
+  <div class="wrap phone-nav">
+    <a class="brand" href="/phone/"><img src="/brand/jin-mark-white.svg" width="24" height="24" alt="">Jin Phone</a>
+    <a class="phone-back" href="/phone/"><span aria-hidden="true">←</span> Back to Jin Phone</a>
+  </div>
+</header>
+<main id="main" class="phone-form-main wrap">
+  <p class="phone-eyebrow">Jin Phone</p>
+  <h1 id="complete-heading" tabindex="-1">Pre-order for free</h1>
+  <div id="application-intro">
+    <p class="phone-form-intro">Tell us which calls you want help with and how to reach you.</p>
+    <p class="phone-form-short-note">Not yet available. Identity verification and number issuance take place after launch. No payment is needed. We do not ask for your phone number, address or date of birth here.</p>
+    <p class="phone-form-short-note" id="phone-plan-summary" hidden></p>
+    <p class="phone-form-prefill" id="phone-prefill" hidden>Your quiz choices are filled in. You can change them.</p>
+  </div>
+  <div class="phone-form-layout">
+  <div>
+  <form id="phone-form" novalidate>
+    <fieldset class="phone-contact-fields">
+      <legend>Where to send updates</legend>
+      <div class="phone-field"><label for="name">Name (required)</label><input id="name" name="name" autocomplete="name" maxlength="100" required aria-describedby="name-error"><p class="phone-error" id="name-error" aria-live="polite"></p></div>
+      <div class="phone-field"><label for="email">Email address (required)</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-error"><p class="phone-error" id="email-error" aria-live="polite"></p></div>
+    </fieldset>
+    <fieldset class="phone-field" id="useCase-group" aria-describedby="useCase-error">
+      <legend>Calls you want help with (required)</legend>
+      <div class="phone-choice-chips"><label><input id="useCase" type="radio" name="useCase" value="reserve" required aria-describedby="useCase-error"><span>Bookings, changes and cancellations</span></label><label><input type="radio" name="useCase" value="callback" aria-describedby="useCase-error"><span>Return calls</span></label><label><input type="radio" name="useCase" value="inquiry" aria-describedby="useCase-error"><span>Questions</span></label><label><input type="radio" name="useCase" value="undecided" aria-describedby="useCase-error"><span>Not sure yet</span></label></div>
+      <p class="phone-error" id="useCase-error" aria-live="polite"></p>
+    </fieldset>
+    <fieldset class="phone-field" id="aiTool-group" aria-describedby="aiTool-help aiTool-error">
+      <legend>AI you use (required)</legend>
+      <div class="phone-choice-chips"><label><input id="aiTool" type="radio" name="aiTool" value="claude" required aria-describedby="aiTool-help aiTool-error"><span>Claude</span></label><label><input type="radio" name="aiTool" value="chatgpt" aria-describedby="aiTool-help aiTool-error"><span>ChatGPT</span></label><label><input type="radio" name="aiTool" value="gemini" aria-describedby="aiTool-help aiTool-error"><span>Gemini</span></label><label><input type="radio" name="aiTool" value="other" aria-describedby="aiTool-help aiTool-error"><span>Other</span></label><label><input type="radio" name="aiTool" value="none" aria-describedby="aiTool-help aiTool-error"><span>Not using AI yet</span></label></div>
+      <p class="phone-note" id="aiTool-help">Choose the AI you use now. We will confirm whether it is supported before launch.</p>
+      <p class="phone-error" id="aiTool-error" aria-live="polite"></p>
+    </fieldset>
+      <div class="phone-field" id="plan-field" hidden><label for="plan">Plan (required)</label><select id="plan" name="plan" aria-describedby="plan-error"></select><p class="phone-error" id="plan-error" aria-live="polite"></p></div>
+    <details class="phone-optional-note"><summary>Add a note (optional)</summary>
+      <div class="phone-field"><label for="note">Note (optional)</label><textarea id="note" name="note" rows="4" maxlength="500" aria-describedby="note-help note-error"></textarea><p class="phone-note" id="note-help">Do not include identity documents or personal information about anyone you might call.</p><p class="phone-error" id="note-error" aria-live="polite"></p></div>
+    </details>
+      <p class="phone-note">We use your name and email address to send Jin Phone updates, manage pre-orders and improve the service.</p>
+      <div class="phone-field"><label class="phone-consent" for="consent"><input id="consent" name="consent" type="checkbox" required aria-describedby="consent-error"><span>I agree to <a href="/ja/phone/privacy/" target="_blank" rel="noopener">Privacy (Japanese)<span class="phone-visually-hidden"> (opens in a new tab)</span></a> and agree to receive emails about the Jin Phone launch.</span></label><p class="phone-error" id="consent-error" aria-live="polite"></p></div>
+      <p class="phone-status" id="phone-status" role="status" aria-live="polite" tabindex="-1"></p>
+      <div class="phone-actions"><button class="btn btn-p btn-xl" type="submit" id="phone-submit" hidden><span id="phone-submit-label">Submit pre-order</span> <span aria-hidden="true">→</span></button></div>
+    <div class="phone-honeypot" aria-hidden="true"><label for="website">Website (leave blank)</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+  </form>
+  <section class="phone-complete" id="phone-complete" aria-labelledby="complete-heading" hidden>
+    <p>Updates will be sent to: <strong id="complete-email"></strong></p>
+    <ol class="phone-application-flow phone-complete-flow" aria-label="What happens next"><li><em>Done</em><strong>Pre-order</strong><span>Received</span></li><li aria-current="step"><em>Next</em><strong>Email update</strong><span>We will email you when launch is ready</span></li><li><strong>ID verification</strong><span>Instructions after launch</span></li><li><strong>Number issued</strong><span>Issued after ID verification</span></li><li><strong>Start using</strong><span>Connect a supported AI assistant</span></li></ol>
+    <p id="complete-payment-note">We will email you when pricing is set. No payment is needed now.</p>
+    <p id="payment-plan" hidden></p>
+    <button class="btn btn-p btn-xl" type="button" id="phone-pay" hidden>Continue to payment</button>
+    <p class="phone-note" id="payment-notice" hidden>Payment takes place on Stripe's checkout page.</p>
+    <p class="phone-source" id="payment-source" hidden></p>
+    <p id="payment-status" class="phone-status" role="status" aria-live="polite" tabindex="-1"></p>
+    <div class="phone-actions"><a class="btn btn-p btn-xl" href="/phone/">Back to Jin Phone</a><a class="btn phone-secondary" href="/phone/#how">See how it works</a></div>
+  </section>
+  <noscript><p class="phone-status">JavaScript is required to submit this form. Enable it before applying. Contact: <span class="email-contact"><span class="email-address">hello@jinai.md</span> <button type="button" class="copy-email" data-copy="hello@jinai.md">Copy</button></span></p><a class="phone-text-link" href="/phone/">Back to Jin Phone</a></noscript>
+  </div>
+  <aside class="phone-form-summary" aria-labelledby="phone-summary-heading"><p class="phone-eyebrow">After you pre-order</p><h2 id="phone-summary-heading">What we will email you</h2><ul><li>Launch updates</li><li>Pricing and terms of use</li><li>Steps for ID verification and number issuance after launch</li></ul><p class="phone-note">You can pre-order even if you have not picked a use case. Pre-ordering is free.</p><a class="btn phone-secondary" href="/phone/#application-flow">See what happens next</a></aside>
+  </div>
+  <div class="phone-form-notice" id="application-notice"><div id="phone-pricing"></div></div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="footer-main">
+      <a class="brand" href="/phone/"><img src="/brand/jin-mark-white.svg" width="24" height="24" alt="">Jin Phone</a>
+      <div class="footer-column"><h2>Product</h2><a href="/phone/">Jin Phone</a></div>
+      <div class="footer-column"><h2>Legal</h2><a href="/ja/phone/privacy/">Privacy (Japanese)</a><a href="/privacy/">Website privacy</a><a href="/accessibility/">Accessibility</a></div>
+      <div class="footer-column phone-footer-contact"><h2>Company</h2><a href="/company/">About us</a><span class="email-contact"><span class="email-address">hello@jinai.md</span> <button type="button" class="copy-email" data-copy="hello@jinai.md">Copy</button></span></div>
+      <div class="footer-column"><h2>Connect</h2><a href="https://discord.gg/C5m4jGgKXD" target="_blank" rel="noopener">Discord<span class="phone-visually-hidden"> (opens in a new tab)</span></a></div>
+    </div>
+    <div class="footer-bottom"><p>Jin Phone is a service for individuals.</p><a href="/ja/phone/apply/" lang="ja" hreflang="ja">日本語</a><span>&copy; 2026 Jin Phone</span></div>
+  </div>
+</footer>
+</body>
+</html>

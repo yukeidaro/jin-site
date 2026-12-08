@@ -388,7 +388,7 @@ ${JSON.stringify({
 </script>`;
 }
 
-function renderPageJsonLd(source, document, language) {
+function renderPageJsonLd(source, document, language, about = `${source.canonical_url}#software`) {
   assert(["en", "ja"].includes(language), "WebPage JSON-LD needs a supported page language.");
   const url = document.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
   const title = document.match(/<title>([^<]+)<\/title>/)?.[1];
@@ -406,7 +406,7 @@ ${JSON.stringify({
     description,
     inLanguage: language,
     isPartOf: { "@id": `${source.canonical_url}#website` },
-    about: { "@id": `${source.canonical_url}#software` },
+    about: { "@id": about },
     publisher: { "@id": `${source.canonical_url}#organization` }
   }, null, 2).replaceAll("<", "\\u003c")}
 </script>`;
@@ -662,6 +662,13 @@ for (const route of ["how-it-works", "security", "company", "privacy", "accessib
 for (const route of ["how-it-works", "security", "company", "privacy", "accessibility"]) {
   await updateGeneratedFile(path.join(root, "ja", route, "index.html"), [
     ["JSON_LD", document => renderPageJsonLd(data, document, "ja")]
+  ]);
+}
+
+// Both Phone pages describe the same service, separate from the Jin AI software entity.
+for (const [route, language] of [["ja/phone", "ja"], ["phone", "en"]]) {
+  await updateGeneratedFile(path.join(root, route, "index.html"), [
+    ["JSON_LD", document => renderPageJsonLd(data, document, language, "https://jinai.md/ja/phone/#service")]
   ]);
 }
 
