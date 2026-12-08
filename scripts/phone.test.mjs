@@ -572,49 +572,21 @@ test("recording allowlists derive exactly from config and reject nonlocal or inv
   assert.throws(() => phoneRecordingFiles(source(null)), /heroRecordings must be a list/);
 });
 
-test("reveals and numeric tiles run once, keep final specifications and settle when motion is reduced", async () => {
+test("reveals run once and settle when motion is reduced", async () => {
   const f = fixture({ html: phoneHtml, observers: true });
   f.run(phoneSource);
   const observer = f.observed.find(observer => [...observer.targets].some(target => target.dataset.phoneReveal === "pending"));
   assert.ok(observer);
-  const tiles = [...observer.targets].filter(target => target.parentElement.classList.contains("phone-number-tiles"));
-  assert.equal(tiles.length, 3);
-  const originals = tiles.map(tile => tile.querySelector(".phone-counter")?.textContent);
-  observer.callback(tiles.map(target => ({ target, isIntersecting: true })));
-  assert.ok(tiles.every(tile => tile.dataset.phoneReveal === "shown" && !observer.targets.has(tile)));
-  const advance = now => {
-    const callbacks = [...f.frames.values()];
-    f.frames.clear();
-    callbacks.forEach(callback => callback(now));
-  };
-  advance(0);
-  assert.equal(tiles[0].querySelector(".phone-counter").textContent, "0");
-  advance(1000);
-  assert.deepEqual(tiles.map(tile => tile.querySelector(".phone-counter")?.textContent), originals);
-  observer.callback(tiles.map(target => ({ target, isIntersecting: true })));
-  assert.equal(f.frames.size, 0);
+  assert.equal(f.document.querySelector(".phone-number-tiles"), null);
   const transcript = f.document.querySelector(".phone-transcript");
   const lines = transcript.querySelectorAll("div");
   observer.callback(lines.map(target => ({ target, isIntersecting: true })));
   assert.deepEqual(lines.map(line => line.style["--phone-reveal-delay"]), ["0ms", "70ms", "140ms", "210ms", "280ms", "350ms"]);
+  assert.ok(lines.every(line => line.dataset.phoneReveal === "shown" && !observer.targets.has(line)));
   f.media.matches = true;
   await f.document.dispatch("change");
   assert.equal(observer.targets.size, 0);
   assert.equal(f.document.querySelectorAll('[data-phone-reveal="pending"]').length, 0);
-
-  const interrupted = fixture({ html: phoneHtml, observers: true });
-  interrupted.run(phoneSource);
-  const nextObserver = interrupted.observed.find(observer => [...observer.targets].some(target => target.dataset.phoneReveal === "pending"));
-  const tile = [...nextObserver.targets].find(target => target.querySelector(".phone-counter"));
-  nextObserver.callback([{ target: tile, isIntersecting: true }]);
-  const frame = [...interrupted.frames][0];
-  interrupted.frames.delete(frame[0]);
-  frame[1](0);
-  assert.equal(tile.querySelector(".phone-counter").textContent, "0");
-  interrupted.media.matches = true;
-  await interrupted.document.dispatch("change");
-  assert.equal(tile.querySelector(".phone-counter").textContent, "1");
-  assert.equal(interrupted.frames.size, 0);
 });
 
 test("unsupported observers leave all reading content visible", () => {
@@ -1105,14 +1077,13 @@ test("one advance-application band keeps factual copy, no unset offers or dates,
 test("numeric specifications reference the factual list; example and preview footnotes remain local", () => {
   const f = fixture({ html: phoneHtml, query: "?pricing=preview" });
   f.run(phoneSource);
-  for (const id of ["numbers", "how", "features", "safety", "pricing", "faq"]) {
+  for (const id of ["how", "features", "safety", "pricing", "faq"]) {
     const section = f.get(id);
     const sources = section.querySelectorAll("p").filter(p => p.getAttribute("class") === "phone-source" || p.className === "phone-source");
     assert.equal(sources.length, ["pricing", "faq"].includes(id) ? 1 : 0, `${id} has no repeated specification footnote`);
     if (sources.length) assert.match(sources[0].textContent, /仮料金/);
   }
   assert.equal(f.document.querySelector(".phone-connection").querySelectorAll(".phone-source").length, 0);
-  assert.equal(f.document.querySelector(".phone-number-tiles").getAttribute("aria-describedby"), "phone-pricing-source");
   assert.equal(f.document.querySelector(".phone-comparison").getAttribute("aria-describedby"), "phone-pricing-source");
   assert.equal(f.get("phone-pricing-source").tagName, "UL");
   assert.match(f.get("phone-pricing-source").textContent, /050 番号ひとつ.*発信は1分に3回・1日30回まで.*文字起こしは30日保存/);

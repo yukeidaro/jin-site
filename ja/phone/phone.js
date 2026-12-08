@@ -145,6 +145,66 @@
   });
   selectTab(Math.max(0, panels.findIndex(panel => `#${panel.id}` === location.hash)));
 
+  // Scenes follow the scroll position while the section is pinned; tabs stay as controls.
+  const scenesSection = document.getElementById("scenes");
+  const scenesWrap = scenesSection?.querySelector(".wrap");
+  let scenesSpacer = null;
+  let scenesFrame = null;
+  function scenesStep() { return Math.round(window.innerHeight * 0.6); }
+  function scenesTop() {
+    const bar = document.querySelector(".phone-header");
+    return Math.round((bar ? bar.getBoundingClientRect().bottom : 0) + 24);
+  }
+  function scenesStart() {
+    return scenesSection.getBoundingClientRect().top + (parseFloat(getComputedStyle(scenesSection).paddingTop) || 0);
+  }
+  function syncScenes() {
+    scenesFrame = null;
+    if (!scenesSpacer) return;
+    const travelled = scenesTop() - scenesStart();
+    const index = Math.min(tabs.length - 1, Math.max(0, Math.round(travelled / scenesStep())));
+    if (panels[index] !== selectedPanel) selectTab(index);
+  }
+  function requestScenesSync() {
+    if (scenesFrame === null) scenesFrame = requestAnimationFrame(syncScenes);
+  }
+  function layoutScenes() {
+    if (!scenesSection || !scenesWrap || typeof scenesWrap.getBoundingClientRect !== "function") return;
+    const top = scenesTop();
+    const tallest = scenesWrap.getBoundingClientRect().height;
+    const fits = moving() && tallest > 0 && tallest <= window.innerHeight - top - 16;
+    if (!fits) {
+      scenesSpacer?.remove();
+      scenesSpacer = null;
+      scenesSection.classList.remove("phone-scenes-pinned");
+      scenesWrap.style.top = "";
+      return;
+    }
+    if (!scenesSpacer) {
+      scenesSpacer = document.createElement("div");
+      scenesSpacer.className = "phone-scenes-spacer";
+      scenesSpacer.setAttribute("aria-hidden", "true");
+      scenesWrap.after(scenesSpacer);
+      scenesSection.classList.add("phone-scenes-pinned");
+    }
+    scenesWrap.style.top = `${top}px`;
+    scenesSpacer.style.height = `${scenesStep() * (tabs.length - 1)}px`;
+    requestScenesSync();
+  }
+  function scrollToScene(index) {
+    if (!scenesSpacer) return false;
+    const target = window.scrollY + scenesStart() - scenesTop() + scenesStep() * index;
+    window.scrollTo({ top: target, behavior: "smooth" });
+    return true;
+  }
+  tabs.forEach((tab, index) => tab.addEventListener("click", () => { scrollToScene(index); }));
+  if (scenesSection && scenesWrap && typeof requestAnimationFrame === "function") {
+    layoutScenes();
+    window.addEventListener("scroll", requestScenesSync, { passive: true });
+    window.addEventListener("resize", layoutScenes);
+    window.addEventListener("load", layoutScenes);
+  }
+
   const hero = document.getElementById("hero-apply");
   const header = document.querySelector(".phone-header");
   const heroSection = document.querySelector(".phone-hero");
