@@ -439,13 +439,31 @@ const heroRecordings = [
 const activeRecording = f => f.document.querySelector('.phone-hero-recording[data-active="true"]');
 
 test("an empty recording list preserves the HTML mock without creating media or recording captions", () => {
-  const f = fixture({ html: phoneHtml });
+  const f = fixture({ html: phoneHtml, recordings: [] });
   f.run(phoneSource);
   assert.deepEqual(Array.from(f.window.JIN_PHONE.heroRecordings), []);
   assert.equal(f.document.querySelector("[data-hero-mock]").hidden, false);
   assert.equal(f.document.querySelector("[data-hero-recordings]").children.length, 0);
   assert.equal(f.document.querySelector("[data-hero-recording-label]").hidden, true);
   assert.match(f.document.querySelector("[data-hero-caption]").textContent, /画面はイメージです/);
+});
+
+test("the shipped hero clips are screen images, each labelled as an image and never as a real recording", async () => {
+  const f = fixture({ html: phoneHtml });
+  f.run(phoneSource);
+  const shipped = Array.from(f.window.JIN_PHONE.heroRecordings);
+  assert.deepEqual(shipped.map(entry => entry.name), ["Muse", "Grok Bot", "Dots"]);
+  for (const entry of shipped) {
+    assert.match(entry.src, /^\/ja\/phone\/img\/rec-[a-z-]+-mock\.mp4$/);
+    assert.match(entry.label, /風の画面イメージ$/);
+    assert.doesNotMatch(entry.label, /実際/);
+    assert.match(entry.caption, /^画面はイメージです。/);
+  }
+  const first = f.document.querySelector("video");
+  await first.dispatch("loadeddata");
+  assert.equal(f.document.querySelector("[data-hero-recording-label]").textContent, "Muse 風の画面イメージ");
+  assert.equal(f.document.querySelector("[data-hero-caption]").textContent,
+    "画面はイメージです。対応する AI アシスタントは提供開始前にご案内します。");
 });
 
 test("configured recordings cross-fade on ended, retain the previous frame until ready and loop", async () => {
@@ -558,8 +576,12 @@ test("video and poster failures log an error and restore the synchronized mock a
 });
 
 test("recording allowlists derive exactly from config and reject nonlocal or invalid media", () => {
-  const source = entries => configSource.replace("heroRecordings: []", `heroRecordings: ${JSON.stringify(entries)}`);
-  assert.deepEqual(phoneRecordingFiles(configSource), []);
+  const shippedList = /heroRecordings: \[[\s\S]*?\n  \],/;
+  assert.match(configSource, shippedList);
+  const source = entries => configSource.replace(shippedList, `heroRecordings: ${JSON.stringify(entries)},`);
+  assert.deepEqual(phoneRecordingFiles(source([])), []);
+  assert.deepEqual(phoneRecordingFiles(configSource), ["dots", "grok-bot", "muse"].flatMap(slug =>
+    [`ja/phone/img/rec-${slug}-mock.mp4`, `ja/phone/img/rec-${slug}-mock.webp`]));
   assert.deepEqual(phoneRecordingFiles(source(heroRecordings)),
     heroRecordings.flatMap(entry => [entry.src.slice(1), entry.poster.slice(1)]).sort());
   for (const invalid of [

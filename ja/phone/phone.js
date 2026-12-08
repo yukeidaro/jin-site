@@ -626,7 +626,8 @@
       recordingStage.hidden = false;
       recordingLabel.textContent = entry.label;
       recordingLabel.hidden = false;
-      heroCaption.textContent = text.recordingCaption;
+      // A clip that is a screen image, not a real recording, replaces the caption with its own.
+      heroCaption.textContent = entry.caption || text.recordingCaption;
       heroVisual.dataset.mode = posterOnly ? "poster" : "recording";
       heroVisual.dataset.recordingIndex = index;
       clearTimeout(fadeTimer);
