@@ -152,7 +152,9 @@
 .phone-page .phone-scene-stage .phone-scene { margin-top: 0; }
 .phone-page .phone-scene-ghost { position: absolute; inset: 0; pointer-events: none; }
 .phone-page .phone-scene h3 + p { margin-top: 24px; }
-.phone-page .phone-scenes-pinned > .wrap { position: sticky; }
+/* A sticky box isolates blending, so it needs the page colour for the drawings to blend into. */
+.phone-page .phone-scenes-pinned > .wrap { position: sticky; background: var(--phone-bg); }
+.phone-page .phone-scene-ghost { background: var(--phone-bg); }
 .phone-page .phone-scenes-spacer { pointer-events: none; }
 .phone-page .phone-emphasis { margin-top: 24px; font-weight: 700; }
 .phone-page .phone-conversation { margin: 32px 0 0; }

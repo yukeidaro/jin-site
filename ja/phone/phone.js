@@ -100,8 +100,10 @@
   let sceneGhost;
   tabList.setAttribute("role", "tablist");
   function selectTab(index, focus = false) {
+    const fading = Boolean(sceneGhost);
     sceneGhost?.remove();
-    if (selectedPanel && selectedPanel !== panels[index] && moving() && typeof selectedPanel.animate === "function") {
+    sceneGhost = null;
+    if (!fading && selectedPanel && selectedPanel !== panels[index] && moving() && typeof selectedPanel.animate === "function") {
       if (!sceneStage) {
         sceneStage = document.createElement("div");
         sceneStage.className = "phone-scene-stage";
@@ -117,7 +119,10 @@
       ghost.inert = true;
       sceneStage.append(ghost);
       sceneGhost = ghost;
-      animate(ghost, [{ opacity: 1 }, { opacity: 0 }]).addEventListener("finish", () => ghost.remove());
+      animate(ghost, [{ opacity: 1 }, { opacity: 0 }]).addEventListener("finish", () => {
+        ghost.remove();
+        if (sceneGhost === ghost) sceneGhost = null;
+      });
       animate(panels[index], [{ opacity: 0 }, { opacity: 1 }]);
     }
     tabs.forEach((tab, position) => {
@@ -133,14 +138,14 @@
     tab.setAttribute("aria-controls", panels[index].id);
     panels[index].setAttribute("role", "tabpanel");
     panels[index].tabIndex = 0;
-    tab.addEventListener("click", event => { event.preventDefault(); selectTab(index); });
+    tab.addEventListener("click", event => { event.preventDefault(); selectTab(index); scrollToScene(index, "smooth"); });
     tab.addEventListener("keydown", event => {
       let next;
       if (["ArrowRight", "ArrowDown"].includes(event.key)) next = (index + 1) % tabs.length;
       if (["ArrowLeft", "ArrowUp"].includes(event.key)) next = (index + tabs.length - 1) % tabs.length;
       if (event.key === "Home") next = 0;
       if (event.key === "End") next = tabs.length - 1;
-      if (next !== undefined) { event.preventDefault(); selectTab(next, true); }
+      if (next !== undefined) { event.preventDefault(); selectTab(next, true); scrollToScene(next, "instant"); }
     });
   });
   selectTab(Math.max(0, panels.findIndex(panel => `#${panel.id}` === location.hash)));
@@ -150,7 +155,11 @@
   const scenesWrap = scenesSection?.querySelector(".wrap");
   let scenesSpacer = null;
   let scenesFrame = null;
-  function scenesStep() { return Math.round(window.innerHeight * 0.6); }
+  let scenesLock = null;
+  let scenesLockTimer = null;
+  let scenesWidth = 0;
+  function viewportHeight() { return document.documentElement.clientHeight || window.innerHeight; }
+  function scenesStep() { return Math.round(viewportHeight() * 0.5); }
   function scenesTop() {
     const bar = document.querySelector(".phone-header");
     return Math.round((bar ? bar.getBoundingClientRect().bottom : 0) + 24);
@@ -158,51 +167,90 @@
   function scenesStart() {
     return scenesSection.getBoundingClientRect().top + (parseFloat(getComputedStyle(scenesSection).paddingTop) || 0);
   }
+  function scenesIndex() {
+    return Math.min(tabs.length - 1, Math.max(0, Math.floor((scenesTop() - scenesStart()) / scenesStep())));
+  }
+  function releaseScenesLock() {
+    clearTimeout(scenesLockTimer);
+    scenesLock = null;
+    scenesLockTimer = null;
+  }
   function syncScenes() {
     scenesFrame = null;
     if (!scenesSpacer) return;
-    const travelled = scenesTop() - scenesStart();
-    const index = Math.min(tabs.length - 1, Math.max(0, Math.round(travelled / scenesStep())));
+    const index = scenesIndex();
+    // While a tab click, key press or hash link is scrolling to its scene, keep that scene selected.
+    if (scenesLock !== null) {
+      if (index !== scenesLock) return;
+      releaseScenesLock();
+    }
     if (panels[index] !== selectedPanel) selectTab(index);
   }
   function requestScenesSync() {
     if (scenesFrame === null) scenesFrame = requestAnimationFrame(syncScenes);
   }
+  function unpinScenes() {
+    if (!scenesSpacer) return;
+    const travelled = Math.min(scenesSpacer.offsetHeight, Math.max(0, scenesTop() - scenesStart()));
+    scenesSpacer.remove();
+    scenesSpacer = null;
+    scenesSection.classList.remove("phone-scenes-pinned");
+    scenesWrap.style.top = "";
+    releaseScenesLock();
+    // Removing the extra scroll distance must not move the reader to the next section.
+    if (travelled > 0) window.scrollTo({ top: window.scrollY - travelled, behavior: "instant" });
+  }
   function layoutScenes() {
     if (!scenesSection || !scenesWrap || typeof scenesWrap.getBoundingClientRect !== "function") return;
     const top = scenesTop();
     const tallest = scenesWrap.getBoundingClientRect().height;
-    const fits = moving() && tallest > 0 && tallest <= window.innerHeight - top - 16;
-    if (!fits) {
-      scenesSpacer?.remove();
-      scenesSpacer = null;
-      scenesSection.classList.remove("phone-scenes-pinned");
-      scenesWrap.style.top = "";
-      return;
-    }
+    // The fixed application bar covers the bottom of narrow screens.
+    const bottomBar = window.innerWidth < 960 ? 72 : 0;
+    const fits = !motionPreference.matches && tallest > 0 && tallest <= viewportHeight() - top - bottomBar - 16;
+    if (!fits) { unpinScenes(); return; }
     if (!scenesSpacer) {
       scenesSpacer = document.createElement("div");
       scenesSpacer.className = "phone-scenes-spacer";
       scenesSpacer.setAttribute("aria-hidden", "true");
       scenesWrap.after(scenesSpacer);
       scenesSection.classList.add("phone-scenes-pinned");
+      // Hidden scenes would otherwise start loading their drawing only when first shown.
+      panels.forEach(panel => panel.querySelector("img")?.setAttribute("loading", "eager"));
     }
     scenesWrap.style.top = `${top}px`;
-    scenesSpacer.style.height = `${scenesStep() * (tabs.length - 1)}px`;
+    scenesSpacer.style.height = `${scenesStep() * tabs.length}px`;
     requestScenesSync();
   }
-  function scrollToScene(index) {
+  function scrollToScene(index, behavior) {
     if (!scenesSpacer) return false;
-    const target = window.scrollY + scenesStart() - scenesTop() + scenesStep() * index;
-    window.scrollTo({ top: target, behavior: "smooth" });
+    releaseScenesLock();
+    scenesLock = index;
+    scenesLockTimer = setTimeout(releaseScenesLock, 1500);
+    const target = window.scrollY + scenesStart() - scenesTop() + scenesStep() * index + Math.round(scenesStep() * 0.2);
+    window.scrollTo({ top: target, behavior: motionPreference.matches ? "instant" : behavior });
     return true;
   }
-  tabs.forEach((tab, index) => tab.addEventListener("click", () => { scrollToScene(index); }));
+  function showSceneFromHash() {
+    const index = panels.findIndex(panel => `#${panel.id}` === location.hash);
+    if (index < 0) return;
+    selectTab(index);
+    scrollToScene(index, "instant");
+  }
   if (scenesSection && scenesWrap && typeof requestAnimationFrame === "function") {
+    scenesWidth = window.innerWidth;
     layoutScenes();
+    showSceneFromHash();
     window.addEventListener("scroll", requestScenesSync, { passive: true });
-    window.addEventListener("resize", layoutScenes);
+    // Phone browsers resize the window while the address bar slides; only a width change needs a new layout.
+    window.addEventListener("resize", () => {
+      if (window.innerWidth === scenesWidth && scenesSpacer) return;
+      scenesWidth = window.innerWidth;
+      layoutScenes();
+    });
+    window.addEventListener("orientationchange", layoutScenes);
     window.addEventListener("load", layoutScenes);
+    window.addEventListener("hashchange", showSceneFromHash);
+    motionPreference.addEventListener("change", layoutScenes);
   }
 
   const hero = document.getElementById("hero-apply");
