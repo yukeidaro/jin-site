@@ -428,6 +428,8 @@ test("one decorative slanted card has a static accessible description, with the 
   assert.equal((phoneHtml.match(/対応する AI アシスタントは提供開始前にご案内します。/g) || []).length, 1);
   assert.match(phoneStyles, /\.phone-hero-card\s*\{[^}]*border-radius: 28px;[^}]*transform: skewY\(-6deg\);/);
   assert.match(phoneStyles, /\.phone-hero-card-content\s*\{[^}]*transform: skewY\(6deg\);/);
+  // A screen clip is shown straight: the slant is removed while the recordings are on screen.
+  assert.match(phoneStyles, /\.phone-hero-card:has\(\.phone-hero-recordings:not\(\[hidden\]\)\)\s*\{\s*transform: none;/);
 });
 
 const heroRecordings = [
@@ -439,13 +441,32 @@ const heroRecordings = [
 const activeRecording = f => f.document.querySelector('.phone-hero-recording[data-active="true"]');
 
 test("an empty recording list preserves the HTML mock without creating media or recording captions", () => {
-  const f = fixture({ html: phoneHtml });
+  const f = fixture({ html: phoneHtml, recordings: [] });
   f.run(phoneSource);
   assert.deepEqual(Array.from(f.window.JIN_PHONE.heroRecordings), []);
   assert.equal(f.document.querySelector("[data-hero-mock]").hidden, false);
   assert.equal(f.document.querySelector("[data-hero-recordings]").children.length, 0);
   assert.equal(f.document.querySelector("[data-hero-recording-label]").hidden, true);
   assert.match(f.document.querySelector("[data-hero-caption]").textContent, /画面はイメージです/);
+});
+
+test("the shipped hero clips are screen images shown on their own: no label, no caption, never the real-recording caption", async () => {
+  const f = fixture({ html: phoneHtml });
+  f.run(phoneSource);
+  const shipped = Array.from(f.window.JIN_PHONE.heroRecordings);
+  assert.deepEqual(shipped.map(entry => entry.name), ["Assistant 1", "Assistant 2", "Assistant 3"]);
+  for (const entry of shipped) {
+    assert.match(entry.src, /^\/ja\/phone\/img\/rec-[a-z-]+-mock\.mp4$/);
+    assert.equal(entry.notes, false);
+    assert.doesNotMatch(entry.label, /実際/);
+    assert.doesNotMatch(entry.name + entry.label, /Muse|Grok|Dot|Claude|ChatGPT|Gemini|OpenClaw/);
+  }
+  const first = f.document.querySelector("video");
+  await first.dispatch("loadeddata");
+  assert.equal(f.document.querySelector("[data-hero-recording-label]").hidden, true);
+  const caption = f.document.querySelector("[data-hero-caption]");
+  assert.equal(caption.hidden, true);
+  assert.doesNotMatch(caption.textContent, /実際の画面の録画/);
 });
 
 test("configured recordings cross-fade on ended, retain the previous frame until ready and loop", async () => {
@@ -558,8 +579,12 @@ test("video and poster failures log an error and restore the synchronized mock a
 });
 
 test("recording allowlists derive exactly from config and reject nonlocal or invalid media", () => {
-  const source = entries => configSource.replace("heroRecordings: []", `heroRecordings: ${JSON.stringify(entries)}`);
-  assert.deepEqual(phoneRecordingFiles(configSource), []);
+  const shippedList = /heroRecordings: \[[\s\S]*?\n  \],/;
+  assert.match(configSource, shippedList);
+  const source = entries => configSource.replace(shippedList, `heroRecordings: ${JSON.stringify(entries)},`);
+  assert.deepEqual(phoneRecordingFiles(source([])), []);
+  assert.deepEqual(phoneRecordingFiles(configSource), ["dots", "grok-bot", "muse"].flatMap(slug =>
+    [`ja/phone/img/rec-${slug}-mock.mp4`, `ja/phone/img/rec-${slug}-mock.webp`]));
   assert.deepEqual(phoneRecordingFiles(source(heroRecordings)),
     heroRecordings.flatMap(entry => [entry.src.slice(1), entry.poster.slice(1)]).sort());
   for (const invalid of [
