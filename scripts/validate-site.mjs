@@ -2328,13 +2328,13 @@ for (const [source, placeholder] of [
   const section = source.match(/<section\b[^>]*id="connect"[\s\S]*?<\/section>/)?.[0] || "";
   const ids = phoneSectionIds(source);
   check(ids[ids.indexOf("how") + 1] === "connect" && ids[ids.indexOf("connect") + 1] === "safety" &&
-    count(section, /id="connect-tab-(?:claude|mcp|code)"/g) === 3 &&
-    count(section, /data-code-copy\b/g) === 3 &&
-    count(section, /class="phone-connect-panel"/g) === 3 &&
-    section.split(placeholder).length - 1 === 3 &&
+    count(section, /id="connect-tab-(?:claude|chatgpt|mcp|code)"/g) === 4 &&
+    count(section, /data-code-copy\b/g) === 4 &&
+    count(section, /class="phone-connect-panel"/g) === 4 &&
+    section.split(placeholder).length - 1 === 4 &&
     !/https?:\/\/|(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i.test(section.replaceAll(placeholder, "")) &&
     ["get_my_number", "place_call", "list_calls", "get_call"].every(name => section.includes(`<code>${name}</code>`)),
-    "Jin Phone connection guides must follow how, precede safety and retain three code tabs, launch placeholders only and the four MCP tools in both languages.");
+    "Jin Phone connection guides must follow how, precede safety and retain four code tabs, launch placeholders only and the four MCP tools in both languages.");
 }
 check(JSON.stringify(phoneSectionIds(englishPhone)) === JSON.stringify(phoneSectionIds(phoneHtml)) &&
   !/http-equiv="refresh"|location\.replace/.test(englishPhone) &&

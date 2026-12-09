@@ -866,8 +866,8 @@ test("Stripe checkout uses saved IDs; unconfigured payments and untrusted redire
 
 test("bilingual MCP connection guides follow how, use placeholders only and remain readable without JavaScript", () => {
   for (const [html, placeholder, labels] of [
-    [phoneHtml, "https://（提供開始時にご案内）/mcp", ["Claude", "MCP 対応の AI", "Claude Code"]],
-    [englishPhoneHtml, "https://(shared at launch)/mcp", ["Claude", "Any MCP client", "Claude Code"]]
+    [phoneHtml, "https://（提供開始時にご案内）/mcp", ["Claude", "ChatGPT", "MCP 対応の AI", "Claude Code"]],
+    [englishPhoneHtml, "https://(shared at launch)/mcp", ["Claude", "ChatGPT", "Any MCP client", "Claude Code"]]
   ]) {
     const document = documentFixture(html);
     const sectionIds = document.querySelectorAll("section[id]").map(section => section.id);
@@ -879,7 +879,7 @@ test("bilingual MCP connection guides follow how, use placeholders only and rema
     const tabs = section.querySelector(".phone-connect-tabs").querySelectorAll("a");
     const panels = section.querySelectorAll(".phone-connect-panel");
     assert.deepEqual(tabs.map(tab => tab.textContent), labels);
-    assert.equal(panels.length, 3);
+    assert.equal(panels.length, 4);
     assert.ok(panels.every(panel => !panel.hidden));
     assert.ok(section.querySelectorAll("[data-code-copy]").every(button => button.hidden));
     assert.equal(section.querySelector(".phone-connect-steps").querySelectorAll("li").length, 3);
@@ -887,10 +887,11 @@ test("bilingual MCP connection guides follow how, use placeholders only and rema
       ["get_my_number", "place_call", "list_calls", "get_call"]);
     const code = panels.map(panel => panel.querySelector("code").textContent);
     assert.equal(code[0], placeholder);
-    assert.deepEqual(JSON.parse(code[1]), { mcpServers: { jinphone: { type: "http", url: placeholder } } });
-    assert.equal(code[2], `claude mcp add --transport http jinphone ${placeholder} --header "Authorization: Bearer $JINPHONE_API_KEY"`);
+    assert.equal(code[1], placeholder);
+    assert.deepEqual(JSON.parse(code[2]), { mcpServers: { jinphone: { type: "http", url: placeholder } } });
+    assert.equal(code[3], `claude mcp add --transport http jinphone ${placeholder} --header "Authorization: Bearer $JINPHONE_API_KEY"`);
     const source = html.match(/<section\b[^>]*id="connect"[\s\S]*?<\/section>/)[0];
-    assert.equal(source.split(placeholder).length - 1, 3);
+    assert.equal(source.split(placeholder).length - 1, 4);
     assert.doesNotMatch(source.replaceAll(placeholder, ""), /https?:\/\/|(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i);
     assert.doesNotMatch(source, /fly\.dev/i);
     assert.equal(section.querySelectorAll(".phone-source").length, 1);
@@ -924,8 +925,8 @@ test("connection tabs switch independently with accessible roles, roving focus a
     }
     let selected = 0;
     for (const [key, next] of [
-      ["ArrowRight", 1], ["ArrowRight", 2], ["ArrowRight", 0], ["ArrowLeft", 2],
-      ["Home", 0], ["ArrowUp", 2], ["End", 2], ["ArrowDown", 0]
+      ["ArrowRight", 1], ["ArrowRight", 2], ["ArrowRight", 3], ["ArrowRight", 0], ["ArrowLeft", 3],
+      ["Home", 0], ["ArrowUp", 3], ["End", 3], ["ArrowDown", 0]
     ]) {
       const event = await tabs[selected].dispatch("keydown", { key });
       selected = next;
@@ -983,7 +984,7 @@ test("every connection copy control writes its panel text and restores its local
       timer.work();
       assert.equal(button.textContent, label);
     }
-    assert.equal(writes.length, 6);
+    assert.equal(writes.length, 8);
   }
 });
 
