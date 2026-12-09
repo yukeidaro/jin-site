@@ -175,6 +175,15 @@
 .phone-page .phone-transcript .phone-shop-line dt { order: 1; }
 .phone-page .phone-transcript dt { flex: none; color: var(--phone-muted); font-size: 14px; font-weight: 800; }
 .phone-page .phone-transcript dd { flex: 0 1 auto; min-width: 0; width: fit-content; max-width: min(34em, 100%); padding: 12px 16px; border-radius: 16px; background: var(--phone-surface); }
+.phone-page .phone-call-player { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.phone-page .phone-call-play { flex: none; min-height: 44px; padding: 8px 20px; border: 1px solid var(--accent); border-radius: 999px; background: none; color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
+.phone-page .phone-call-play[aria-pressed="true"] { background: var(--accent); color: var(--phone-ink); }
+.phone-page .phone-call-time { flex: none; color: var(--phone-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.phone-page .phone-call-bar { flex: 1 1 auto; height: 2px; background: var(--phone-line); }
+.phone-page .phone-call-bar > span { display: block; width: 0; height: 100%; background: var(--accent); }
+.phone-page .phone-line-play { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.phone-page .phone-transcript > div[data-active="true"] dd { outline: 1px solid var(--accent); }
+.phone-page .phone-transcript > div[data-active="true"] dt { color: var(--accent); }
 .phone-page .phone-failure-example { margin-top: 16px; font-size: 14px; color: var(--phone-muted); }
 .phone-page .phone-comparison { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 32px; table-layout: fixed; word-break: keep-all; overflow-wrap: anywhere; }
 .phone-page .phone-comparison caption { text-align: left; color: var(--phone-muted); font-size: 14px; padding-bottom: 16px; }

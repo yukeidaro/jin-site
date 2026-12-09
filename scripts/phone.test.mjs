@@ -31,7 +31,7 @@ function documentFixture(html) {
       this.checked = Object.hasOwn(attributes, "checked");
       this.value = attributes.value || "";
       if (tag === "img") { this.complete = true; this.naturalWidth = Number(attributes.width); }
-      if (tag === "video") { this.paused = true; this.playCalls = 0; this.ended = false; }
+      if (tag === "video" || tag === "audio") { this.paused = true; this.playCalls = 0; this.ended = false; }
       this.ownText = "";
       this.rect = { top: 10, bottom: 100, left: 10, right: 500 };
     }
@@ -113,7 +113,7 @@ function documentFixture(html) {
       selector = selector.replace(":not(:disabled)", "");
       if (selector.includes(":checked") && !this.checked) return false;
       selector = selector.replace(":checked", "");
-      const tag = selector.match(/^[a-z]+/i)?.[0];
+      const tag = selector.match(/^[a-z][a-z0-9]*/i)?.[0];
       if (tag && this.tagName !== tag.toUpperCase()) return false;
       const id = selector.match(/#([\w-]+)/)?.[1];
       if (id && this.id !== id) return false;
@@ -203,7 +203,7 @@ function documentFixture(html) {
   return document;
 }
 
-function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false, observers = false, recordings } = {}) {
+function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false, observers = false, recordings, callAudio } = {}) {
   const document = documentFixture(html);
   const english = html.includes('<html lang="en">');
   const landing = [phoneHtml, englishPhoneHtml].includes(html);
@@ -284,6 +284,7 @@ function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetc
     englishConfigSource.replace('"pricingConfirmed": false', '"pricingConfirmed": true') : englishConfigSource, context);
   vm.runInContext(confirmed ? configSource.replace("pricingConfirmed: false", "pricingConfirmed: true") : configSource, context);
   if (recordings) window.JIN_PHONE.heroRecordings = recordings;
+  if (callAudio) window.JIN_PHONE.callAudio = callAudio;
   const run = source => vm.runInContext(source, context);
   const get = id => document.getElementById(id);
   return { document, window, location, context, get, run, timers, logs, requests, destinations, media, observed, frames };
@@ -467,6 +468,57 @@ test("the shipped hero clips are screen images shown on their own: no label, no 
   const caption = f.document.querySelector("[data-hero-caption]");
   assert.equal(caption.hidden, true);
   assert.doesNotMatch(caption.textContent, /実際の画面の録画/);
+});
+
+const callAudio = {
+  src: "/ja/phone/img/call-example.m4a", duration: 48, heading: "実際の通話の録音と文字起こし", play: "音声を聞く", pause: "止める",
+  aiLabel: "AI", otherLabel: "お店", result: "20時、2名で予約できました。", note: "※ 録音です。",
+  lines: [{ who: "ai", text: "AI アシスタントです。", at: 0 }, { who: "other", text: "はい。", at: 6 }, { who: "ai", text: "お願いします。", at: 9 }]
+};
+
+test("without a call recording the written call example stays and no player is created", () => {
+  const f = fixture({ html: phoneHtml });
+  f.run(phoneSource);
+  assert.equal(f.window.JIN_PHONE.callAudio, null);
+  const section = f.document.getElementById("call-example");
+  assert.equal(section.querySelector("audio"), null);
+  assert.equal(section.querySelector(".phone-transcript").children.length, 6);
+});
+
+test("a configured call recording replaces the example with its transcript and follows playback", async () => {
+  const f = fixture({ html: phoneHtml, callAudio });
+  f.run(phoneSource);
+  const section = f.document.getElementById("call-example");
+  const audio = section.querySelector("audio");
+  assert.equal(audio.getAttribute("src"), callAudio.src);
+  assert.equal(audio.getAttribute("preload"), "none");
+  assert.equal(section.querySelector(".phone-script").querySelector("h3").textContent, callAudio.heading);
+  assert.equal(section.querySelector(".phone-source").textContent, callAudio.note);
+  assert.equal(section.querySelector(".phone-failure-example").hidden, true);
+  const rows = Array.from(section.querySelector(".phone-transcript").children);
+  assert.deepEqual(rows.map(row => row.querySelector("dt").textContent), ["AI", "お店", "AI"]);
+  assert.deepEqual(rows.map(row => row.querySelector("button").textContent), callAudio.lines.map(line => line.text));
+  const toggle = section.querySelector(".phone-call-play");
+  assert.equal(toggle.textContent, "音声を聞く");
+  assert.equal(section.querySelector(".phone-call-time").textContent, "0:00 / 0:48");
+  assert.ok(rows.every(row => row.dataset.active === undefined));
+
+  await toggle.dispatch("click");
+  assert.equal(audio.playCalls, 1);
+  await audio.dispatch("play");
+  audio.currentTime = 7;
+  await audio.dispatch("timeupdate");
+  assert.equal(toggle.textContent, "止める");
+  assert.equal(toggle.getAttribute("aria-pressed"), "true");
+  assert.equal(section.querySelector(".phone-call-time").textContent, "0:07 / 0:48");
+  assert.deepEqual(rows.map(row => row.dataset.active), [undefined, "true", undefined]);
+
+  await rows[2].querySelector("button").dispatch("click");
+  assert.equal(audio.currentTime, 9);
+  await audio.dispatch("ended");
+  assert.equal(audio.currentTime, 0);
+  assert.equal(toggle.textContent, "音声を聞く");
+  assert.ok(rows.every(row => row.dataset.active === undefined));
 });
 
 test("configured recordings cross-fade on ended, retain the previous frame until ready and loop", async () => {
