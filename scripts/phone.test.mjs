@@ -454,11 +454,12 @@ test("the shipped hero clips are screen images shown on their own: no label, no 
   const f = fixture({ html: phoneHtml });
   f.run(phoneSource);
   const shipped = Array.from(f.window.JIN_PHONE.heroRecordings);
-  assert.deepEqual(shipped.map(entry => entry.name), ["Muse", "Grok Bot", "Dots"]);
+  assert.deepEqual(shipped.map(entry => entry.name), ["Assistant 1", "Assistant 2", "Assistant 3"]);
   for (const entry of shipped) {
     assert.match(entry.src, /^\/ja\/phone\/img\/rec-[a-z-]+-mock\.mp4$/);
     assert.equal(entry.notes, false);
     assert.doesNotMatch(entry.label, /実際/);
+    assert.doesNotMatch(entry.name + entry.label, /Muse|Grok|Dot|Claude|ChatGPT|Gemini|OpenClaw/);
   }
   const first = f.document.querySelector("video");
   await first.dispatch("loadeddata");
