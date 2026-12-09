@@ -92,6 +92,68 @@
     return animation;
   }
 
+  const connectTabList = document.getElementById("connect-tabs");
+  if (connectTabList) {
+    const connectTabs = [...connectTabList.querySelectorAll("a")];
+    const connectPanels = connectTabs.map(tab => document.querySelector(tab.getAttribute("href")));
+    const selectConnection = (index, focus = false) => {
+      connectTabs.forEach((tab, position) => {
+        tab.setAttribute("aria-selected", String(position === index));
+        tab.tabIndex = position === index ? 0 : -1;
+        connectPanels[position].hidden = position !== index;
+      });
+      if (focus) connectTabs[index].focus();
+    };
+    connectTabList.setAttribute("role", "tablist");
+    connectTabs.forEach((tab, index) => {
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", connectPanels[index].id);
+      connectPanels[index].setAttribute("role", "tabpanel");
+      tab.addEventListener("click", event => { event.preventDefault(); selectConnection(index); });
+      tab.addEventListener("keydown", event => {
+        let next;
+        if (["ArrowRight", "ArrowDown"].includes(event.key)) next = (index + 1) % connectTabs.length;
+        if (["ArrowLeft", "ArrowUp"].includes(event.key)) next = (index + connectTabs.length - 1) % connectTabs.length;
+        if (event.key === "Home") next = 0;
+        if (event.key === "End") next = connectTabs.length - 1;
+        if (next !== undefined) { event.preventDefault(); selectConnection(next, true); }
+      });
+    });
+    const connectionFromHash = () => connectPanels.findIndex(panel => `#${panel.id}` === location.hash);
+    selectConnection(Math.max(0, connectionFromHash()));
+    window.addEventListener("hashchange", () => {
+      const index = connectionFromHash();
+      if (index >= 0) selectConnection(index);
+    });
+  }
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    document.querySelectorAll("[data-code-copy]").forEach(button => {
+      const code = button.closest(".phone-code-panel").querySelector("code");
+      const status = document.querySelector("[data-copy-status]");
+      const announce = text => { if (status) status.textContent = text; };
+      let reset;
+      button.hidden = false;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+        } catch (error) {
+          console.warn("Jin Phone connection code could not be copied.", error);
+          announce(status?.dataset.failedLabel || "");
+          return;
+        }
+        clearTimeout(reset);
+        button.textContent = button.dataset.copiedLabel;
+        button.setAttribute("data-copied", "");
+        announce(button.dataset.copiedLabel);
+        reset = setTimeout(() => {
+          button.textContent = button.dataset.copyLabel;
+          button.removeAttribute("data-copied");
+          announce("");
+        }, 2000);
+      });
+    });
+  }
+
   const tabList = document.getElementById("scene-tabs");
   const tabs = [...tabList.querySelectorAll("a")];
   const panels = tabs.map(tab => document.querySelector(tab.getAttribute("href")));
@@ -486,6 +548,104 @@
     console.warn("Jin Phone promotional dialogs are unavailable in this browser.");
   }
   updatePromotions();
+
+  // A real call recording, when configured, replaces the written example with the recording's own words.
+  // Without one (callAudio: null) the written example in the HTML stays as it is.
+  const callAudio = settings.callAudio;
+  const callScript = document.querySelector(".phone-script");
+  if (callAudio && callScript) {
+    const lines = callAudio.lines;
+    if (typeof callAudio.src !== "string" || !Array.isArray(lines) || !lines.length ||
+        lines.some(line => !["ai", "other"].includes(line.who) || typeof line.text !== "string" || !(line.at >= 0))) {
+      throw new Error("Jin Phone callAudio needs src and lines of { who, text, at }.");
+    }
+    const section = document.getElementById("call-example");
+    const setText = (selector, value) => {
+      const target = section.querySelector(selector);
+      if (target && value) target.textContent = value;
+    };
+    setText(".phone-request p", callAudio.request);
+    setText(".phone-confirm-example p", callAudio.confirm);
+    setText(".phone-call-result p", callAudio.result);
+    setText(".phone-source", callAudio.note);
+    callScript.querySelector("h3").textContent = callAudio.heading;
+    const failure = section.querySelector(".phone-failure-example");
+    if (failure) failure.hidden = true;
+
+    const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+    const audio = document.createElement("audio");
+    audio.setAttribute("src", callAudio.src);
+    audio.setAttribute("preload", "none");
+    const player = document.createElement("div");
+    player.className = "phone-call-player";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "phone-call-play";
+    const time = document.createElement("span");
+    time.className = "phone-call-time";
+    const bar = document.createElement("span");
+    bar.className = "phone-call-bar";
+    bar.setAttribute("aria-hidden", "true");
+    const fill = document.createElement("span");
+    bar.append(fill);
+    player.append(toggle, time, bar, audio);
+
+    const list = callScript.querySelector(".phone-transcript");
+    list.textContent = "";
+    const rows = lines.map(line => {
+      const row = document.createElement("div");
+      if (line.who === "other") row.className = "phone-shop-line";
+      const who = document.createElement("dt");
+      who.textContent = line.who === "ai" ? callAudio.aiLabel : callAudio.otherLabel;
+      const said = document.createElement("dd");
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.className = "phone-line-play";
+      jump.textContent = line.text;
+      jump.addEventListener("click", () => {
+        audio.currentTime = line.at;
+        audio.play()?.catch?.(() => {});
+      });
+      said.append(jump);
+      row.append(who, said);
+      list.append(row);
+      return row;
+    });
+    list.before(player);
+
+    const total = () => Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : callAudio.duration;
+    let playing = false;
+    function renderCall() {
+      const now = audio.currentTime || 0;
+      toggle.textContent = playing ? callAudio.pause : callAudio.play;
+      toggle.setAttribute("aria-pressed", String(playing));
+      time.textContent = `${clock(now)} / ${clock(total())}`;
+      fill.style.width = `${Math.min(100, (now / total()) * 100)}%`;
+      let current = -1;
+      if (playing || now > 0) lines.forEach((line, index) => { if (line.at <= now) current = index; });
+      rows.forEach((row, index) => {
+        if (index === current) row.setAttribute("data-active", "true");
+        else row.removeAttribute("data-active");
+      });
+    }
+    toggle.addEventListener("click", () => {
+      if (playing) audio.pause();
+      else audio.play()?.catch?.(() => {});
+    });
+    audio.addEventListener("play", () => { playing = true; renderCall(); });
+    audio.addEventListener("pause", () => { playing = false; renderCall(); });
+    ["timeupdate", "loadedmetadata", "seeked"].forEach(name => audio.addEventListener(name, renderCall));
+    audio.addEventListener("ended", () => {
+      playing = false;
+      audio.currentTime = 0;
+      renderCall();
+    });
+    audio.addEventListener("error", () => {
+      player.hidden = true;
+      console.warn("Jin Phone call audio could not be loaded.");
+    });
+    renderCall();
+  }
 
   const word = document.querySelector("[data-hero-ai-name]");
   const slot = word.parentElement;

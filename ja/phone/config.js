@@ -13,6 +13,12 @@ window.JIN_PHONE_CONFIG = {
     { name: "Assistant 2", src: "/ja/phone/img/rec-grok-bot-mock.mp4", poster: "/ja/phone/img/rec-grok-bot-mock.webp", width: 720, height: 1296, label: "AI アシスタントの画面イメージ 2", notes: false },
     { name: "Assistant 3", src: "/ja/phone/img/rec-dots-mock.mp4", poster: "/ja/phone/img/rec-dots-mock.webp", width: 720, height: 1296, label: "AI アシスタントの画面イメージ 3", notes: false }
   ],
+  // 「1本の電話が終わるまで」に入れる通話の録音。null のあいだは、ページに書いてある例文をそのまま出す。
+  // 録音を入れると、例文は録音の文字起こし（lines）に置き換わり、再生ボタンが出る。at は発言が始まる秒。
+  // 例: { src: "/ja/phone/img/call-example.m4a", duration: 48, heading: "実際の通話の録音と文字起こし", play: "音声を聞く", pause: "止める",
+  //       aiLabel: "AI", otherLabel: "お店", request: "「…」", confirm: "相手：… / 用件：…", result: "…", note: "※ …",
+  //       lines: [{ who: "ai", text: "…", at: 0 }, { who: "other", text: "…", at: 6.2 }] }
+  callAudio: null,
   plans: [
     { id: "standard", name: "スタンダード", monthlyYenTaxIncluded: 0, includes: ["050 番号ひとつ", "AI アシスタントによる発信と着信", "通話履歴と文字起こし"], notes: [] }
   ],

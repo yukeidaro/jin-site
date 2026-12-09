@@ -31,7 +31,7 @@ function documentFixture(html) {
       this.checked = Object.hasOwn(attributes, "checked");
       this.value = attributes.value || "";
       if (tag === "img") { this.complete = true; this.naturalWidth = Number(attributes.width); }
-      if (tag === "video") { this.paused = true; this.playCalls = 0; this.ended = false; }
+      if (tag === "video" || tag === "audio") { this.paused = true; this.playCalls = 0; this.ended = false; }
       this.ownText = "";
       this.rect = { top: 10, bottom: 100, left: 10, right: 500 };
     }
@@ -113,7 +113,7 @@ function documentFixture(html) {
       selector = selector.replace(":not(:disabled)", "");
       if (selector.includes(":checked") && !this.checked) return false;
       selector = selector.replace(":checked", "");
-      const tag = selector.match(/^[a-z]+/i)?.[0];
+      const tag = selector.match(/^[a-z][a-z0-9]*/i)?.[0];
       if (tag && this.tagName !== tag.toUpperCase()) return false;
       const id = selector.match(/#([\w-]+)/)?.[1];
       if (id && this.id !== id) return false;
@@ -203,7 +203,7 @@ function documentFixture(html) {
   return document;
 }
 
-function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false, observers = false, recordings } = {}) {
+function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetchImpl, confirmed = false, desktop = false, width = 1440, reducedMotion = false, observers = false, recordings, callAudio } = {}) {
   const document = documentFixture(html);
   const english = html.includes('<html lang="en">');
   const landing = [phoneHtml, englishPhoneHtml].includes(html);
@@ -284,6 +284,7 @@ function fixture({ html = applyHtml, query = "", host = "localhost", fetch: fetc
     englishConfigSource.replace('"pricingConfirmed": false', '"pricingConfirmed": true') : englishConfigSource, context);
   vm.runInContext(confirmed ? configSource.replace("pricingConfirmed: false", "pricingConfirmed: true") : configSource, context);
   if (recordings) window.JIN_PHONE.heroRecordings = recordings;
+  if (callAudio) window.JIN_PHONE.callAudio = callAudio;
   const run = source => vm.runInContext(source, context);
   const get = id => document.getElementById(id);
   return { document, window, location, context, get, run, timers, logs, requests, destinations, media, observed, frames };
@@ -425,7 +426,7 @@ test("one decorative slanted card has a static accessible description, with the 
     "AI アシスタントに電話を頼み、Jin Phone が電話をかける様子の例");
   assert.equal(visual.querySelector("figcaption").textContent,
     "画面はイメージです。対応する AI アシスタントは提供開始前にご案内します。");
-  assert.equal((phoneHtml.match(/対応する AI アシスタントは提供開始前にご案内します。/g) || []).length, 1);
+  assert.equal((visual.textContent.match(/対応する AI アシスタントは提供開始前にご案内します。/g) || []).length, 1);
   assert.match(phoneStyles, /\.phone-hero-card\s*\{[^}]*border-radius: 28px;[^}]*transform: skewY\(-6deg\);/);
   assert.match(phoneStyles, /\.phone-hero-card-content\s*\{[^}]*transform: skewY\(6deg\);/);
   // A screen clip is shown straight: the slant is removed while the recordings are on screen.
@@ -467,6 +468,57 @@ test("the shipped hero clips are screen images shown on their own: no label, no 
   const caption = f.document.querySelector("[data-hero-caption]");
   assert.equal(caption.hidden, true);
   assert.doesNotMatch(caption.textContent, /実際の画面の録画/);
+});
+
+const callAudio = {
+  src: "/ja/phone/img/call-example.m4a", duration: 48, heading: "実際の通話の録音と文字起こし", play: "音声を聞く", pause: "止める",
+  aiLabel: "AI", otherLabel: "お店", result: "20時、2名で予約できました。", note: "※ 録音です。",
+  lines: [{ who: "ai", text: "AI アシスタントです。", at: 0 }, { who: "other", text: "はい。", at: 6 }, { who: "ai", text: "お願いします。", at: 9 }]
+};
+
+test("without a call recording the written call example stays and no player is created", () => {
+  const f = fixture({ html: phoneHtml });
+  f.run(phoneSource);
+  assert.equal(f.window.JIN_PHONE.callAudio, null);
+  const section = f.document.getElementById("call-example");
+  assert.equal(section.querySelector("audio"), null);
+  assert.equal(section.querySelector(".phone-transcript").children.length, 6);
+});
+
+test("a configured call recording replaces the example with its transcript and follows playback", async () => {
+  const f = fixture({ html: phoneHtml, callAudio });
+  f.run(phoneSource);
+  const section = f.document.getElementById("call-example");
+  const audio = section.querySelector("audio");
+  assert.equal(audio.getAttribute("src"), callAudio.src);
+  assert.equal(audio.getAttribute("preload"), "none");
+  assert.equal(section.querySelector(".phone-script").querySelector("h3").textContent, callAudio.heading);
+  assert.equal(section.querySelector(".phone-source").textContent, callAudio.note);
+  assert.equal(section.querySelector(".phone-failure-example").hidden, true);
+  const rows = Array.from(section.querySelector(".phone-transcript").children);
+  assert.deepEqual(rows.map(row => row.querySelector("dt").textContent), ["AI", "お店", "AI"]);
+  assert.deepEqual(rows.map(row => row.querySelector("button").textContent), callAudio.lines.map(line => line.text));
+  const toggle = section.querySelector(".phone-call-play");
+  assert.equal(toggle.textContent, "音声を聞く");
+  assert.equal(section.querySelector(".phone-call-time").textContent, "0:00 / 0:48");
+  assert.ok(rows.every(row => row.dataset.active === undefined));
+
+  await toggle.dispatch("click");
+  assert.equal(audio.playCalls, 1);
+  await audio.dispatch("play");
+  audio.currentTime = 7;
+  await audio.dispatch("timeupdate");
+  assert.equal(toggle.textContent, "止める");
+  assert.equal(toggle.getAttribute("aria-pressed"), "true");
+  assert.equal(section.querySelector(".phone-call-time").textContent, "0:07 / 0:48");
+  assert.deepEqual(rows.map(row => row.dataset.active), [undefined, "true", undefined]);
+
+  await rows[2].querySelector("button").dispatch("click");
+  assert.equal(audio.currentTime, 9);
+  await audio.dispatch("ended");
+  assert.equal(audio.currentTime, 0);
+  assert.equal(toggle.textContent, "音声を聞く");
+  assert.ok(rows.every(row => row.dataset.active === undefined));
 });
 
 test("configured recordings cross-fade on ended, retain the previous frame until ready and loop", async () => {
@@ -812,6 +864,149 @@ test("Stripe checkout uses saved IDs; unconfigured payments and untrusted redire
   }
 });
 
+test("bilingual MCP connection guides follow how, use placeholders only and remain readable without JavaScript", () => {
+  for (const [html, placeholder, labels] of [
+    [phoneHtml, "https://（提供開始時にご案内）/mcp", ["Claude", "ChatGPT", "MCP 対応の AI", "Claude Code"]],
+    [englishPhoneHtml, "https://(shared at launch)/mcp", ["Claude", "ChatGPT", "Any MCP client", "Claude Code"]]
+  ]) {
+    const document = documentFixture(html);
+    const sectionIds = document.querySelectorAll("section[id]").map(section => section.id);
+    assert.deepEqual(sectionIds.slice(sectionIds.indexOf("how"), sectionIds.indexOf("how") + 3),
+      ["how", "connect", "safety"]);
+    const section = document.getElementById("connect");
+    assert.ok(document.querySelector(".phone-header").querySelectorAll("a")
+      .some(link => link.getAttribute("href") === "#connect"));
+    const tabs = section.querySelector(".phone-connect-tabs").querySelectorAll("a");
+    const panels = section.querySelectorAll(".phone-connect-panel");
+    assert.deepEqual(tabs.map(tab => tab.textContent), labels);
+    assert.equal(panels.length, 4);
+    assert.ok(panels.every(panel => !panel.hidden));
+    assert.ok(section.querySelectorAll("[data-code-copy]").every(button => button.hidden));
+    assert.equal(section.querySelector(".phone-connect-steps").querySelectorAll("li").length, 3);
+    assert.deepEqual(section.querySelectorAll(".phone-connect-tools code").map(code => code.textContent),
+      ["get_my_number", "place_call", "list_calls", "get_call"]);
+    const code = panels.map(panel => panel.querySelector("code").textContent);
+    assert.equal(code[0], placeholder);
+    assert.equal(code[1], placeholder);
+    assert.deepEqual(JSON.parse(code[2]), { mcpServers: { jinphone: { type: "http", url: placeholder } } });
+    assert.equal(code[3], `claude mcp add --transport http jinphone ${placeholder} --header "Authorization: Bearer $JINPHONE_API_KEY"`);
+    const source = html.match(/<section\b[^>]*id="connect"[\s\S]*?<\/section>/)[0];
+    assert.equal(source.split(placeholder).length - 1, 4);
+    assert.doesNotMatch(source.replaceAll(placeholder, ""), /https?:\/\/|(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i);
+    assert.doesNotMatch(source, /fly\.dev/i);
+    assert.equal(section.querySelectorAll(".phone-source").length, 1);
+  }
+});
+
+test("connection tabs switch independently with accessible roles, roving focus and wrapping arrow keys", async () => {
+  for (const html of [phoneHtml, englishPhoneHtml]) {
+    const f = fixture({ html });
+    f.run(phoneSource);
+    const tabList = f.get("connect-tabs");
+    const tabs = tabList.querySelectorAll("a");
+    const panels = f.get("connect").querySelectorAll(".phone-connect-panel");
+    assert.equal(tabList.getAttribute("role"), "tablist");
+    const checkSelection = selected => {
+      tabs.forEach((tab, index) => {
+        assert.equal(tab.getAttribute("role"), "tab");
+        assert.equal(tab.getAttribute("aria-controls"), panels[index].id);
+        assert.equal(tab.getAttribute("aria-selected"), String(index === selected));
+        assert.equal(tab.tabIndex, index === selected ? 0 : -1);
+        assert.equal(panels[index].getAttribute("role"), "tabpanel");
+        assert.equal(panels[index].getAttribute("aria-labelledby"), tab.id);
+        assert.equal(panels[index].hidden, index !== selected);
+      });
+    };
+    checkSelection(0);
+    for (const index of [1, 2, 0]) {
+      const event = await tabs[index].dispatch("click");
+      assert.equal(event.prevented, true);
+      checkSelection(index);
+    }
+    let selected = 0;
+    for (const [key, next] of [
+      ["ArrowRight", 1], ["ArrowRight", 2], ["ArrowRight", 3], ["ArrowRight", 0], ["ArrowLeft", 3],
+      ["Home", 0], ["ArrowUp", 3], ["End", 3], ["ArrowDown", 0]
+    ]) {
+      const event = await tabs[selected].dispatch("keydown", { key });
+      selected = next;
+      assert.equal(event.prevented, true);
+      assert.equal(f.document.activeElement, tabs[selected]);
+      checkSelection(selected);
+    }
+    assert.equal((await tabs[0].dispatch("keydown", { key: "Tab" })).prevented, undefined);
+    checkSelection(0);
+    assert.equal(f.get("scene-reserve").hidden, false);
+    assert.equal(f.get("tab-reserve").getAttribute("aria-selected"), "true");
+    assert.equal(f.window.scrollY, 0);
+    assert.equal(f.location.hash, "");
+  }
+});
+
+test("connection deep links select their panel with reduced motion and without observers", async () => {
+  for (const html of [phoneHtml, englishPhoneHtml]) {
+    const f = fixture({ html, query: "#connect-code", reducedMotion: true });
+    f.run(phoneSource);
+    assert.equal(f.get("connect-code").hidden, false);
+    assert.equal(f.get("connect-claude").hidden, true);
+    assert.equal(f.get("connect-tab-code").getAttribute("aria-selected"), "true");
+    await f.get("connect-tab-code").dispatch("keydown", { key: "ArrowRight" });
+    assert.equal(f.get("connect-claude").hidden, false);
+    assert.equal(f.document.activeElement, f.get("connect-tab-claude"));
+  }
+});
+
+test("every connection copy control writes its panel text and restores its localized label after two seconds", async () => {
+  for (const [html, label, copied] of [
+    [phoneHtml, "コピー", "コピーしました"], [englishPhoneHtml, "Copy", "Copied"]
+  ]) {
+    const f = fixture({ html });
+    const writes = [];
+    f.context.navigator = { clipboard: { writeText: async value => { writes.push(value); } } };
+    f.run(phoneSource);
+    const tabs = f.get("connect-tabs").querySelectorAll("a");
+    const panels = f.get("connect").querySelectorAll(".phone-connect-panel");
+    for (const [index, panel] of panels.entries()) {
+      await tabs[index].dispatch("click");
+      const button = panel.querySelector("[data-code-copy]");
+      assert.equal(button.hidden, false);
+      assert.equal(button.textContent, label);
+      await button.dispatch("click");
+      assert.equal(writes.at(-1), panel.querySelector("code").textContent);
+      assert.equal(button.textContent, copied);
+      const firstReset = [...f.timers].find(([, timer]) => timer.delay === 2000)[0];
+      await button.dispatch("click");
+      assert.equal(f.timers.has(firstReset), false);
+      const resets = [...f.timers].filter(([, timer]) => timer.delay === 2000);
+      assert.equal(resets.length, 1);
+      const [id, timer] = resets[0];
+      f.timers.delete(id);
+      timer.work();
+      assert.equal(button.textContent, label);
+    }
+    assert.equal(writes.length, 8);
+  }
+});
+
+test("unavailable clipboard controls stay hidden and rejected copies never show success", async () => {
+  for (const navigator of [undefined, {}, { clipboard: {} }]) {
+    const f = fixture({ html: phoneHtml });
+    if (navigator) f.context.navigator = navigator;
+    f.run(phoneSource);
+    assert.ok(f.get("connect").querySelectorAll("[data-code-copy]").every(button => button.hidden));
+  }
+  for (const html of [phoneHtml, englishPhoneHtml]) {
+    const f = fixture({ html });
+    f.context.navigator = { clipboard: { writeText: async () => { throw new Error("Permission denied"); } } };
+    f.run(phoneSource);
+    const button = f.get("connect-claude").querySelector("[data-code-copy]");
+    await button.dispatch("click");
+    assert.equal(button.textContent, button.dataset.copyLabel);
+    assert.equal([...f.timers.values()].some(timer => timer.delay === 2000), false);
+    assert.ok(f.logs.some(entry => entry[0] === "Jin Phone connection code could not be copied."));
+  }
+});
+
 test("tabs, mobile sticky, click-only quiz, focus trap and focus restoration", async () => {
   const f = fixture({ html: phoneHtml, width: 375 });
   passHero(f);
@@ -1102,11 +1297,11 @@ test("one advance-application band keeps factual copy, no unset offers or dates,
 test("numeric specifications reference the factual list; example and preview footnotes remain local", () => {
   const f = fixture({ html: phoneHtml, query: "?pricing=preview" });
   f.run(phoneSource);
-  for (const id of ["how", "features", "safety", "pricing", "faq"]) {
+  for (const id of ["how", "connect", "features", "safety", "pricing", "faq"]) {
     const section = f.get(id);
     const sources = section.querySelectorAll("p").filter(p => p.getAttribute("class") === "phone-source" || p.className === "phone-source");
-    assert.equal(sources.length, ["pricing", "faq"].includes(id) ? 1 : 0, `${id} has no repeated specification footnote`);
-    if (sources.length) assert.match(sources[0].textContent, /仮料金/);
+    assert.equal(sources.length, ["connect", "pricing", "faq"].includes(id) ? 1 : 0, `${id} has no repeated specification footnote`);
+    if (sources.length && id !== "connect") assert.match(sources[0].textContent, /仮料金/);
   }
   assert.equal(f.document.querySelector(".phone-connection").querySelectorAll(".phone-source").length, 0);
   assert.equal(f.document.querySelector(".phone-comparison").getAttribute("aria-describedby"), "phone-pricing-source");
