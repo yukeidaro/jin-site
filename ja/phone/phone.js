@@ -571,6 +571,7 @@
     mock.hidden = false;
     recordingLabel.hidden = true;
     heroCaption.textContent = mockCaption;
+    heroCaption.hidden = false;
     heroVisual.dataset.mode = "mock";
   }
   function syncRecordingPlayback() {
@@ -624,10 +625,13 @@
       pendingRecording = null;
       mock.hidden = true;
       recordingStage.hidden = false;
+      // An entry with notes: false is a screen image shown on its own: no label and no caption under it.
+      // It never gets the real-recording caption. Its label stays as the accessible name only.
+      const notes = entry.notes !== false;
       recordingLabel.textContent = entry.label;
-      recordingLabel.hidden = false;
-      // A clip that is a screen image, not a real recording, replaces the caption with its own.
-      heroCaption.textContent = entry.caption || text.recordingCaption;
+      recordingLabel.hidden = !notes;
+      heroCaption.textContent = notes ? entry.caption || text.recordingCaption : mockCaption;
+      heroCaption.hidden = !notes;
       heroVisual.dataset.mode = posterOnly ? "poster" : "recording";
       heroVisual.dataset.recordingIndex = index;
       clearTimeout(fadeTimer);
@@ -649,6 +653,7 @@
     mock.hidden = false;
     recordingLabel.hidden = true;
     heroCaption.textContent = mockCaption;
+    heroCaption.hidden = false;
     heroVisual.dataset.mode = "mock";
     if (recordings.length && !recordingFailed) showRecording(0);
   }

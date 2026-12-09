@@ -4,12 +4,13 @@ window.JIN_PHONE_CONFIG = {
   // 表示する名前はここで追加・削除できます。提供開始時の対応を示す一覧ではありません。
   heroAiNames: ["AI", "Muse", "Grok Bot", "OpenClaw", "Claude", "ChatGPT", "Gemini"],
   // 実機の録画を入れるときは caption を省く（「実際の画面の録画です。」と表示される）。
-  // caption を書いた項目は、実機の録画ではない画面イメージとして、その文言を表示する。
+  // notes: false の項目は、実機の録画ではない画面イメージ。動画だけを見せ、下にラベルも注釈も出さない（label は読み上げ用の名前にだけ使う）。
+  // caption を書いた項目は、その文言を注釈として表示する。
   // 例: { name: "Grok Bot", src: "/ja/phone/img/rec-grok-bot.mp4", poster: "/ja/phone/img/rec-grok-bot.webp", width: 720, height: 1296, label: "Grok Bot の実際の画面" }
   heroRecordings: [
-    { name: "Muse", src: "/ja/phone/img/rec-muse-mock.mp4", poster: "/ja/phone/img/rec-muse-mock.webp", width: 720, height: 1296, label: "Muse 風の画面イメージ", caption: "画面はイメージです。対応する AI アシスタントは提供開始前にご案内します。" },
-    { name: "Grok Bot", src: "/ja/phone/img/rec-grok-bot-mock.mp4", poster: "/ja/phone/img/rec-grok-bot-mock.webp", width: 720, height: 1296, label: "Grok Bot 風の画面イメージ", caption: "画面はイメージです。対応する AI アシスタントは提供開始前にご案内します。" },
-    { name: "Dots", src: "/ja/phone/img/rec-dots-mock.mp4", poster: "/ja/phone/img/rec-dots-mock.webp", width: 720, height: 1296, label: "Dots 風の画面イメージ", caption: "画面はイメージです。対応する AI アシスタントは提供開始前にご案内します。" }
+    { name: "Muse", src: "/ja/phone/img/rec-muse-mock.mp4", poster: "/ja/phone/img/rec-muse-mock.webp", width: 720, height: 1296, label: "Muse 風の画面イメージ", notes: false },
+    { name: "Grok Bot", src: "/ja/phone/img/rec-grok-bot-mock.mp4", poster: "/ja/phone/img/rec-grok-bot-mock.webp", width: 720, height: 1296, label: "Grok Bot 風の画面イメージ", notes: false },
+    { name: "Dots", src: "/ja/phone/img/rec-dots-mock.mp4", poster: "/ja/phone/img/rec-dots-mock.webp", width: 720, height: 1296, label: "Dots 風の画面イメージ", notes: false }
   ],
   plans: [
     { id: "standard", name: "スタンダード", monthlyYenTaxIncluded: 0, includes: ["050 番号ひとつ", "AI アシスタントによる発信と着信", "通話履歴と文字起こし"], notes: [] }

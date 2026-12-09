@@ -450,22 +450,22 @@ test("an empty recording list preserves the HTML mock without creating media or 
   assert.match(f.document.querySelector("[data-hero-caption]").textContent, /画面はイメージです/);
 });
 
-test("the shipped hero clips are screen images, each labelled as an image and never as a real recording", async () => {
+test("the shipped hero clips are screen images shown on their own: no label, no caption, never the real-recording caption", async () => {
   const f = fixture({ html: phoneHtml });
   f.run(phoneSource);
   const shipped = Array.from(f.window.JIN_PHONE.heroRecordings);
   assert.deepEqual(shipped.map(entry => entry.name), ["Muse", "Grok Bot", "Dots"]);
   for (const entry of shipped) {
     assert.match(entry.src, /^\/ja\/phone\/img\/rec-[a-z-]+-mock\.mp4$/);
-    assert.match(entry.label, /風の画面イメージ$/);
+    assert.equal(entry.notes, false);
     assert.doesNotMatch(entry.label, /実際/);
-    assert.match(entry.caption, /^画面はイメージです。/);
   }
   const first = f.document.querySelector("video");
   await first.dispatch("loadeddata");
-  assert.equal(f.document.querySelector("[data-hero-recording-label]").textContent, "Muse 風の画面イメージ");
-  assert.equal(f.document.querySelector("[data-hero-caption]").textContent,
-    "画面はイメージです。対応する AI アシスタントは提供開始前にご案内します。");
+  assert.equal(f.document.querySelector("[data-hero-recording-label]").hidden, true);
+  const caption = f.document.querySelector("[data-hero-caption]");
+  assert.equal(caption.hidden, true);
+  assert.doesNotMatch(caption.textContent, /実際の画面の録画/);
 });
 
 test("configured recordings cross-fade on ended, retain the previous frame until ready and loop", async () => {
