@@ -2181,7 +2181,7 @@ for (const [filename, source, noindex] of phonePages) {
     check(source.includes(`<link rel="stylesheet" href="/${stylesheet}">`),
       `${filename} must use the shared local styles and scoped Phone styles.`);
   }
-  check(japanese ? source.includes("現在は提供開始前です") && /提供開始後/.test(source) :
+  check(japanese ? /提供開始後/.test(source) && source.includes("先行申込") :
     source.includes("Not yet available.") && /after launch/i.test(source),
     `${filename} must not imply immediate availability or number issuance.`);
   if (/pricingConfirmed:\s*false/.test(phoneConfig)) {
