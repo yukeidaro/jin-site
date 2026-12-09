@@ -92,6 +92,55 @@
     return animation;
   }
 
+  const connectTabList = document.getElementById("connect-tabs");
+  if (connectTabList) {
+    const connectTabs = [...connectTabList.querySelectorAll("a")];
+    const connectPanels = connectTabs.map(tab => document.querySelector(tab.getAttribute("href")));
+    const selectConnection = (index, focus = false) => {
+      connectTabs.forEach((tab, position) => {
+        tab.setAttribute("aria-selected", String(position === index));
+        tab.tabIndex = position === index ? 0 : -1;
+        connectPanels[position].hidden = position !== index;
+      });
+      if (focus) connectTabs[index].focus();
+    };
+    connectTabList.setAttribute("role", "tablist");
+    connectTabs.forEach((tab, index) => {
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", connectPanels[index].id);
+      connectPanels[index].setAttribute("role", "tabpanel");
+      connectPanels[index].tabIndex = 0;
+      tab.addEventListener("click", event => { event.preventDefault(); selectConnection(index); });
+      tab.addEventListener("keydown", event => {
+        let next;
+        if (["ArrowRight", "ArrowDown"].includes(event.key)) next = (index + 1) % connectTabs.length;
+        if (["ArrowLeft", "ArrowUp"].includes(event.key)) next = (index + connectTabs.length - 1) % connectTabs.length;
+        if (event.key === "Home") next = 0;
+        if (event.key === "End") next = connectTabs.length - 1;
+        if (next !== undefined) { event.preventDefault(); selectConnection(next, true); }
+      });
+    });
+    selectConnection(Math.max(0, connectPanels.findIndex(panel => `#${panel.id}` === location.hash)));
+  }
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    document.querySelectorAll("[data-code-copy]").forEach(button => {
+      const code = button.closest(".phone-code-panel").querySelector("code");
+      let reset;
+      button.hidden = false;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+        } catch (error) {
+          console.warn("Jin Phone connection code could not be copied.", error);
+          return;
+        }
+        clearTimeout(reset);
+        button.textContent = button.dataset.copiedLabel;
+        reset = setTimeout(() => { button.textContent = button.dataset.copyLabel; }, 2000);
+      });
+    });
+  }
+
   const tabList = document.getElementById("scene-tabs");
   const tabs = [...tabList.querySelectorAll("a")];
   const panels = tabs.map(tab => document.querySelector(tab.getAttribute("href")));

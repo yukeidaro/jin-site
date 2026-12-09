@@ -60,7 +60,7 @@
 <header class="phone-header">
   <div class="wrap phone-nav">
     <a class="brand" href="/ja/phone/" aria-current="page"><img src="/brand/jin-mark-white.svg" width="24" height="24" alt="">Jin Phone</a>
-    <nav aria-label="Jin Phone ナビゲーション"><a href="#pricing">先行申込について</a><a href="#how">始め方</a><a href="#faq">よくある質問</a></nav>
+    <nav aria-label="Jin Phone ナビゲーション"><a href="#pricing">先行申込について</a><a href="#how">始め方</a><a href="#connect">つなぎ方</a><a href="#faq">よくある質問</a></nav>
     <a class="btn btn-p" data-cta="header" href="/ja/phone/apply/?from=header">先行申込（無料） <span aria-hidden="true">→</span></a>
   </div>
 </header>
@@ -189,7 +189,55 @@
       </div>
     </div>
   </section>
-  <section class="phone-section phone-alternate" id="safety" aria-labelledby="safety-heading">
+  <section class="phone-section phone-alternate" id="connect" aria-labelledby="connect-heading">
+    <div class="wrap">
+      <h2 id="connect-heading">AI アシスタントとの、<span class="phone-marker ja-phrase">つなぎ方</span></h2>
+      <p class="phone-section-lead">URL をひとつ登録するだけ。API キーや設定ファイルを手で扱う必要はありません。</p>
+      <p class="phone-connect-intro">Jin Phone のリモート MCP サーバーに接続します。OAuth 対応の AI では、Jin Phone の画面でログインし、「許可する」を押します。接続には、先に本人確認と 050 番号の発行が必要です。</p>
+      <nav class="phone-connect-tabs" id="connect-tabs" aria-label="AI アシスタントとのつなぎ方">
+        <a id="connect-tab-claude" href="#connect-claude">Claude</a>
+        <a id="connect-tab-mcp" href="#connect-mcp">MCP 対応の AI</a>
+        <a id="connect-tab-code" href="#connect-code">Claude Code</a>
+      </nav>
+      <div class="phone-connect-panel" id="connect-claude" aria-labelledby="connect-tab-claude">
+        <ol class="phone-connect-steps">
+          <li>Jin Phone の画面で「Claude と連携する」を押す</li>
+          <li>Claude の「カスタムコネクタを追加」に URL を入れて保存</li>
+          <li>Jin Phone の画面で「許可する」を押す</li>
+        </ol>
+        <div class="phone-code-panel">
+          <div class="phone-code-header"><h3>Claude</h3><button class="phone-code-copy" type="button" data-code-copy data-copy-label="コピー" data-copied-label="コピーしました" aria-live="polite" hidden>コピー</button></div>
+          <pre tabindex="0" role="region" aria-label="MCP サーバー URL"><code>https://（提供開始時にご案内）/mcp</code></pre>
+        </div>
+      </div>
+      <div class="phone-connect-panel" id="connect-mcp" aria-labelledby="connect-tab-mcp">
+        <p>設定画面は AI アシスタントによって異なります。</p>
+        <div class="phone-code-panel">
+          <div class="phone-code-header"><h3>MCP 対応の AI</h3><button class="phone-code-copy" type="button" data-code-copy data-copy-label="コピー" data-copied-label="コピーしました" aria-live="polite" hidden>コピー</button></div>
+          <pre tabindex="0" role="region" aria-label="MCP 接続設定の例"><code>{
+  "mcpServers": {
+    "jinphone": { "type": "http", "url": "https://（提供開始時にご案内）/mcp" }
+  }
+}</code></pre>
+        </div>
+      </div>
+      <div class="phone-connect-panel" id="connect-code" aria-labelledby="connect-tab-code">
+        <p>OAuth に対応していないクライアント向けの開発者用手順です。Jin Phone の画面で API キーを発行し、Authorization ヘッダーで送信します。</p>
+        <div class="phone-code-panel">
+          <div class="phone-code-header"><h3>Claude Code</h3><button class="phone-code-copy" type="button" data-code-copy data-copy-label="コピー" data-copied-label="コピーしました" aria-live="polite" hidden>コピー</button></div>
+          <pre tabindex="0" role="region" aria-label="Claude Code の接続コマンド"><code>claude mcp add --transport http jinphone https://（提供開始時にご案内）/mcp --header "Authorization: Bearer $JINPHONE_API_KEY"</code></pre>
+        </div>
+      </div>
+      <ul class="phone-connect-tools" aria-label="利用できるツール">
+        <li><code>get_my_number</code><span>自分の 050 番号を確認</span></li>
+        <li><code>place_call</code><span>相手と用件を指定して発信</span></li>
+        <li><code>list_calls</code><span>通話履歴を見る</span></li>
+        <li><code>get_call</code><span>通話の詳細と文字起こしを見る</span></li>
+      </ul>
+      <p class="phone-source">提供開始前のため、URL と対応する AI アシスタントは提供開始前にご案内します。画面と手順は変わることがあります。</p>
+    </div>
+  </section>
+  <section class="phone-section" id="safety" aria-labelledby="safety-heading">
     <div class="wrap">
       <h2 id="safety-heading">AI が話す前に、<span class="phone-marker ja-phrase">あなたが確認</span></h2>
       <div class="phone-safety-columns">
@@ -205,7 +253,7 @@
       </div>
     </div>
   </section>
-  <section class="phone-section" id="pricing" aria-labelledby="pricing-heading">
+  <section class="phone-section phone-alternate" id="pricing" aria-labelledby="pricing-heading">
     <div class="wrap phone-pricing">
       <h2 id="pricing-heading">先行申込について</h2>
       <div class="phone-facts-list"><section aria-labelledby="facts-known"><h3 id="facts-known">先行申込とサービスの内容</h3><ul id="phone-pricing-source"><li>先行申込は無料</li><li>個人向け、050 番号ひとつ</li><li>発信・着信の音声通話</li><li>発信は1分に3回・1日30回まで</li><li>文字起こしは30日保存</li></ul></section></div>
@@ -214,7 +262,7 @@
       <article class="phone-requirements"><h3>先行申込で入力すること</h3><ul><li>お名前</li><li>メールアドレス</li><li>任せたい電話（未定でも可）</li><li>使っている AI（選択式）</li></ul><p>電話番号・住所・本人確認・お支払いは不要です。</p></article>
     </div>
   </section>
-  <section class="phone-section phone-alternate" id="faq" aria-labelledby="faq-heading">
+  <section class="phone-section" id="faq" aria-labelledby="faq-heading">
     <div class="wrap phone-faq">
       <h2 id="faq-heading">よくある質問</h2>
       <details><summary>AI が勝手に電話をかけることはありますか？</summary><p>ありません。発信の前に、かける相手と用件をあなたが確認します。</p></details>
@@ -226,7 +274,7 @@
       <details><summary>法人でも使えますか？</summary><p>Jin Phone は個人向けです。法人向けの電話自動応答ではありません。法人での利用については、<span class="email-contact"><span class="email-address">hello@jinai.md</span> <button type="button" class="copy-email" data-copy="hello@jinai.md">コピー</button></span> へご相談ください。</p></details>
     </div>
   </section>
-  <section class="phone-section phone-consider" id="consider" aria-labelledby="consider-heading">
+  <section class="phone-section phone-alternate phone-consider" id="consider" aria-labelledby="consider-heading">
     <div class="wrap"><h2 id="consider-heading">まだ決めきれない方へ</h2><p class="phone-section-lead"><span class="ja-phrase">予約、折り返し、問い合わせ。</span><span class="ja-phrase">あなたが任せたい電話を、</span><span class="ja-phrase">2問で探してみませんか。</span></p><button class="btn phone-secondary" type="button" data-quiz-open data-cta="quiz" aria-haspopup="dialog" hidden>使い方診断 <span aria-hidden="true">→</span></button><noscript><a class="phone-text-link" href="#scenes">使い方の例を見る</a></noscript></div>
   </section>
   <section class="phone-section phone-final" id="final-cta" aria-labelledby="final-heading">

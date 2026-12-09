@@ -60,7 +60,7 @@
 <header class="phone-header">
   <div class="wrap phone-nav">
     <a class="brand" href="/phone/" aria-current="page"><img src="/brand/jin-mark-white.svg" width="24" height="24" alt="">Jin Phone</a>
-    <nav aria-label="Jin Phone navigation"><a href="#pricing">Pre-orders</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+    <nav aria-label="Jin Phone navigation"><a href="#pricing">Pre-orders</a><a href="#how">How it works</a><a href="#connect">Connect</a><a href="#faq">FAQ</a></nav>
     <a class="btn btn-p" data-cta="header" href="/phone/apply/?from=header">Pre-order for free <span aria-hidden="true">→</span></a>
   </div>
 </header>
@@ -189,7 +189,55 @@
       </div>
     </div>
   </section>
-  <section class="phone-section phone-alternate" id="safety" aria-labelledby="safety-heading">
+  <section class="phone-section phone-alternate" id="connect" aria-labelledby="connect-heading">
+    <div class="wrap">
+      <h2 id="connect-heading">Connect your AI assistant</h2>
+      <p class="phone-section-lead">Register one URL. No need to handle API keys or configuration files by hand.</p>
+      <p class="phone-connect-intro">Jin Phone provides a remote MCP server. With an AI assistant that supports OAuth, sign in on the Jin Phone screen and select "Allow". You need to verify your identity and receive your 050 number before connecting.</p>
+      <nav class="phone-connect-tabs" id="connect-tabs" aria-label="Ways to connect your AI assistant">
+        <a id="connect-tab-claude" href="#connect-claude">Claude</a>
+        <a id="connect-tab-mcp" href="#connect-mcp">Any MCP client</a>
+        <a id="connect-tab-code" href="#connect-code">Claude Code</a>
+      </nav>
+      <div class="phone-connect-panel" id="connect-claude" aria-labelledby="connect-tab-claude">
+        <ol class="phone-connect-steps">
+          <li>Select "Connect with Claude" on the Jin Phone screen</li>
+          <li>Enter the URL in Claude's "Add custom connector" screen and save</li>
+          <li>Select "Allow" on the Jin Phone screen</li>
+        </ol>
+        <div class="phone-code-panel">
+          <div class="phone-code-header"><h3>Claude</h3><button class="phone-code-copy" type="button" data-code-copy data-copy-label="Copy" data-copied-label="Copied" aria-live="polite" hidden>Copy</button></div>
+          <pre tabindex="0" role="region" aria-label="MCP server URL"><code>https://(shared at launch)/mcp</code></pre>
+        </div>
+      </div>
+      <div class="phone-connect-panel" id="connect-mcp" aria-labelledby="connect-tab-mcp">
+        <p>The exact settings screen differs by assistant.</p>
+        <div class="phone-code-panel">
+          <div class="phone-code-header"><h3>Any MCP client</h3><button class="phone-code-copy" type="button" data-code-copy data-copy-label="Copy" data-copied-label="Copied" aria-live="polite" hidden>Copy</button></div>
+          <pre tabindex="0" role="region" aria-label="Example MCP connection settings"><code>{
+  "mcpServers": {
+    "jinphone": { "type": "http", "url": "https://(shared at launch)/mcp" }
+  }
+}</code></pre>
+        </div>
+      </div>
+      <div class="phone-connect-panel" id="connect-code" aria-labelledby="connect-tab-code">
+        <p>This developer route is for clients without OAuth. Issue an API key on the Jin Phone screen and send it in an Authorization header.</p>
+        <div class="phone-code-panel">
+          <div class="phone-code-header"><h3>Claude Code</h3><button class="phone-code-copy" type="button" data-code-copy data-copy-label="Copy" data-copied-label="Copied" aria-live="polite" hidden>Copy</button></div>
+          <pre tabindex="0" role="region" aria-label="Claude Code connection command"><code>claude mcp add --transport http jinphone https://(shared at launch)/mcp --header "Authorization: Bearer $JINPHONE_API_KEY"</code></pre>
+        </div>
+      </div>
+      <ul class="phone-connect-tools" aria-label="Available tools">
+        <li><code>get_my_number</code><span>Check your 050 number</span></li>
+        <li><code>place_call</code><span>Call a recipient with a specified purpose</span></li>
+        <li><code>list_calls</code><span>View call history</span></li>
+        <li><code>get_call</code><span>View call details and the transcript</span></li>
+      </ul>
+      <p class="phone-source">The service has not launched. We will share the URL and supported AI assistants before launch. Screens and steps may change.</p>
+    </div>
+  </section>
+  <section class="phone-section" id="safety" aria-labelledby="safety-heading">
     <div class="wrap">
       <h2 id="safety-heading">Before AI speaks, <span class="phone-marker">you confirm</span></h2>
       <div class="phone-safety-columns">
@@ -205,7 +253,7 @@
       </div>
     </div>
   </section>
-  <section class="phone-section" id="pricing" aria-labelledby="pricing-heading">
+  <section class="phone-section phone-alternate" id="pricing" aria-labelledby="pricing-heading">
     <div class="wrap phone-pricing">
       <h2 id="pricing-heading">Pre-orders</h2>
       <div class="phone-facts-list"><section aria-labelledby="facts-known"><h3 id="facts-known">What you are pre-ordering</h3><ul id="phone-pricing-source"><li>Pre-ordering is free</li><li>One 050 number per person</li><li>Incoming and outgoing voice calls</li><li>Up to 3 outgoing call attempts per minute and 30 per day</li><li>Transcripts kept for 30 days</li></ul></section></div>
@@ -214,7 +262,7 @@
       <article class="phone-requirements"><h3>What we ask for now</h3><ul><li>Name</li><li>Email address</li><li>Calls you want help with (not sure is fine)</li><li>The AI you use (choose from a list)</li></ul><p>No phone number, address, ID verification or payment is needed to pre-order.</p></article>
     </div>
   </section>
-  <section class="phone-section phone-alternate" id="faq" aria-labelledby="faq-heading">
+  <section class="phone-section" id="faq" aria-labelledby="faq-heading">
     <div class="wrap phone-faq">
       <h2 id="faq-heading">FAQ</h2>
       <details><summary>Can AI make a call without my approval?</summary><p>No. You confirm who to call and what to ask before each outgoing call.</p></details>
@@ -226,7 +274,7 @@
       <details><summary>Who is Jin Phone for?</summary><p>Jin Phone is for residents of Japan with a My Number card. It is a service for individuals, not a business phone answering system. For business enquiries, contact <span class="email-contact"><span class="email-address">hello@jinai.md</span> <button type="button" class="copy-email" data-copy="hello@jinai.md">Copy</button></span>.</p></details>
     </div>
   </section>
-  <section class="phone-section phone-consider" id="consider" aria-labelledby="consider-heading">
+  <section class="phone-section phone-alternate phone-consider" id="consider" aria-labelledby="consider-heading">
     <div class="wrap"><h2 id="consider-heading">Still deciding?</h2><p class="phone-section-lead">Bookings, return calls or questions. Find a call you would like to hand over with two short questions.</p><button class="btn phone-secondary" type="button" data-quiz-open data-cta="quiz" aria-haspopup="dialog" hidden>Find your use case <span aria-hidden="true">→</span></button><noscript><a class="phone-text-link" href="#scenes">Explore the examples</a></noscript></div>
   </section>
   <section class="phone-section phone-final" id="final-cta" aria-labelledby="final-heading">

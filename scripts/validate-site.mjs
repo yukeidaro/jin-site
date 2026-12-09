@@ -2264,7 +2264,7 @@ check(/<dl class="phone-transcript">[\s\S]*?<dt>AI<\/dt>[\s\S]*?<dt>お店<\/dt>
   phoneHowSection.includes('src="/ja/phone/img/steps.webp"') &&
   ["01", "02", "03"].every(number => phoneConnection.includes(`>${number}</span>`)),
   "Jin Phone must retain its example transcript, with one wide illustration accompanying three numbered steps.");
-for (const id of ["scenes", "call-example", "how", "features", "safety", "pricing", "application-flow", "faq", "consider", "final-cta"]) {
+for (const id of ["scenes", "call-example", "how", "connect", "features", "safety", "pricing", "application-flow", "faq", "consider", "final-cta"]) {
   check(phoneHtml.includes(`id="${id}"`), `Jin Phone must retain its ${id} section.`);
 }
 for (const source of ["header", "hero", "sticky", "quiz", "exit", "final", "campaign", "how"]) {
@@ -2321,6 +2321,21 @@ check(phoneFormClient.includes("crypto.randomUUID()") && phoneFormClient.include
   phoneConfig.includes('local && params.get("api") === "mock"'),
   "Jin Phone must retain its API contract, idempotent identifiers, timeout, trusted checkout host and local-only overrides.");
 const phoneSectionIds = source => [...source.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map(match => match[1]);
+for (const [source, placeholder] of [
+  [phoneHtml, "https://（提供開始時にご案内）/mcp"],
+  [englishPhone, "https://(shared at launch)/mcp"]
+]) {
+  const section = source.match(/<section\b[^>]*id="connect"[\s\S]*?<\/section>/)?.[0] || "";
+  const ids = phoneSectionIds(source);
+  check(ids[ids.indexOf("how") + 1] === "connect" && ids[ids.indexOf("connect") + 1] === "safety" &&
+    count(section, /id="connect-tab-(?:claude|mcp|code)"/g) === 3 &&
+    count(section, /data-code-copy\b/g) === 3 &&
+    count(section, /class="phone-connect-panel"/g) === 3 &&
+    section.split(placeholder).length - 1 === 3 &&
+    !/https?:\/\/|(?:[a-z0-9-]+\.)+[a-z]{2,}\b/i.test(section.replaceAll(placeholder, "")) &&
+    ["get_my_number", "place_call", "list_calls", "get_call"].every(name => section.includes(`<code>${name}</code>`)),
+    "Jin Phone connection guides must follow how, precede safety and retain three code tabs, launch placeholders only and the four MCP tools in both languages.");
+}
 check(JSON.stringify(phoneSectionIds(englishPhone)) === JSON.stringify(phoneSectionIds(phoneHtml)) &&
   !/http-equiv="refresh"|location\.replace/.test(englishPhone) &&
   englishPhone.includes('aria-label="Give your AI a phone number."') &&
