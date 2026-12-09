@@ -109,7 +109,6 @@
       tab.setAttribute("role", "tab");
       tab.setAttribute("aria-controls", connectPanels[index].id);
       connectPanels[index].setAttribute("role", "tabpanel");
-      connectPanels[index].tabIndex = 0;
       tab.addEventListener("click", event => { event.preventDefault(); selectConnection(index); });
       tab.addEventListener("keydown", event => {
         let next;
@@ -120,11 +119,18 @@
         if (next !== undefined) { event.preventDefault(); selectConnection(next, true); }
       });
     });
-    selectConnection(Math.max(0, connectPanels.findIndex(panel => `#${panel.id}` === location.hash)));
+    const connectionFromHash = () => connectPanels.findIndex(panel => `#${panel.id}` === location.hash);
+    selectConnection(Math.max(0, connectionFromHash()));
+    window.addEventListener("hashchange", () => {
+      const index = connectionFromHash();
+      if (index >= 0) selectConnection(index);
+    });
   }
   if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
     document.querySelectorAll("[data-code-copy]").forEach(button => {
       const code = button.closest(".phone-code-panel").querySelector("code");
+      const status = document.querySelector("[data-copy-status]");
+      const announce = text => { if (status) status.textContent = text; };
       let reset;
       button.hidden = false;
       button.addEventListener("click", async () => {
@@ -132,11 +138,18 @@
           await navigator.clipboard.writeText(code.textContent);
         } catch (error) {
           console.warn("Jin Phone connection code could not be copied.", error);
+          announce(status?.dataset.failedLabel || "");
           return;
         }
         clearTimeout(reset);
         button.textContent = button.dataset.copiedLabel;
-        reset = setTimeout(() => { button.textContent = button.dataset.copyLabel; }, 2000);
+        button.setAttribute("data-copied", "");
+        announce(button.dataset.copiedLabel);
+        reset = setTimeout(() => {
+          button.textContent = button.dataset.copyLabel;
+          button.removeAttribute("data-copied");
+          announce("");
+        }, 2000);
       });
     });
   }
