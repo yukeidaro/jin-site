@@ -1051,6 +1051,10 @@ const productLinks = [
   ["For employees", "/how-it-works/#employee", "Bring your context in and out safely."],
   ["For admins", "/how-it-works/#admin", "See how each role uses AI."]
 ];
+const navProductLinks = [
+  ["Jin AI", "/", "A productive AI teammate for every marketer."],
+  ["Jin Phone", "/phone/", "Give your AI a phone number."]
+];
 const resourceLinks = [
   ["Privacy", "/privacy/", "What we collect and why."],
   ["Accessibility", "/accessibility/", "Our goal and how to report a problem."]
@@ -1068,7 +1072,7 @@ for (const [route, source] of englishPages) {
     `/${route} needs the main navigation, accessible mobile button and primary demo link.`);
   let topLevel = cleanHeader;
   for (const [label, id, items] of [
-    ["Product", "product-panel", productLinks]
+    ["Product", "product-panel", navProductLinks]
   ]) {
     const panel = cleanHeader.match(new RegExp(`<ul class="nav-panel" id="${id}">([\\s\\S]*?)<\\/ul>`))?.[1] || "";
     check(cleanHeader.includes(`<button class="nav-trigger" type="button" aria-expanded="false" aria-controls="${id}">${label}</button>`) &&
@@ -1669,6 +1673,8 @@ const japaneseNavigation = [
   ["AI ハーネスとは", "What is an AI harness"], ["プライバシーポリシー", "Privacy"],
   ["アクセシビリティ", "Accessibility"],
   ["Jin AI が会社にもたらすこと。", "What Jin AI does for your company."],
+  ["仕事を先回りするAI。", "A productive AI teammate for every marketer."],
+  ["AI に、電話番号を。", "Give your AI a phone number."],
   ["つなぐ、整理する、役割ごとに見る、持ち出せるものを決める。", "Connect, sort, see by role, decide what can move."],
   ["個人のコンテクストを安全に預け、取り出せる。", "Bring your context in and out safely."],
   ["役割ごとの AI の使い方が見える。", "See how each role uses AI."],
