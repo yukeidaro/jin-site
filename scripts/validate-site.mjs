@@ -251,7 +251,7 @@ const pagePairs = [
   ["security/", security, japaneseSecurity, "会社のコンテクストは、会社のもの。", "セキュリティ | Jin AI",
     "会社ごとにコンテクストを分けて保管します。個人のコンテクストと会社のコンテクストも、分けて扱います。"],
   ["company/", company, japaneseCompany, "会社情報", "会社情報 | Jin AI",
-    "私たちの使命は、会社のAIを、その会社の資産にすることです。安全に、みんなで使えて、いつも最新の状態で。"],
+    "株式会社Jin AI の会社概要と代表プロフィール。"],
   ["privacy/", privacy, japanesePrivacy, "プライバシーポリシー", "プライバシーポリシー | Jin AI",
     "jinai.md でお預かりする情報と、その使い方について。"],
   ["accessibility/", accessibility, japaneseAccessibility, "アクセシビリティ", "アクセシビリティ | Jin AI",
@@ -802,15 +802,13 @@ const closingCopy = "Turn your team's AI into a company asset";
 const japaneseClosingCopy = "御社のAIを、会社の資産に。";
 const homeClosingCopy = "Let's find one task your team never wants to do again.";
 const japaneseHomeClosingCopy = "もう二度とやりたくない仕事を、ひとつ見つけましょう。";
-for (const [ja, page, mission] of [
-  [false, company, "Our mission is to turn every company's AI into an asset it owns: secure, shared, and always up to date."],
-  [true, japaneseCompany, "私たちの使命は、会社のAIを、その会社の資産にすることです。安全に、みんなで使えて、いつも最新の状態で。"]
-]) {
+// Company page: H1 then the company overview, no mission lead (Yu, 2026-12-11).
+for (const [ja, page] of [[false, company], [true, japaneseCompany]]) {
   const main = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || "";
-  check(exactElement(main, "h1", ja ? "会社情報" : "Company") &&
-    exactElement(main, "p", mission) && !main.includes('class="mono-label"') &&
-    /<h1>[^<]+<\/h1>\s*<p class="article-lead">/.test(main),
-    "Company must show one H1 directly followed by the exact R8 mission, without a repeated label.");
+  check(exactElement(main, "h1", ja ? "会社情報" : "Company") && !main.includes('class="mono-label"') &&
+    !main.includes('class="article-lead"') &&
+    /<h1>[^<]+<\/h1>\s*<section aria-labelledby="overview-heading">/.test(main),
+    "Company must show one H1 directly followed by the company overview, without a repeated label.");
 }
 for (const [page, date, sections] of [
   [privacy, "Last updated: October 21, 2026", [
@@ -1151,8 +1149,8 @@ for (const [relativePath, source] of [
 
 const draftPages = [
   ["company/", company, "Company", "Company",
-    "Our mission is to turn every company's AI into an asset it owns: secure, shared, and always up to date.",
-    "Company Our mission is to turn every company's AI into an asset it owns: secure, shared, and always up to date. Where we are Jin AI is an early-stage company. We build in close contact with the teams we talk to. Company overview Company nameJin AI, Inc. RepresentativeYu Asano, Representative Director AddressEX Ebisu-Nishi Building 5F, 2-8-4 Ebisu-Nishi,Shibuya-ku, Tokyo 150-0021, Japan CapitalJPY 990,000 BusinessDevelopment and provision of AI agents Founder Yu AsanoRepresentative Director Four years of B2B SaaS go-to-market for Microsoft 365 and Azure at Microsoft Japan. Spent the last year as a GTM engineer, automating marketing work with AI agents. Built Jin AI's beta solo. LinkedIn Contact hello@jinai.md Community: Discord Join the waitlist"]
+    "Company overview and founder profile of Jin AI, Inc.",
+    "Company Company overview Company nameJin AI, Inc. RepresentativeYu Asano, Representative Director AddressEX Ebisu-Nishi Building 5F, 2-8-4 Ebisu-Nishi,Shibuya-ku, Tokyo 150-0021, Japan CapitalJPY 990,000 BusinessDevelopment and provision of AI agents Founder Yu AsanoRepresentative Director Four years of B2B SaaS go-to-market for Microsoft 365 and Azure at Microsoft Japan. Spent the last year as a GTM engineer, automating marketing work with AI agents. Built Jin AI's beta solo. LinkedIn Contact hello@jinai.md Community: Discord Join the waitlist"]
 ];
 for (const [route, source, title, heading, description, expectedCopy] of draftPages) {
   const main = source.match(/<main\b([^>]*)>([\s\S]*?)<\/main>/);
