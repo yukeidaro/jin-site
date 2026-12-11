@@ -379,6 +379,13 @@ header .btn { min-height: 32px; padding: var(--s-1) var(--s-4); }
 .copy-status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .community-contact { font-size: var(--t-ui); }
 .legal-copy .community-contact { margin-top: var(--s-2); }
+.company-facts { margin: 0; border-top: 1px solid var(--line); }
+.company-facts > div { display: grid; grid-template-columns: 9em 1fr; gap: var(--s-6); padding-block: var(--s-4); border-bottom: 1px solid var(--line); }
+.company-facts dt { color: var(--text-3); }
+.company-facts dd { margin: 0; color: var(--text-1); overflow-wrap: anywhere; }
+.legal-copy .founder-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-3); color: var(--text-1); font-weight: 600; }
+.founder-name span { color: var(--text-3); font-size: var(--t-ui); font-weight: 400; }
+@media (max-width: 560px) { .company-facts > div { grid-template-columns: 1fr; gap: var(--s-1); } }
 .footer-main { grid-template-columns: 1fr 1fr 1fr 1.65fr .7fr; }
 .footer-column .copy-email { justify-content: flex-start; padding-left: 0; }
 

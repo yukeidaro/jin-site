@@ -1152,7 +1152,7 @@ for (const [relativePath, source] of [
 const draftPages = [
   ["company/", company, "Company", "Company",
     "Our mission is to turn every company's AI into an asset it owns: secure, shared, and always up to date.",
-    "Company Our mission is to turn every company's AI into an asset it owns: secure, shared, and always up to date. Where we are Jin AI is an early-stage company. We build in close contact with the teams we talk to. Contact hello@jinai.md Community: Discord Join the waitlist"]
+    "Company Our mission is to turn every company's AI into an asset it owns: secure, shared, and always up to date. Where we are Jin AI is an early-stage company. We build in close contact with the teams we talk to. Company overview Company nameJin AI, Inc. RepresentativeYu Asano, Representative Director AddressEX Ebisu-Nishi Building 5F, 2-8-4 Ebisu-Nishi,Shibuya-ku, Tokyo 150-0021, Japan CapitalJPY 990,000 BusinessDevelopment and provision of AI agents Founder Yu AsanoRepresentative Director Four years of B2B SaaS go-to-market for Microsoft 365 and Azure at Microsoft Japan. Spent the last year as a GTM engineer, automating marketing work with AI agents. Built Jin AI's beta solo. LinkedIn Contact hello@jinai.md Community: Discord Join the waitlist"]
 ];
 for (const [route, source, title, heading, description, expectedCopy] of draftPages) {
   const main = source.match(/<main\b([^>]*)>([\s\S]*?)<\/main>/);
@@ -1163,9 +1163,10 @@ for (const [route, source, title, heading, description, expectedCopy] of draftPa
     main?.[1].includes("draft-article") &&
     !(main?.[2] || "").includes('class="mono-label"'),
     `/${route} needs its English title, exact H1 and article layout.`);
-  check(visible === expectedCopy && !/\d|\b(?:founder|investor|team photos)\b/i.test(visible) &&
+  // Company overview and founder profile approved by Yu, 2026-12-11.
+  check(visible === expectedCopy && !/\b(?:investor|team photos)\b/i.test(visible) &&
     !/<img\b/.test(main?.[2] || ""),
-    `/${route} must contain only the supplied draft copy, with no founders, numbers or photos.`);
+    `/${route} must contain only the supplied copy (Yu-approved company overview and founder), with no photos.`);
   check(count(source, /<link\b[^>]*rel="canonical"/g) === 1 &&
     source.includes(`<link rel="canonical" href="https://jinai.md/${route}">`),
     `/${route} must have one self-canonical.`);
