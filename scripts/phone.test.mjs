@@ -1336,7 +1336,9 @@ test("local illustrations preserve the example, steps and radio choices without 
   const f = fixture({ html: phoneHtml });
   const visual = f.document.querySelector(".phone-call-visual");
   assert.match(visual.querySelector("figcaption").textContent, /画面はイメージです/);
-  assert.match(f.document.querySelector(".phone-hero").textContent, /現在は提供開始前です/);
+  // The Japanese hero has no "現在は提供開始前です" line; "提供開始後" in the action note still says it is not live yet.
+  assert.doesNotMatch(f.document.querySelector(".phone-hero").textContent, /現在は提供開始前です/);
+  assert.match(f.document.querySelector(".phone-hero").textContent, /お支払い・本人確認は提供開始後/);
   assert.equal(visual.querySelector(".phone-number-card"), null);
   const script = f.get("call-example").querySelector(".phone-transcript");
   assert.equal(script.querySelectorAll("div").length, 6);
