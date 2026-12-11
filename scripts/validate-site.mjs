@@ -1147,7 +1147,7 @@ for (const [relativePath, source] of [
 const draftPages = [
   ["company/", company, "Company", "Company overview",
     "Company overview and founder profile of Jin AI, Inc.",
-    "Company overview Company nameJin AI, Inc. RepresentativeYu Asano, Representative Director BusinessDevelopment and provision of AI agents AddressEX Ebisu-Nishi Building 5F, 2-8-4 Ebisu-Nishi, Shibuya-ku, Tokyo 150-0021, Japan CapitalJPY 990,000 Contacthello@jinai.md Websitehttps://jinai.md/ Founder Yu AsanoRepresentative Director Four years of B2B SaaS go-to-market for Microsoft 365 and Azure at Microsoft Japan. Spent the last year as a GTM engineer, automating marketing work with AI agents. LinkedIn"]
+    "Company overview Company nameJin AI, Inc. RepresentativeYu Asano, Representative Director BusinessDevelopment and provision of AI agents AddressEX Ebisu-Nishi Building 5F, 2-8-4 Ebisu-Nishi, Shibuya-ku, Tokyo 150-0021, Japan CapitalJPY 990,000 Contacthello@jinai.md Websitehttps://jinai.md/ Founder Yu AsanoRepresentative Director After graduating from Keio University in economics, joined Microsoft. Led marketing for Microsoft products including Teams Rooms, and go-to-market for Azure. Most recently automated marketing work with AI agents, then founded Jin AI, Inc. LinkedIn"]
 ];
 for (const [route, source, title, heading, description, expectedCopy] of draftPages) {
   const main = source.match(/<main\b([^>]*)>([\s\S]*?)<\/main>/);
