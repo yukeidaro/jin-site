@@ -1081,10 +1081,10 @@ for (const [route, source] of englishPages) {
   }
   const nav = topLevel.match(/<ul class="navlinks">([\s\S]*?)<\/ul>/)?.[1] || "";
   check(JSON.stringify([...nav.matchAll(/<(?:button|a)\b[^>]*>([^<]+)<\/(?:button|a)>/g)].map(match => match[1])) ===
-    JSON.stringify(["Product", "Security", "Company", "Contact"]) &&
-    [["Security", "/security/"], ["Company", "/company/"], ["Contact", "/#demo"]].every(([label, href]) =>
+    JSON.stringify(["Product", "Security", "Contact"]) &&
+    [["Security", "/security/"], ["Contact", "/#demo"]].every(([label, href]) =>
       nav.includes(`<a href="${href}">${label}</a>`)),
-    `/${route} needs Product, Security, Company and Contact in that order, with no Resources menu.`);
+    `/${route} needs Product, Security and Contact in that order (Company is footer-only since 2026-12-11), with no Resources menu.`);
   check(!/\brole="(?:menu|menuitem)"/.test(header) && !header.includes("Draft copy"),
     `/${route} panels must be plain link lists without draft tags or ARIA menu roles.`);
   const columns = [...footer.matchAll(/<div class="footer-column"><h2>([^<]+)<\/h2>([\s\S]*?)<\/div>/g)];
