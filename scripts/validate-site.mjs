@@ -250,7 +250,7 @@ const pagePairs = [
     "Jin AI が AI ツールにつながり、AI ハーネスを種類ごとに整理し、持ち出せるものを会社が決める仕組みです。"],
   ["security/", security, japaneseSecurity, "会社のコンテクストは、会社のもの。", "セキュリティ | Jin AI",
     "会社ごとにコンテクストを分けて保管します。個人のコンテクストと会社のコンテクストも、分けて扱います。"],
-  ["company/", company, japaneseCompany, "会社情報", "会社情報 | Jin AI",
+  ["company/", company, japaneseCompany, "会社概要", "会社情報 | Jin AI",
     "株式会社Jin AI の会社概要と代表プロフィール。"],
   ["privacy/", privacy, japanesePrivacy, "プライバシーポリシー", "プライバシーポリシー | Jin AI",
     "jinai.md でお預かりする情報と、その使い方について。"],
@@ -802,13 +802,13 @@ const closingCopy = "Turn your team's AI into a company asset";
 const japaneseClosingCopy = "御社のAIを、会社の資産に。";
 const homeClosingCopy = "Let's find one task your team never wants to do again.";
 const japaneseHomeClosingCopy = "もう二度とやりたくない仕事を、ひとつ見つけましょう。";
-// Company page: H1 then the company overview, no mission lead (Yu, 2026-12-11).
+// Company page: H1 then the company overview table, no mission lead (Yu, 2026-12-11).
 for (const [ja, page] of [[false, company], [true, japaneseCompany]]) {
   const main = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || "";
-  check(exactElement(main, "h1", ja ? "会社情報" : "Company") && !main.includes('class="mono-label"') &&
+  check(exactElement(main, "h1", ja ? "会社概要" : "Company overview") && !main.includes('class="mono-label"') &&
     !main.includes('class="article-lead"') &&
-    /<h1>[^<]+<\/h1>\s*<section aria-labelledby="overview-heading">/.test(main),
-    "Company must show one H1 directly followed by the company overview, without a repeated label.");
+    /<h1>[^<]+<\/h1>\s*<dl class="company-facts">/.test(main),
+    "Company must show one H1 directly followed by the company overview table, without a repeated label.");
 }
 for (const [page, date, sections] of [
   [privacy, "Last updated: October 21, 2026", [
@@ -1009,12 +1009,9 @@ check(japaneseSecurityContact.includes(`<p>セキュリティについてのご�
   japaneseSecurityContact.includes('<a class="btn btn-p" href="/ja/#demo">ウェイトリストに登録</a>'),
   "Japanese Security must show the exact R13e contact band and waitlist action.");
 for (const [ja, page] of [[false, company], [true, japaneseCompany]]) {
-  const contact = page.match(/<section aria-labelledby="contact-heading">([\s\S]*?)<\/section>/)?.[1] || "";
-  check(contact.trim() === `<h2 id="contact-heading">${ja ? "お問い合わせ" : "Contact"}</h2>
-    <p>${emailComponent(ja)}</p>
-    <p class="community-contact">${ja ? "コミュニティ" : "Community"}: ${communityLink}</p>
-    <a class="btn btn-p" href="/${ja ? "ja/" : ""}#demo">${ja ? "ウェイトリストに登録" : "Join the waitlist"}</a>`,
-  "Company Contact must retain only the heading, email, community line and approved waitlist button.");
+  const facts = page.match(/<dl class="company-facts">([\s\S]*?)<\/dl>/)?.[1] || "";
+  check(facts.includes(`<dt>${ja ? "連絡先" : "Contact"}</dt><dd>${emailComponent(ja)}</dd>`),
+    "Company overview must list the contact email with its copy button.");
 }
 
 function normalizedLandmark(source, landmark, baseUrl) {
@@ -1148,9 +1145,9 @@ for (const [relativePath, source] of [
 }
 
 const draftPages = [
-  ["company/", company, "Company", "Company",
+  ["company/", company, "Company", "Company overview",
     "Company overview and founder profile of Jin AI, Inc.",
-    "Company Company overview Company nameJin AI, Inc. RepresentativeYu Asano, Representative Director AddressEX Ebisu-Nishi Building 5F, 2-8-4 Ebisu-Nishi,Shibuya-ku, Tokyo 150-0021, Japan CapitalJPY 990,000 BusinessDevelopment and provision of AI agents Founder Yu AsanoRepresentative Director Four years of B2B SaaS go-to-market for Microsoft 365 and Azure at Microsoft Japan. Spent the last year as a GTM engineer, automating marketing work with AI agents. Built Jin AI's beta solo. LinkedIn Contact hello@jinai.md Community: Discord Join the waitlist"]
+    "Company overview Company nameJin AI, Inc. RepresentativeYu Asano, Representative Director BusinessDevelopment and provision of AI agents AddressEX Ebisu-Nishi Building 5F, 2-8-4 Ebisu-Nishi, Shibuya-ku, Tokyo 150-0021, Japan CapitalJPY 990,000 Contacthello@jinai.md Websitehttps://jinai.md/ Founder Yu AsanoRepresentative Director Four years of B2B SaaS go-to-market for Microsoft 365 and Azure at Microsoft Japan. Spent the last year as a GTM engineer, automating marketing work with AI agents. LinkedIn"]
 ];
 for (const [route, source, title, heading, description, expectedCopy] of draftPages) {
   const main = source.match(/<main\b([^>]*)>([\s\S]*?)<\/main>/);
@@ -2006,13 +2003,7 @@ for (const [relativePath, source] of htmlCache) {
   if (footer && !relativePath.startsWith("assets/")) check(footer.includes(connect) && count(footer, /https:\/\/discord\.gg\//g) === 1,
     `${relativePath} footer must contain one Connect column with only the approved Discord link.`);
   let elsewhere = relativePath.startsWith("assets/") ? source : source.replace(footer, "");
-  if (["company/index.html", "ja/company/index.html"].includes(relativePath)) {
-    const contact = source.match(/<section aria-labelledby="contact-heading">[\s\S]*?<\/section>/)?.[0] || "";
-    check(contact.includes(`<p class="community-contact">${japanesePage ? "コミュニティ" : "Community"}: ${communityLink}</p>`) &&
-      contact.includes(component) && count(contact, /https:\/\/discord\.gg\//g) === 1,
-      `${relativePath} Contact must show the approved Community line under the copyable email.`);
-    elsewhere = elsewhere.replace(contact, "");
-  }
+  // Company pages carry Discord only in the footer since the overview rewrite (Yu, 2026-12-11).
   check(!/\bDiscord\b|discord\.gg/i.test(elsewhere),
     `${relativePath} must not show Discord outside its footer or Company Contact (including header, hero and menus).`);
 }
