@@ -476,177 +476,13 @@ const callAudio = {
   lines: [{ who: "ai", text: "AI アシスタントです。", at: 0 }, { who: "other", text: "はい。", at: 6 }, { who: "ai", text: "お願いします。", at: 9 }]
 };
 
-test("without a call recording the written call example stays and no player is created", () => {
-  const f = fixture({ html: phoneHtml });
-  f.run(phoneSource);
-  assert.equal(f.window.JIN_PHONE.callAudio, null);
-  const section = f.document.getElementById("call-example");
-  assert.equal(section.querySelector("audio"), null);
-  assert.equal(section.querySelector(".phone-transcript").children.length, 6);
-});
-
-test("a configured call recording replaces the example with its transcript and follows playback", async () => {
-  const f = fixture({ html: phoneHtml, callAudio });
-  f.run(phoneSource);
-  const section = f.document.getElementById("call-example");
-  const audio = section.querySelector("audio");
-  assert.equal(audio.getAttribute("src"), callAudio.src);
-  assert.equal(audio.getAttribute("preload"), "none");
-  assert.equal(section.querySelector(".phone-script").querySelector("h3").textContent, callAudio.heading);
-  assert.equal(section.querySelector(".phone-source").textContent, callAudio.note);
-  assert.equal(section.querySelector(".phone-failure-example").hidden, true);
-  const rows = Array.from(section.querySelector(".phone-transcript").children);
-  assert.deepEqual(rows.map(row => row.querySelector("dt").textContent), ["AI", "お店", "AI"]);
-  assert.deepEqual(rows.map(row => row.querySelector("button").textContent), callAudio.lines.map(line => line.text));
-  const toggle = section.querySelector(".phone-call-play");
-  assert.equal(toggle.textContent, "音声を聞く");
-  assert.equal(section.querySelector(".phone-call-time").textContent, "0:00 / 0:48");
-  assert.ok(rows.every(row => row.dataset.active === undefined));
-
-  await toggle.dispatch("click");
-  assert.equal(audio.playCalls, 1);
-  await audio.dispatch("play");
-  audio.currentTime = 7;
-  await audio.dispatch("timeupdate");
-  assert.equal(toggle.textContent, "止める");
-  assert.equal(toggle.getAttribute("aria-pressed"), "true");
-  assert.equal(section.querySelector(".phone-call-time").textContent, "0:07 / 0:48");
-  assert.deepEqual(rows.map(row => row.dataset.active), [undefined, "true", undefined]);
-
-  await rows[2].querySelector("button").dispatch("click");
-  assert.equal(audio.currentTime, 9);
-  await audio.dispatch("ended");
-  assert.equal(audio.currentTime, 0);
-  assert.equal(toggle.textContent, "音声を聞く");
-  assert.ok(rows.every(row => row.dataset.active === undefined));
-});
-
-test("configured recordings cross-fade on ended, retain the previous frame until ready and loop", async () => {
-  const f = fixture({ html: phoneHtml, recordings: heroRecordings });
-  f.run(phoneSource);
-  const first = f.document.querySelector("video");
-  assert.equal(first.getAttribute("src"), heroRecordings[0].src);
-  assert.equal(first.getAttribute("poster"), heroRecordings[0].poster);
-  for (const attribute of ["muted", "playsinline", "autoplay"]) assert.notEqual(first.getAttribute(attribute), null);
-  assert.equal(first.muted, true);
-  assert.equal(first.getAttribute("preload"), "metadata");
-  assert.equal(first.getAttribute("controls"), null);
-  assert.equal(first.getAttribute("width"), "720");
-  assert.equal(first.getAttribute("height"), "1296");
-  assert.equal(f.document.querySelector("[data-hero-mock]").hidden, false);
-  await first.dispatch("loadeddata");
-  assert.equal(activeRecording(f), first);
-  assert.equal(f.document.querySelector("[data-hero-mock]").hidden, true);
-  assert.equal(f.document.querySelector("[data-hero-recording-label]").textContent, heroRecordings[0].label);
-  assert.equal(f.document.querySelector("[data-hero-caption]").textContent, "実際の画面の録画です。");
-  await first.dispatch("ended");
-  const second = f.document.querySelectorAll("video")[1];
-  assert.equal(second.getAttribute("src"), heroRecordings[1].src);
-  assert.equal(activeRecording(f), first);
-  assert.equal(first.paused, true);
-  await second.dispatch("loadeddata");
-  assert.equal(activeRecording(f), second);
-  assert.equal(f.document.querySelector("[data-hero-recording-label]").textContent, heroRecordings[1].label);
-  await second.dispatch("ended");
-  const loop = f.document.querySelectorAll("video")[2];
-  assert.equal(loop.getAttribute("src"), heroRecordings[0].src);
-  await loop.dispatch("loadeddata");
-  assert.equal(activeRecording(f), loop);
-  assert.equal(f.document.querySelectorAll("video").length, 2);
-  const fade = [...f.timers].find(([, timer]) => timer.delay === 300);
-  fade[1].work();
-  assert.equal(f.document.querySelectorAll("video").length, 1);
-  await first.dispatch("error");
-  assert.equal(activeRecording(f), loop);
-});
-
-test("reduced motion creates only the first poster and resets running recordings to that poster", async () => {
-  for (const initiallyReduced of [true, false]) {
-    const f = fixture({ html: phoneHtml, recordings: heroRecordings, reducedMotion: initiallyReduced });
+test("the call example section is gone and a configured recording creates no player", () => {
+  for (const audio of [null, callAudio]) {
+    const f = fixture({ html: phoneHtml, callAudio: audio });
     f.run(phoneSource);
-    if (!initiallyReduced) {
-      const video = f.document.querySelector("video");
-      await video.dispatch("loadeddata");
-      f.media.matches = true;
-      await f.document.dispatch("change");
-      assert.equal(video.paused, true);
-      assert.equal(video.getAttribute("autoplay"), null);
-    }
-    assert.equal(f.document.querySelectorAll("video").length, 0);
-    const poster = f.document.querySelector("[data-hero-recordings]").querySelector("img");
-    assert.equal(poster.getAttribute("src"), heroRecordings[0].poster);
-    assert.equal(poster.getAttribute("alt"), heroRecordings[0].label);
-    await poster.dispatch("load");
-    assert.equal(activeRecording(f), poster);
-    assert.equal(f.document.querySelector("[data-hero-visual]").dataset.mode, "poster");
-    assert.equal(f.document.querySelector("[data-hero-ai-name]").textContent, "AI");
-    assert.equal(f.document.querySelector("[data-hero-caption]").textContent, "実際の画面の録画です。");
+    assert.equal(f.document.getElementById("call-example"), null);
+    assert.equal(f.document.querySelector("audio"), null);
   }
-});
-
-test("recordings pause offscreen and in hidden tabs; only the current recording resumes", async () => {
-  const f = fixture({ html: phoneHtml, recordings: heroRecordings, observers: true });
-  f.run(phoneSource);
-  const video = f.document.querySelector("video");
-  await video.dispatch("loadeddata");
-  assert.equal(video.paused, true);
-  assert.equal(video.getAttribute("autoplay"), null);
-  const visual = f.document.querySelector("[data-hero-visual]");
-  const observer = f.observed.find(observer => observer.targets.has(visual));
-  observer.callback([{ target: visual, isIntersecting: true }]);
-  assert.equal(video.paused, false);
-  observer.callback([{ target: visual, isIntersecting: false }]);
-  assert.equal(video.paused, true);
-  observer.callback([{ target: visual, isIntersecting: true }]);
-  f.document.hidden = true;
-  await f.document.dispatch("visibilitychange");
-  assert.equal(video.paused, true);
-  f.document.hidden = false;
-  await f.document.dispatch("visibilitychange");
-  assert.equal(video.paused, false);
-});
-
-test("video and poster failures log an error and restore the synchronized mock and its caveat", async () => {
-  for (const reducedMotion of [false, true]) {
-    const f = fixture({ html: phoneHtml, recordings: heroRecordings, reducedMotion });
-    f.run(phoneSource);
-    const media = f.document.querySelector("[data-hero-recordings]").children[0];
-    await media.dispatch(reducedMotion ? "load" : "loadeddata");
-    await media.dispatch("error");
-    assert.equal(f.document.querySelector("[data-hero-recordings]").hidden, true);
-    assert.equal(f.document.querySelector("[data-hero-mock]").hidden, false);
-    assert.equal(f.document.querySelector("[data-hero-recording-label]").hidden, true);
-    assert.match(f.document.querySelector("[data-hero-caption]").textContent, /画面はイメージです/);
-    assert.match(f.logs[0][0], /recording could not be loaded/);
-    if (!reducedMotion) {
-      for (const delay of [2220, 180]) {
-        const [id, timer] = [...f.timers].find(([, timer]) => timer.delay === delay);
-        f.timers.delete(id);
-        timer.work();
-      }
-      assert.equal(f.document.querySelector("[data-hero-chat-name]").textContent, "Muse");
-      assert.equal(f.document.querySelector("[data-hero-ai-name]").textContent, "Muse");
-    }
-  }
-});
-
-test("recording allowlists derive exactly from config and reject nonlocal or invalid media", () => {
-  const shippedList = /heroRecordings: \[[\s\S]*?\n  \],/;
-  assert.match(configSource, shippedList);
-  const source = entries => configSource.replace(shippedList, `heroRecordings: ${JSON.stringify(entries)},`);
-  assert.deepEqual(phoneRecordingFiles(source([])), []);
-  assert.deepEqual(phoneRecordingFiles(configSource), ["dots", "grok-bot", "muse"].flatMap(slug =>
-    [`ja/phone/img/rec-${slug}-mock.mp4`, `ja/phone/img/rec-${slug}-mock.webp`]));
-  assert.deepEqual(phoneRecordingFiles(source(heroRecordings)),
-    heroRecordings.flatMap(entry => [entry.src.slice(1), entry.poster.slice(1)]).sort());
-  for (const invalid of [
-    { src: "https://example.com/recording.mp4" }, { src: "//example.com/recording.mp4" },
-    { src: "/ja/phone/img/../private.mp4" }, { src: "/ja/phone/img/clip.mp4?track=1" },
-    { src: "/assets/clip.mp4" }, { src: "/ja/phone/img/clip.gif" },
-    { poster: "https://example.com/poster.webp" }, { poster: "/ja/phone/img/../poster.webp" },
-    { poster: "/ja/phone/img/poster.svg" }, { width: 0 }, { label: "" }
-  ]) assert.throws(() => phoneRecordingFiles(source([{ ...heroRecordings[0], ...invalid }])), /heroRecordings/);
-  assert.throws(() => phoneRecordingFiles(source(null)), /heroRecordings must be a list/);
 });
 
 test("reveals run once and settle when motion is reduced", async () => {
@@ -655,11 +491,7 @@ test("reveals run once and settle when motion is reduced", async () => {
   const observer = f.observed.find(observer => [...observer.targets].some(target => target.dataset.phoneReveal === "pending"));
   assert.ok(observer);
   assert.equal(f.document.querySelector(".phone-number-tiles"), null);
-  const transcript = f.document.querySelector(".phone-transcript");
-  const lines = transcript.querySelectorAll("div");
-  observer.callback(lines.map(target => ({ target, isIntersecting: true })));
-  assert.deepEqual(lines.map(line => line.style["--phone-reveal-delay"]), ["0ms", "70ms", "140ms", "210ms", "280ms", "350ms"]);
-  assert.ok(lines.every(line => line.dataset.phoneReveal === "shown" && !observer.targets.has(line)));
+  assert.equal(f.document.querySelector(".phone-transcript"), null);
   f.media.matches = true;
   await f.document.dispatch("change");
   assert.equal(observer.targets.size, 0);
@@ -1315,7 +1147,7 @@ test("numeric specifications reference the factual list; example and preview foo
   assert.doesNotMatch(live.get("phone-pricing").textContent, /[円¥]/);
 });
 
-test("local illustrations preserve the example, steps and radio choices without stock photos", () => {
+test("local illustrations preserve the steps and radio choices without stock photos", () => {
   for (const html of [phoneHtml, applyHtml, welcomeHtml, privacyHtml]) {
     const { document } = fixture({ html });
     assert.ok(document.querySelectorAll("img").every(image =>
@@ -1336,12 +1168,9 @@ test("local illustrations preserve the example, steps and radio choices without 
   const f = fixture({ html: phoneHtml });
   const visual = f.document.querySelector(".phone-call-visual");
   assert.match(visual.querySelector("figcaption").textContent, /画面はイメージです/);
-  assert.match(f.document.querySelector(".phone-hero").textContent, /現在は提供開始前です/);
+  assert.match(f.document.querySelector(".phone-hero").textContent, /提供開始後/);
   assert.equal(visual.querySelector(".phone-number-card"), null);
-  const script = f.get("call-example").querySelector(".phone-transcript");
-  assert.equal(script.querySelectorAll("div").length, 6);
-  assert.match(script.textContent, /AI アシスタントです/);
-  assert.match(f.get("call-example").textContent, /満席/);
+  assert.equal(f.document.getElementById("call-example"), null);
   assert.equal(f.document.querySelector(".phone-hero-facts"), null);
   assert.equal(f.document.querySelector(".phone-hero-offer"), null);
   assert.equal(f.document.querySelector(".phone-bubble"), null);

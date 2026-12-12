@@ -87,6 +87,12 @@
 .phone-page .phone-hero-keyword { display: block; height: 1.3em; white-space: nowrap; }
 .phone-page .phone-ai-slot { display: inline-flex; height: 1.3em; align-items: center; justify-content: flex-start; vertical-align: bottom; color: var(--accent-strong); white-space: nowrap; }
 .phone-page .phone-ai-word { display: inline-block; font-size: 1em; line-height: 1; }
+/* Each AI name in its own brand colour; AI and unlisted names keep the site accent. */
+.phone-page .phone-ai-word[data-brand="claude"] { color: #D97757; }
+.phone-page .phone-ai-word[data-brand="chatgpt"] { color: #10A37F; }
+.phone-page .phone-ai-word[data-brand="gemini"] { color: #4285F4; }
+.phone-page .phone-ai-word[data-brand="openclaw"] { color: #FF4D4D; }
+.phone-page .phone-ai-word[data-brand="grokbot"] { color: #FFFFFF; }
 .phone-page .phone-hero-suffix { display: block; white-space: nowrap; }
 .phone-page .phone-counter { display: inline-block; min-width: var(--phone-counter-width); text-align: center; font-variant-numeric: tabular-nums; }
 .phone-page .phone-lead { max-width: 36em; margin-top: 24px; font-size: 16px; }
@@ -200,7 +206,8 @@
 .phone-page .phone-step-label { display: block; color: var(--accent-strong); font-size: 48px; line-height: 1.3; font-weight: 800; white-space: nowrap; }
 .phone-page .phone-connection h3 { margin-block: 0 8px; }
 .phone-page .phone-connection p { font-size: 16px; }
-.phone-page .phone-connect-card { max-width: 880px; margin-top: 32px; border: 1px solid var(--phone-line); border-radius: 24px; background: var(--phone-surface); overflow: hidden; }
+.phone-page #connect > .wrap > :is(h2, .phone-section-lead) { margin-inline: auto; text-align: center; }
+.phone-page .phone-connect-card { max-width: 880px; margin: 32px auto 0; border: 1px solid var(--phone-line); border-radius: 24px; background: var(--phone-surface); overflow: hidden; }
 .phone-page .phone-connect-tabs { display: flex; gap: 4px; margin: 8px; padding: 4px; border-radius: 18px; background: rgb(0 0 0 / 0.32); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .phone-page .phone-connect-tabs::-webkit-scrollbar { display: none; }
 .phone-page .phone-connect-tabs a { display: grid; justify-items: center; align-content: center; gap: 10px; flex: 1 0 168px; min-width: 0; padding: 18px 12px 14px; border-radius: 14px; scroll-snap-align: start; white-space: nowrap; color: var(--phone-muted); font-size: 14px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, transform 120ms ease; }
