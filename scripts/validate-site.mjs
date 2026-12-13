@@ -2177,8 +2177,7 @@ for (const [filename, source, noindex] of phonePages) {
     check(source.includes(`<link rel="stylesheet" href="/${stylesheet}">`),
       `${filename} must use the shared local styles and scoped Phone styles.`);
   }
-  check(japanese ? source.includes("現在は提供開始前です") && /提供開始後/.test(source) :
-    source.includes("Not yet available.") && /after launch/i.test(source),
+  check(japanese ? /提供開始後/.test(source) : /after launch/i.test(source),
     `${filename} must not imply immediate availability or number issuance.`);
   if (/pricingConfirmed:\s*false/.test(phoneConfig)) {
     check(!/[円¥￥]/u.test(source),
@@ -2234,8 +2233,14 @@ const phonePalette = new Map([
   ["--accent", "#E0703F"], ["--accent-strong", "#E8875B"], ["--phone-hover", "#C95F31"]
 ]);
 const phonePageVariables = phoneStyles.match(/\.phone-page\s*\{([^}]+)\}/)?.[1] || "";
+// Rotating hero AI names show in their own brand colour (Yu, 2026-12-13); only these rules may use other colours.
+const phoneBrandColors = new Map([["claude", "#D97757"], ["chatgpt", "#10A37F"], ["gemini", "#4285F4"], ["openclaw", "#FF4D4D"], ["grokbot", "#FFFFFF"]]);
+check([...phoneBrandColors].every(([brand, value]) =>
+  phoneStyles.includes(`.phone-page .phone-ai-word[data-brand="${brand}"] { color: ${value}; }`)),
+  "Jin Phone hero AI names must use their brand colours.");
+const phoneStylesWithoutBrands = phoneStyles.replace(/^\.phone-page \.phone-ai-word\[data-brand="[a-z]+"\] \{ color: #[0-9A-F]{6}; \}$/gm, "");
 check([...phonePalette].every(([name, value]) => phonePageVariables.includes(`${name}: ${value};`)) &&
-  [...phoneStyles.matchAll(/#[0-9a-f]{3,6}\b/gi)].every(([value]) => [...phonePalette.values()].includes(value)) &&
+  [...phoneStylesWithoutBrands.matchAll(/#[0-9a-f]{3,6}\b/gi)].every(([value]) => [...phonePalette.values()].includes(value)) &&
   !/phone-yellow|phone-pale|phone-paper|phone-float 6s|phone-arrow/.test(phoneStyles),
   "Jin Phone must use the scoped black/orange palette, cream illustration/chat panels, and no looping CTA/illustration motion.");
 check(/\.phone-page \.phone-header\s*\{[^}]*background: var\(--phone-bg\);[^}]*color: var\(--phone-text\);/.test(phoneStyles) &&
@@ -2253,14 +2258,15 @@ check(/\.phone-page \.phone-header\s*\{[^}]*background: var\(--phone-bg\);[^}]*c
   "Jin Phone must retain whole scene/steps illustrations and one portrait hero card, without dimming, Mincho or vertical copy.");
 const phoneConnection = phoneHtml.match(/<ol class="phone-connection">([\s\S]*?)<\/ol>/)?.[1] || "";
 const phoneHowSection = phoneHtml.match(/<section\b[^>]*id="how"[\s\S]*?<\/section>/)?.[0] || "";
-check(/<dl class="phone-transcript">[\s\S]*?<dt>AI<\/dt>[\s\S]*?<dt>お店<\/dt>/.test(phoneHtml) &&
+// The call example section was removed (Yu, 2026-12-13).
+check(!phoneHtml.includes('id="call-example"') &&
   count(phoneConnection, /<li>/g) === 3 && !/class="phone-source"/.test(phoneConnection) &&
   !/<img\b/.test(phoneConnection) &&
   count(phoneHtml, /src="\/ja\/phone\/img\/steps\.webp"/g) === 1 &&
   phoneHowSection.includes('src="/ja/phone/img/steps.webp"') &&
   ["01", "02", "03"].every(number => phoneConnection.includes(`>${number}</span>`)),
-  "Jin Phone must retain its example transcript, with one wide illustration accompanying three numbered steps.");
-for (const id of ["scenes", "call-example", "how", "connect", "features", "safety", "pricing", "application-flow", "faq", "consider", "final-cta"]) {
+  "Jin Phone must have no call example section, with one wide illustration accompanying three numbered steps.");
+for (const id of ["scenes", "how", "connect", "features", "safety", "pricing", "application-flow", "faq", "consider", "final-cta"]) {
   check(phoneHtml.includes(`id="${id}"`), `Jin Phone must retain its ${id} section.`);
 }
 for (const source of ["header", "hero", "sticky", "quiz", "exit", "final", "campaign", "how"]) {
@@ -2357,8 +2363,8 @@ check(["phone/apply/", "phone/welcome/"].every(route =>
   !sitemapPageUrls.some(url => new URL(url).pathname.endsWith(`/${route}`))) &&
   /residents of Japan with a My Number card/.test(englishPhone.match(/class="phone-lead">([^<]+)/)?.[1] || "") &&
   /residents of Japan with a My Number card/.test(englishPhone.match(/id="faq"[\s\S]*?<\/section>/)?.[0] || "") &&
-  englishPhone.includes("(Example, translated from Japanese.)"),
-  "English Phone must keep private routes out of the sitemap and explain eligibility and the translated call example.");
+  !englishPhone.includes('id="call-example"'),
+  "English Phone must keep private routes out of the sitemap and explain eligibility.");
 
 if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);

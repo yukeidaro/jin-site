@@ -664,6 +664,7 @@
   let swapTimer;
   function renderHero() {
     word.textContent = names[nameIndex] === "AI" ? text.aiName : names[nameIndex];
+    word.dataset.brand = names[nameIndex].toLowerCase().replace(/[^a-z]/g, "");
     chatName.textContent = names[nameIndex] === "AI" ? text.aiName : names[nameIndex];
     heroVisual.dataset.nameIndex = nameIndex;
     heroVisual.dataset.conversationIndex = conversationIndex;
