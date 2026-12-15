@@ -45,16 +45,16 @@ function validate(source) {
   }
   assert(typeof source.data_principles?.headline === "string" && source.data_principles.headline.trim(),
     "Data principles need a headline.");
-  assert(source.product.headline === "Productive AI Teammate for Every Marketer",
+  assert(source.product.headline === "AI GTM Engineer for Every Marketer",
     "The product headline must match the approved English H1.");
-  assert(source.problem.headline === "AI is there. Using it is still their job." &&
-    source.solution.headline === "Don't ask AI. Jin AI prepares it before anyone asks, right when you need it." &&
-    source.solution.description === "One person's improvement is reviewed, then applied to the relevant people." &&
-    source.how_it_works.headline === "Jin learns how your team works." &&
+  assert(source.problem.headline === "Marketing has AI. Running GTM still takes people." &&
+    source.solution.headline === "Don't just ask AI for ideas. Jin does the GTM work, and you approve what goes out." &&
+    source.solution.description === "Jin plans the play, finds the leads and drafts the outreach. A person approves every message before it is sent." &&
+    source.how_it_works.headline === "From your website to approved outreach." &&
     source.how_it_works.steps.length === 4 && source.how_it_works.introduction?.trim(),
   "Problem, Solution and How it works need their approved copy.");
-  assert(source.data_principles.headline === "Single control plane for what can be accessed." &&
-    source.data_principles.introduction === "Jin only accesses information your company has approved. Your employees can see what Jin used, review what it prepared, and decide what happens next." &&
+  assert(source.data_principles.headline === "Nothing goes out until you approve it." &&
+    source.data_principles.introduction === "Jin uses only the sources and tools your company connects. Every email is approved by a person before it is sent, with a daily sending limit and an opt-out line in every message." &&
     source.data_principles.model_training === "It is never used to train AI models.",
     "Data principles need the approved control and model-training copy.");
   assert(Object.keys(source.problem).join() === "headline" &&

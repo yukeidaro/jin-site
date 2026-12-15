@@ -10,12 +10,12 @@ const site = path.join(root, "_site");
 const errors = [];
 const approvedCompanySolution = "Context, instructions, tools, and workflows stay with the company, not with one person. Even when someone leaves, the setup keeps working and the next person can continue from there.";
 const approvedHomeSentenceHeadings = new Set([
-  "Productive AI Teammate for Every Marketer",
-  "AI is there. Using it is still their job.",
-  "Don't ask AI. Jin AI prepares it before anyone asks, right when you need it.",
-  "Jin learns how your team works.",
-  "Single control plane for what can be accessed.",
-  "Let's find one task your team never wants to do again."
+  "AI GTM Engineer for Every Marketer",
+  "Marketing has AI. Running GTM still takes people.",
+  "Don't just ask AI for ideas. Jin does the GTM work, and you approve what goes out.",
+  "From your website to approved outreach.",
+  "Nothing goes out until you approve it.",
+  "Let's run your first GTM play together."
 ]);
 
 function check(condition, message) {
@@ -96,12 +96,9 @@ const expectedFiles = [
   "assets/demo/demo-2-categories.webp",
   "assets/demo/demo-3-by-role.webp",
   "assets/demo/demo-4-what-can-move.webp",
-  "assets/demo/video/jin-inbox-demo-en.webm",
-  "assets/demo/video/jin-inbox-demo-en.mp4",
-  "assets/demo/video/jin-inbox-demo-en-poster.webp",
-  "assets/demo/video/jin-inbox-demo-ja.webm",
-  "assets/demo/video/jin-inbox-demo-ja.mp4",
-  "assets/demo/video/jin-inbox-demo-ja-poster.webp",
+  "assets/demo/video/jin-gtm-demo.webm",
+  "assets/demo/video/jin-gtm-demo.mp4",
+  "assets/demo/video/jin-gtm-demo-poster.webp",
   "assets/figures/problem-tools.webp",
   "assets/figures/problem-busy.webp",
   "assets/figures/problem-how.webp",
@@ -244,8 +241,8 @@ check([...demoClient.matchAll(/\bheading:\s*(?:[^?\n]+\?\s*)?"([^"]+)"/g)]
   "Demo success and error headings must not end with periods.");
 
 const pagePairs = [
-  ["", home, japanese, "仕事を先回りするAI", "Jin AI | 仕事を先回りするAI",
-    "必要な作業を見つけ、下書きを作成。社員の修正を学び、改善します。"],
+  ["", home, japanese, "GTMを実行するAI", "Jin AI | GTMを実行するAI",
+    "市場を調べ、リードを探して確かめ、アプローチ文を下書き。送るかどうかは、あなたが決めます。"],
   ["how-it-works/", howPage, japaneseHow, "仕組み", "仕組み | Jin AI",
     "Jin AI が AI ツールにつながり、AI ハーネスを種類ごとに整理し、持ち出せるものを会社が決める仕組みです。"],
   ["security/", security, japaneseSecurity, "会社のコンテクストは、会社のもの。", "セキュリティ | Jin AI",
@@ -389,20 +386,20 @@ check(homeSections.length === 6 && homeSections[0]?.[1].includes('class="hero"')
   homeSections.slice(1).map((match) => match[1].match(/\bid="([^"]+)"/)?.[1]).join() === homeSectionOrder,
   "Root must contain only hero, problem, solution, how, data and demo sections, in order.");
 check(count(home, /<h1\b/g) === 1 &&
-  home.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "") === "Productive AI Teammate for Every Marketer",
+  home.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "") === "AI GTM Engineer for Every Marketer",
   "Root must use the approved H1 once.");
-const homeTitle = "Jin AI | Productive AI Teammate for Every Marketer";
+const homeTitle = "Jin AI | AI GTM Engineer for Every Marketer";
 check(home.includes(`<title>${homeTitle}</title>`), "Root must use the approved title.");
 for (const [attribute, name] of [["property", "og:title"], ["name", "twitter:title"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeTitle}">`), `Root must use the approved ${name}.`);
 }
-const homeDescription = "Jin spots repetitive tasks, prepares the work, and learns from your team's feedback.";
+const homeDescription = "Jin researches your market, finds and checks leads, and drafts outreach for you to approve.";
 for (const [attribute, name] of [["name", "description"], ["property", "og:description"], ["name", "twitter:description"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeDescription}">`), `Root must use the approved ${name}.`);
 }
 const hero = homeSections[0]?.[2] || "";
 check(count(hero, /<p\b/g) === 2 && hero.includes('<p class="hero-intro">') &&
-  hero.includes('<p class="hero-note">Works with the email, calendar, and chat your team already uses.</p>') &&
+  hero.includes('<p class="hero-note">Starts from your website. Nothing is sent until you approve it.</p>') &&
   !/<img\b|<ul\b|class="(?:eyebrow|lede|waitnote|hero-badges)"/.test(hero),
   "The hero must contain only the intro and tools note, without a status tag, badges or product image.");
 check(hero.includes('href="#how">See how it works &rarr;</a>'), "The hero must link to the How it works section.");
@@ -419,8 +416,8 @@ for (const match of home.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="(https?:
 const motionClient = await text("scroll-motion.js");
 const homeFigureCss = await text("site-page.css");
 for (const [language, page, locale, label] of [
-  ["English", home, "en", "Demo: Jin drops down from the top of the screen with a reply to Sarah already drafted"],
-  ["Japanese", japanese, "ja", "デモ: Sarahへの返信を準備したJinが、画面の上から降りてきます"]
+  ["English", home, "en", "Demo: Jin finds leads, then its agents prepare a letter, a gift and an event plan for a person to approve"],
+  ["Japanese", japanese, "ja", "デモ: Jinがリードを探し、エージェントが手紙、ギフト、イベントの案を用意して、人が承認します"]
 ]) {
   const demo = page.match(/<div class="product-viewport">\s*(<figure class="demo-video">[\s\S]*?<\/figure>)\s*<\/div>/)?.[1] || "";
   const videoTag = demo.match(/<video\b[^>]*>/)?.[0] || "";
@@ -431,10 +428,10 @@ for (const [language, page, locale, label] of [
     new RegExp(`\\s${attribute}(?:\\s|>)`).test(videoTag)) &&
     !/\scontrols(?:\s|=|>)/.test(videoTag) && videoTag.includes('tabindex="0"') &&
     videoTag.includes('preload="metadata"') && videoTag.includes('width="1600" height="900"') &&
-    videoTag.includes(`poster="/assets/demo/video/jin-inbox-demo-${locale}-poster.webp"`) &&
+    videoTag.includes(`poster="/assets/demo/video/jin-gtm-demo-poster.webp"`) &&
     videoTag.includes(`aria-label="${label}"`) &&
     demo.match(/<source\b[^>]*>/g)?.join("\n") ===
-      `<source src="/assets/demo/video/jin-inbox-demo-${locale}.webm" type="video/webm">\n<source src="/assets/demo/video/jin-inbox-demo-${locale}.mp4" type="video/mp4">`,
+      `<source src="/assets/demo/video/jin-gtm-demo.webm" type="video/webm">\n<source src="/assets/demo/video/jin-gtm-demo.mp4" type="video/mp4">`,
     `${language} video needs its exact localized WebM/MP4 order, poster, accessible name, dimensions and playback attributes, with keyboard focus and no native controls.`);
   check(page.includes('<link rel="stylesheet" href="/site-page.css">') &&
     count(page, /<script src="\/scroll-motion\.js" defer><\/script>/g) === 1 && !/Geist/i.test(page),
@@ -652,43 +649,43 @@ function exactElement(source, tag, value) {
 const homeSection = (source, id) =>
   source.match(new RegExp(`<section\\b[^>]*\\bid="${id}"[^>]*>([\\s\\S]*?)</section>`))?.[1] || "";
 const homeSteps = [
-  ["Connect your tools", "Jin connects to the apps your team already uses. Admins manage which tools and MCP servers employees connect, all in one place."],
-  ["Spot repetitive work", "Jin finds the tasks each employee does again and again."],
-  ["Get the work ready", "Jin doesn't just suggest an automation. It runs it in a sandbox and shows the finished output. Nothing changes until the employee approves it."],
-  ["Share what works", "Automations that work are offered to people doing similar work. Your company can also build organization skills that everyone can use."]
+  ["Read your company", "Start from your website or a short brief. Jin reads your site, public profiles and news, and writes a company profile that cites its sources. It asks you only what public sources can't answer."],
+  ["Find the bottleneck", "Jin breaks your goal into stages, such as reachable accounts, replies and meetings, and finds the one holding you back. Then it picks the plays to run, each with a test window and a stop rule."],
+  ["Find leads and draft outreach", "Jin finds leads, checks each one against your target and keeps the source for every fact. It drafts emails and letters, suggests gifts and events, and waits for your approval."],
+  ["Learn from results", "You record replies and meetings. When a play's test window ends, Jin keeps what worked and stops what didn't."]
 ];
 const japaneseHomeSteps = [
-  ["業務ツールとの連携", "会社が許可した範囲で業務ツールに接続し、必要な情報を参照します。社員が接続するツールとMCPサーバーは、管理者が一か所で管理します。"],
-  ["自動化候補の抽出", "繰り返し発生する業務の中から、自動化によって作業時間を削減できるものを見つけます。"],
-  ["自動化の実行・確認", "自動化を提案するだけでなく、サンドボックスで実行し、完成した結果を提示します。担当者が承認するまで、何も変更しません。"],
-  ["改善内容の共有", "効果のあった自動化は、同じような業務を担当する社員にも提案します。全社で使える組織のスキルも作成できます。"]
+  ["会社を読み解く", "Webサイトか短い説明から始めます。サイト、公開プロフィール、ニュースを読み、出典つきの会社プロフィールを作成。公開情報で分からないことだけを質問します。"],
+  ["ボトルネックを見つける", "目標を、届けられる企業、返信、商談といった段階に分け、いま成果を止めている段階を特定。そのうえで、検証期間と中止の条件を決めた施策を選びます。"],
+  ["リードを探し、文面を下書き", "リードを探してターゲット条件と照らし合わせ、すべての根拠に出典を残します。メールや手紙の下書き、ギフトやイベントの提案まで用意し、あなたの承認を待ちます。"],
+  ["結果から学ぶ", "返信や商談を記録すると、検証期間の終わりに、効いた施策を残し、効かなかった施策を止めます。"]
 ];
 const pairs = (id, items) => items.flatMap(([title, body]) => [[id, "h3", title], [id, "p", body]]);
 const homeCopy = [
   ["English", home, [
-    ["problem", "h2", "AI is there. Using it is still their job."],
-    ["problem", "figcaption", "Employees juggle multiple AI tools, each with its own context."],
-    ["problem", "figcaption", "Many tasks still feel faster to do by hand."],
-    ["problem", "figcaption", "AI is available. But most people don't know how to use it in their work."],
-    ["solution", "h2", "Don't ask AI. Jin AI prepares it before anyone asks, right when you need it."],
-    ["solution", "p", "One person's improvement is reviewed, then applied to the relevant people."],
-    ["how", "h2", "Jin learns how your team works."],
+    ["problem", "h2", "Marketing has AI. Running GTM still takes people."],
+    ["problem", "figcaption", "Research, lead lists, CRM and email sit in different tools, and someone has to tie them together."],
+    ["problem", "figcaption", "Finding the right people and writing to each of them still eats up the week."],
+    ["problem", "figcaption", "AI is available. Turning it into a working campaign takes a GTM engineer most teams don't have."],
+    ["solution", "h2", "Don't just ask AI for ideas. Jin does the GTM work, and you approve what goes out."],
+    ["solution", "p", "Jin plans the play, finds the leads and drafts the outreach. A person approves every message before it is sent."],
+    ["how", "h2", "From your website to approved outreach."],
     ...pairs("how", homeSteps),
-    ["data", "h2", "Single control plane for what can be accessed."],
-    ["data", "p", "Jin only accesses information your company has approved. Your employees can see what Jin used, review what it prepared, and decide what happens next."],
+    ["data", "h2", "Nothing goes out until you approve it."],
+    ["data", "p", "Jin uses only the sources and tools your company connects. Every email is approved by a person before it is sent, with a daily sending limit and an opt-out line in every message."],
     ["data", "p", "It is never used to train AI models."]
   ]],
   ["Japanese", japanese, [
-    ["problem", "h2", "AIを導入しても残る手作業"],
-    ["problem", "figcaption", "複数の AI ツールを使い分けている"],
-    ["problem", "figcaption", "会議の準備や報告書の作成、システム間の転記は、今も手作業"],
-    ["problem", "figcaption", "AI はあっても、業務での使い方が分からない"],
-    ["solution", "h2", "Jin AIが作業の準備を進め、社員が依頼内容を考えて入力する手間を減らします。"],
-    ["solution", "p", "改善した設定や作業手順は、確認・承認を経て社内で共有します。"],
-    ["how", "h2", "サービスの仕組み"],
+    ["problem", "h2", "AIはある。でもGTMを回すのは、まだ人の仕事"],
+    ["problem", "figcaption", "調査、リスト作り、CRM、メールがばらばらのツールにあり、つなぐのは人の手作業"],
+    ["problem", "figcaption", "相手を探し、一人ずつ文面を書くだけで、毎週の時間が消えていく"],
+    ["problem", "figcaption", "AI はあっても、それを動く施策にする GTM エンジニアがいない"],
+    ["solution", "h2", "AIにアイデアを聞くだけで終わらせない。GTMの実務はJinが進め、送るものはあなたが承認します。"],
+    ["solution", "p", "施策を決め、リードを探し、アプローチ文を下書きするまでをJinが担当します。メッセージは、人が承認してから送られます。"],
+    ["how", "h2", "Webサイトから、承認済みのアプローチまで"],
     ...pairs("how", japaneseHomeSteps),
-    ["data", "h2", "安全に利用するための仕組み"],
-    ["data", "p", "会社が利用を許可した情報のみを扱います。社員が、AIの参照した情報と作成内容を確認し、実行するかどうかを判断します。"],
+    ["data", "h2", "承認するまで、何も送られません"],
+    ["data", "p", "Jinが使うのは、会社が接続した情報源とツールだけです。メールは人が承認してから送信され、1日の送信数には上限があり、すべてのメッセージに配信停止の案内がつきます。"],
     ["data", "p", "お客様のデータをAIモデルの学習に使うことはありません。"]
   ]]
 ];
@@ -762,11 +759,11 @@ check(JSON.stringify(content.problem) === JSON.stringify({ headline: homeCopy[0]
     status: "building",
     headline: homeCopy[0][2].find(([id, tag]) => id === "solution" && tag === "h2")[2],
     description: homeCopy[0][2].find(([id, tag]) => id === "solution" && tag === "p")[2]
-  }) && content.how_it_works.headline === "Jin learns how your team works." &&
+  }) && content.how_it_works.headline === "From your website to approved outreach." &&
   JSON.stringify(content.how_it_works.steps) === JSON.stringify(homeSteps.map(([name, description]) => ({ name, description }))) &&
   JSON.stringify(content.data_principles) === JSON.stringify({
-    headline: "Single control plane for what can be accessed.",
-    introduction: "Jin only accesses information your company has approved. Your employees can see what Jin used, review what it prepared, and decide what happens next.",
+    headline: "Nothing goes out until you approve it.",
+    introduction: "Jin uses only the sources and tools your company connects. Every email is approved by a person before it is sent, with a daily sending limit and an opt-out line in every message.",
     model_training: "It is never used to train AI models."
   }),
   "Home facts must match every approved sentence and four steps without retired fields.");
@@ -800,8 +797,8 @@ for (const [ja, page] of [[false, howPage], [true, japaneseHow]]) {
 }
 const closingCopy = "Turn your team's AI into a company asset";
 const japaneseClosingCopy = "御社のAIを、会社の資産に。";
-const homeClosingCopy = "Let's find one task your team never wants to do again.";
-const japaneseHomeClosingCopy = "もう二度とやりたくない仕事を、ひとつ見つけましょう。";
+const homeClosingCopy = "Let's run your first GTM play together.";
+const japaneseHomeClosingCopy = "最初のGTM施策を、一緒に動かしましょう。";
 // Company page: H1 then the company overview table, no mission lead (Yu, 2026-12-11).
 for (const [ja, page] of [[false, company], [true, japaneseCompany]]) {
   const main = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || "";
@@ -1052,7 +1049,7 @@ const productLinks = [
   ["For admins", "/how-it-works/#admin", "See how each role uses AI."]
 ];
 const navProductLinks = [
-  ["Jin AI", "/", "A productive AI teammate for every marketer."],
+  ["Jin AI", "/", "An AI GTM engineer for every marketer."],
   ["Jin Phone", "/phone/", "Give your AI a phone number."]
 ];
 const resourceLinks = [
@@ -1383,14 +1380,14 @@ const gettingStarted = demoIntro.match(/<div class="getting-started">([\s\S]*)/)
 check(gettingStarted.includes("<h3>Getting started</h3>") &&
   count(gettingStarted, /<ul>/g) === 1 &&
   JSON.stringify([...gettingStarted.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1])) === JSON.stringify([
-    "We start with one team and one repetitive task, and measure together how often people use what Jin prepared, how much time it saves, how much editing it needs, and what it costs to run.",
+    "We start with one target and one play, and measure together how many leads fit, how many people reply, how many meetings follow, and how much editing the drafts need.",
     "We're working through our waitlist, so thank you for your patience. Join below. After signing up, you can also request a demo for your company.",
     "The fastest way in is an introduction from someone already in the Jin AI private beta."
   ]),
   "The closing demo intro must contain the exact three-item Getting started list and H3.");
 const japaneseGettingStarted = japanese.match(/<div class="getting-started">([\s\S]*?)<\/ul>/)?.[1] || "";
 check(JSON.stringify([...japaneseGettingStarted.matchAll(/<li>([\s\S]*?)<\/li>/g)].slice(0, 2).map(match => match[1])) === JSON.stringify([
-  "まず一つのチームと一つの繰り返しの仕事から始め、Jinが準備したものがどれだけ使われたか、どれだけ時間が浮いたか、どれだけ直しが必要だったか、動かす費用はいくらかを一緒に測ります。",
+  "まず一つのターゲットと一つの施策から始め、条件に合うリードの数、返信の数、商談につながった数、下書きの直しの量を一緒に測ります。",
   "ウェイトリストの方から順にご案内しています。下のフォームからご登録ください。登録後、ご希望の方は会社向けのデモもお申し込みいただけます。"
 ]),
   "Japanese Getting started must open with the pilot measure, then the exact R13e waitlist copy.");
@@ -1630,9 +1627,9 @@ check(japaneseSections.length === 6 && japaneseSections[0]?.[1].includes('class=
   japaneseSections.slice(1).map((match) => match[1].match(/\bid="([^"]+)"/)?.[1]).join() === homeSectionOrder,
   "Japanese home must keep the English home sections in order.");
 for (const [language, source, introduction, note] of [
-  ["English", home, content.product.description, "Works with the email, calendar, and chat your team already uses."],
-  ["Japanese", japanese, "必要な作業を見つけ、下書きを作成。社員の修正を学び、改善します。",
-    "チームがいつも使っているメール、カレンダー、チャットとつながります。"]
+  ["English", home, content.product.description, "Starts from your website. Nothing is sent until you approve it."],
+  ["Japanese", japanese, "市場を調べ、リードを探して確かめ、アプローチ文を下書き。送るかどうかは、あなたが決めます。",
+    "まずは自社のWebサイトから。承認するまで、何も送られません。"]
 ]) {
   const section = source.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1] || "";
   check(count(section, /class="mono-label hero-eyebrow"/g) === 1 &&
@@ -1647,12 +1644,12 @@ for (const [language, source, introduction, note] of [
 check(cssBlock(englishCss, ".hero-eyebrow {").includes("display: block") &&
   cssBlock(englishCss, ".hero-note {").includes("color: var(--text-3)"),
   "Hero label and muted tools note must use the shared theme.");
-check(content.product.headline === "Productive AI Teammate for Every Marketer" &&
-  content.product.description === "Jin spots repetitive tasks, prepares the work, and learns from your team's feedback." &&
+check(content.product.headline === "AI GTM Engineer for Every Marketer" &&
+  content.product.description === "Jin researches your market, finds and checks leads, and drafts outreach for you to approve." &&
   content.direct_answers.find(answer => answer.id === "what-is-jin-ai")?.answer === content.product.description &&
   content.product.availability === "Jin AI is in private beta. We are working through the waitlist." &&
   content.direct_answers.find(answer => answer.id === "is-jin-ai-available")?.answer === content.product.availability,
-  "Product facts must use the proactive headline, description and private-beta availability.");
+  "Product facts must use the GTM agent headline, description and private-beta availability.");
 
 const bodyStructure = (source, japaneseHome = false) => {
   const body = source.match(/<body\b[^>]*>([\s\S]*?)<\/body>/)?.[1] || "";
@@ -1673,7 +1670,7 @@ const japaneseNavigation = [
   ["AI ハーネスとは", "What is an AI harness"], ["プライバシーポリシー", "Privacy"],
   ["アクセシビリティ", "Accessibility"],
   ["Jin AI が会社にもたらすこと。", "What Jin AI does for your company."],
-  ["仕事を先回りするAI。", "A productive AI teammate for every marketer."],
+  ["GTMを実行するAI。", "An AI GTM engineer for every marketer."],
   ["AI に、電話番号を。", "Give your AI a phone number."],
   ["つなぐ、整理する、役割ごとに見る、持ち出せるものを決める。", "Connect, sort, see by role, decide what can move."],
   ["個人のコンテクストを安全に預け、取り出せる。", "Bring your context in and out safely."],
@@ -1726,12 +1723,12 @@ for (const [route, english, translated] of pagePairs) {
 const japaneseReveal = japanese.match(/<h1 class="hero-reveal"[^>]*>([\s\S]*?)<\/h1>/)?.[1] || "";
 check(count(japaneseReveal, /<span style="--word:[0-2]">[^<]+<\/span>/g) === 3 &&
   [...japaneseReveal.matchAll(/--word:(\d)/g)].map(match => match[1]).join("") === "012" &&
-  japaneseReveal.replace(/<[^>]+>/g, "") === "仕事を先回りするAI" &&
-  japanese.includes('aria-label="仕事を先回りするAI"') &&
+  japaneseReveal.replace(/<[^>]+>/g, "") === "GTMを実行するAI" &&
+  japanese.includes('aria-label="GTMを実行するAI"') &&
   japanese.match(/<script id="jin-page-paint">([\s\S]*?)<\/script>/)?.[1] === paintScript,
   "Japanese hero must keep its three-phrase reveal, exact text, accessible name and motion opt-in.");
 for (const [page, source, phrases] of [
-  ["/ja/", japanese, ["AIを導入しても", "残る手作業", "Jin AIが", "作業の準備を進め、", "社員が依頼内容を", "考えて入力する", "手間を減らします。", "サービスの仕組み", "安全に利用するための", "仕組み", "もう二度とやりたくない仕事を、", "ひとつ見つけましょう。"]],
+  ["/ja/", japanese, ["AIはある。", "でもGTMを回すのは、", "まだ人の仕事", "AIにアイデアを聞くだけで", "終わらせない。", "GTMの実務はJinが進め、", "送るものは", "あなたが承認します。", "Webサイトから、", "承認済みのアプローチまで", "承認するまで、", "何も送られません", "最初のGTM施策を、", "一緒に動かしましょう。"]],
   ["/ja/how-it-works/", japaneseHow, ["コンテクストは、", "御社のAIを、", "会社の資産に。"]],
   ["/ja/security/", japaneseSecurity, ["コンテクストは、", "会社のもの。"]],
   ["/ja/privacy/", japanesePrivacy, ["プライバシー", "ポリシー", "取り扱いを", "委託している", "事業者"]]

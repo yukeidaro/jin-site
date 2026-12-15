@@ -2,14 +2,14 @@
 
 Public product site for **Jin AI** at <https://jinai.md/>.
 
-## Current home positioning (2026-10-27)
+## Current home positioning (2026-12-15)
 
-The home pages use Yu's exact reviewed copy: **Providing work that's already
-done, for every employee.** / **仕事を先回りするAI**
-Jin spots repetitive tasks, prepares the work, and learns from the team's
-feedback. The Japanese hero line is **必要な作業を見つけ、下書きを作成。社員の修正を学び、改善します。**
-The home order is hero, Yu's bilingual inbox demo, Problem, Solution,
-How it works (four steps), Trust and control, and the waitlist.
+Jin AI is an AI GTM agent for B2B marketing teams ("Devin for Marketers").
+Headline **AI GTM Engineer for Every Marketer** / **GTMを実行するAI**.
+Jin researches your market, finds and checks leads, and drafts outreach for
+you to approve. The home order is hero, the product demo video
+(`assets/demo/video/jin-gtm-demo.*`), Problem, Solution, How it works (four
+steps), Trust and control, and the waitlist.
 The exact bilingual copy is pinned in `scripts/validate-site.mjs` and the
 facts live in `agent/content.json`.
 
@@ -302,7 +302,7 @@ never edit generated blocks. If the span count changes, keep the body reveal
 after the last word finishes and the buttons after the body. The current
 English headline uses eight words and Japanese uses three unbroken phrases.
 The last English word finishes at 675ms, before the unchanged 720ms body
-reveal. Japanese page and social titles use `Jin AI | 仕事を先回りするAI`.
+reveal. Japanese page and social titles use `Jin AI | GTMを実行するAI`.
 
 Historical R7/R11 copy (not current home guidance):
 The former exact English hero line was "Keep your AI agents, skills, and knowledge secure,
@@ -475,12 +475,12 @@ recorded in `.copilot-runs/notes/j1.md`.
 
 ## Content rules
 
-- Product name: **Jin AI**. It is a B2B product for AI-forward companies.
-  Write for company buyers: CEOs, heads of IT and CISOs. Do not add company size numbers.
-- Headline: **Productive AI Teammate for Every Marketer**
-- Japanese home headline: **仕事を先回りするAI**
-  Its page and social titles use `Jin AI | 仕事を先回りするAI`.
-  Hero line: **必要な作業を見つけ、下書きを作成。社員の修正を学び、改善します。**
+- Product name: **Jin AI**. It is an AI GTM agent for B2B marketing teams.
+  Write for marketing and GTM leaders and CEOs. Do not add company size numbers.
+- Headline: **AI GTM Engineer for Every Marketer**
+- Japanese home headline: **GTMを実行するAI**
+  Its page and social titles use `Jin AI | GTMを実行するAI`.
+  Hero line: **市場を調べ、リードを探して確かめ、アプローチ文を下書き。送るかどうかは、あなたが決めます。**
 - English headings and heading-like titles have no final period, including each
   line separated by a `br`, except Yu's exact 2026-10-27 home sentence headings
   and their generated Agent equivalents. Preserve every approved final period.

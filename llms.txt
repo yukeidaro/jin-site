@@ -1,13 +1,13 @@
 # Jin AI
 
-> Jin spots repetitive tasks, prepares the work, and learns from your team's feedback.
+> Jin researches your market, finds and checks leads, and drafts outreach for you to approve.
 
-Status: Building. Last updated: 2026-10-27.
+Status: Building. Last updated: 2026-12-15.
 Jin AI is in private beta. We are working through the waitlist.
 
 Live means available now. Building means active development. Next means intended next work. Never present Building or Next as shipped. The Human pages listed under Pages are canonical; the English home page at https://jinai.md/ is the primary product page. Agent-facing formats are derivatives generated from the structured JSON fact source.
 
-For Teams that already use AI tools but still do repetitive work by hand.
+For B2B marketing teams that need go-to-market work done without a large GTM team.
 
 ## AI harness
 
@@ -22,13 +22,13 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 
 ## Pages
 
-- [Jin AI | Productive AI Teammate for Every Marketer](https://jinai.md/): Jin spots repetitive tasks, prepares the work, and learns from your team's feedback.
+- [Jin AI | AI GTM Engineer for Every Marketer](https://jinai.md/): Jin researches your market, finds and checks leads, and drafts outreach for you to approve.
 - [How it works | Jin AI](https://jinai.md/how-it-works/): How Jin AI connects to your AI tools, sorts each AI harness by category, and lets the company decide what can move.
 - [Security & data | Jin AI](https://jinai.md/security/): How Jin AI keeps each company's context separate, and what it does not do.
 - [Company | Jin AI](https://jinai.md/company/): Company overview and founder profile of Jin AI, Inc.
 - [Privacy Policy | Jin AI](https://jinai.md/privacy/): How Jin AI collects and uses the information you give us on jinai.md.
 - [Accessibility | Jin AI](https://jinai.md/accessibility/): Our accessibility goal for jinai.md and how to report a problem.
-- [Jin AI | 仕事を先回りするAI](https://jinai.md/ja/): 必要な作業を見つけ、下書きを作成。社員の修正を学び、改善します。
+- [Jin AI | GTMを実行するAI](https://jinai.md/ja/): 市場を調べ、リードを探して確かめ、アプローチ文を下書き。送るかどうかは、あなたが決めます。
 - [仕組み | Jin AI](https://jinai.md/ja/how-it-works/): Jin AI が AI ツールにつながり、AI ハーネスを種類ごとに整理し、持ち出せるものを会社が決める仕組みです。
 - [セキュリティ | Jin AI](https://jinai.md/ja/security/): 会社ごとにコンテクストを分けて保管します。個人のコンテクストと会社のコンテクストも、分けて扱います。
 - [会社情報 | Jin AI](https://jinai.md/ja/company/): 株式会社Jin AI の会社概要と代表プロフィール。
@@ -39,29 +39,29 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 
 ## Direct answers
 
-- [What is Jin AI?](https://jinai.md/agent/#what-is-jin-ai): Jin spots repetitive tasks, prepares the work, and learns from your team's feedback.
-- [What is an AI harness?](https://jinai.md/agent/#what-is-an-ai-harness): An AI harness is the instructions, skills, memory and connected tools around an AI agent that make it work for a role.
+- [What is Jin AI?](https://jinai.md/agent/#what-is-jin-ai): Jin researches your market, finds and checks leads, and drafts outreach for you to approve.
 - [Is Jin AI available now?](https://jinai.md/agent/#is-jin-ai-available): Jin AI is in private beta. We are working through the waitlist.
-- [Which AI tools does it work with?](https://jinai.md/agent/#which-ai-tools-does-it-work-with): Claude Code first. Other AI tools are next.
-- [Where does the data live?](https://jinai.md/agent/#where-does-the-data-live): Jin AI keeps each company's data separate. What Jin reads is used only to prepare work for that person and is never used to train AI models.
-- [How is this different from banning AI tools?](https://jinai.md/agent/#how-is-this-different-from-banning-ai-tools): Banning AI tools also removes the harnesses that work. Jin AI keeps confidential data in and lets the company reuse what works.
+- [Does Jin send anything on its own?](https://jinai.md/agent/#does-jin-send-without-approval): No. Every email is approved by a person before it is sent. Sending has a daily limit, and every message has an opt-out line.
+- [What does Jin connect to?](https://jinai.md/agent/#what-does-jin-connect-to): Your work email for sending approved messages, your calendar and contacts, documents you share, and your CRM. Jin does not sign in to LinkedIn or post on social networks.
+- [Where do leads come from?](https://jinai.md/agent/#where-do-leads-come-from): Public company pages, job posts, news, event speaker lists and people you already know. Every lead keeps the source for each fact.
+- [Where does the data live?](https://jinai.md/agent/#where-does-the-data-live): Jin AI keeps each company's data separate. What Jin reads is used only to do that company's work and is never used to train AI models.
 
 ## Problem
 
-AI is there. Using it is still their job.
+Marketing has AI. Running GTM still takes people.
 
 ## Solution (Building)
 
-Don't ask AI. Jin AI prepares it before anyone asks, right when you need it.
+Don't just ask AI for ideas. Jin does the GTM work, and you approve what goes out.
 
-One person's improvement is reviewed, then applied to the relevant people.
+Jin plans the play, finds the leads and drafts the outreach. A person approves every message before it is sent.
 
-## Jin learns how your team works. (Building)
+## From your website to approved outreach. (Building)
 
-- Connect your tools: Jin connects to the apps your team already uses. Admins manage which tools and MCP servers employees connect, all in one place.
-- Spot repetitive work: Jin finds the tasks each employee does again and again.
-- Get the work ready: Jin doesn't just suggest an automation. It runs it in a sandbox and shows the finished output. Nothing changes until the employee approves it.
-- Share what works: Automations that work are offered to people doing similar work. Your company can also build organization skills that everyone can use.
+- Read your company: Start from your website or a short brief. Jin reads your site, public profiles and news, and writes a company profile that cites its sources. It asks you only what public sources can't answer.
+- Find the bottleneck: Jin breaks your goal into stages, such as reachable accounts, replies and meetings, and finds the one holding you back. Then it picks the plays to run, each with a test window and a stop rule.
+- Find leads and draft outreach: Jin finds leads, checks each one against your target and keeps the source for every fact. It drafts emails and letters, suggests gifts and events, and waits for your approval.
+- Learn from results: You record replies and meetings. When a play's test window ends, Jin keeps what worked and stops what didn't.
 
 ## How it works and status
 
@@ -73,15 +73,16 @@ Connect once, see every part, and Jin AI keeps each team's shared harness up to 
 - Separate personal from company: Keep what came from personal AI apart from parts that hold confidential company context.
 - Control approved AI tools: Let people use only the tools you approve. For example: Claude Code for developers only, your company policy in Copilot, and only non-confidential parts in ChatGPT.
 
-- Workspace beta (Live)
-- Connect once (Building): Jin AI connects to your AI tools through MCP. Claude Code first.
-- See every harness by category (Building): Skills, instructions, memory and MCP settings, sorted for each person.
-- See it by role (Next): Which harnesses each role uses, and how often.
-- Decide what can move (Next): Parts marked confidential connect only to the AI tools you approve.
+- Private beta, invite only (Live)
+- Company research with sources (Live): Jin reads a company's site, public profiles and news and writes a profile that cites its sources.
+- Bottleneck and plays (Live): Jin breaks a goal into stages, finds the stage holding it back and picks plays with a test window and a stop rule.
+- Lead finding and checking (Live): Jin finds leads, checks each one against the target and keeps the source for every fact.
+- Outreach a person approves (Live): Jin drafts emails and letters and suggests gifts and events. Nothing is sent until a person approves it.
+- Learning from results (Building): When a play's test window ends, Jin keeps what worked and stops what didn't.
 
-## Single control plane for what can be accessed.
+## Nothing goes out until you approve it.
 
-Jin only accesses information your company has approved. Your employees can see what Jin used, review what it prepared, and decide what happens next.
+Jin uses only the sources and tools your company connects. Every email is approved by a person before it is sent, with a daily sending limit and an opt-out line in every message.
 
 It is never used to train AI models.
 
