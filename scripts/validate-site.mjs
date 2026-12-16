@@ -12,7 +12,7 @@ const approvedCompanySolution = "Context, instructions, tools, and workflows sta
 const approvedHomeSentenceHeadings = new Set([
   "AI GTM Agent for Earning Trust",
   "AI can send more emails. It can't earn trust.",
-  "Agents do the groundwork. People build the trust.",
+  "Agents do the groundwork. People build trust with potential customers.",
   "From the right person to a real conversation.",
   "Nothing goes out until you approve it.",
   "Let's find the right people together."
@@ -250,9 +250,9 @@ check([...demoClient.matchAll(/\bheading:\s*(?:[^?\n]+\?\s*)?"([^"]+)"/g)]
 
 const pagePairs = [
   ["", home, japanese, "信頼を築くGTMを、AIで支える", "Jin AI | 信頼を築くGTMを、AIで支える",
-    "届けるべき相手と、その人の関心、連絡するタイミングを調べます。送るものを決め、信頼を築くのは、あなたです。"],
+    "届けるべき相手と、その人の関心、連絡するタイミングを調べます。見込み客との信頼を築くのは、あなたのチームです。"],
   ["how-it-works/", howPage, japaneseHow, "仕組み", "仕組み | Jin AI",
-    "Jin AI のエージェントが届けるべき相手を調べて一つひとつの連絡を準備し、送るものの承認と信頼づくりをチームが担う仕組みです。"],
+    "Jin AI のエージェントが届けるべき相手を調べて一つひとつの連絡を準備し、見込み客との信頼づくりをチームが担う仕組みです。"],
   ["security/", security, japaneseSecurity, "送るものは、あなたが決める。", "セキュリティ | Jin AI",
     "会社ごとにデータを分けて保管し、送るものはすべて人が承認します。Jin AI がしないことも説明します。"],
   ["company/", company, japaneseCompany, "会社概要", "会社情報 | Jin AI",
@@ -401,7 +401,7 @@ check(home.includes(`<title>${homeTitle}</title>`), "Root must use the approved 
 for (const [attribute, name] of [["property", "og:title"], ["name", "twitter:title"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeTitle}">`), `Root must use the approved ${name}.`);
 }
-const homeDescription = "Jin finds who to reach, what they care about and when. You approve every message and build the trust.";
+const homeDescription = "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers.";
 for (const [attribute, name] of [["name", "description"], ["property", "og:description"], ["name", "twitter:description"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeDescription}">`), `Root must use the approved ${name}.`);
 }
@@ -675,8 +675,8 @@ const homeCopy = [
     ["problem", "figcaption", "Research, lead lists, CRM and email sit in different tools, and someone has to tie them together."],
     ["problem", "figcaption", "Finding the right person, and a good reason to write to them, still eats up the week."],
     ["problem", "figcaption", "Asking AI to write more emails is easy. Knowing who to write to, and why now, is not."],
-    ["solution", "h2", "Agents do the groundwork. People build the trust."],
-    ["solution", "p", "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. A person approves every message, and your team does the talking."],
+    ["solution", "h2", "Agents do the groundwork. People build trust with potential customers."],
+    ["solution", "p", "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. Your team meets potential customers and builds the relationship."],
     ["how", "h2", "From the right person to a real conversation."],
     ...pairs("how", homeSteps),
     ["data", "h2", "Nothing goes out until you approve it."],
@@ -688,8 +688,8 @@ const homeCopy = [
     ["problem", "figcaption", "調査、リスト作り、CRM、メールがばらばらのツールにあり、つなぐのは人の手作業"],
     ["problem", "figcaption", "正しい相手と、連絡する理由を探すだけで、毎週の時間が消えていく"],
     ["problem", "figcaption", "AIに文面を書かせるのは簡単。でも、誰に、なぜ今送るのかは分からない"],
-    ["solution", "h2", "下準備はJinが。信頼を築くのは、人。"],
-    ["solution", "p", "誰に、いつ、何を伝えるべきかをJinが調べ、出典つきで文面を下書きします。メッセージは人が承認してから送られ、相手と話すのはあなたのチームです。"],
+    ["solution", "h2", "調べるのはJin。見込み客との信頼を築くのは、人。"],
+    ["solution", "p", "誰に、いつ、何を伝えるべきかをJinが調べ、出典つきで文面を用意します。見込み客と会って話し、関係を築くのは、あなたのチームです。"],
     ["how", "h2", "届けるべき相手から、本当の対話まで"],
     ...pairs("how", japaneseHomeSteps),
     ["data", "h2", "承認するまで、何も送られません"],
@@ -829,7 +829,7 @@ check(JSON.stringify(content.how_it_works?.features) === JSON.stringify(featureC
   "How it works facts must list the four GTM agent rows.");
 for (const [ja, page] of [[false, howPage], [true, japaneseHow]]) {
   const heading = ja ? "仕組み" : "How it works";
-  const introduction = ja ? "相手の調査と、一人ひとりへの連絡の準備はJinのエージェントが進め、送るものの承認と信頼づくりはチームが担います。" : "Jin's agents research the right people and prepare each touch. Your team approves what goes out and builds the trust.";
+  const introduction = ja ? "相手の調査と、一人ひとりへの連絡の準備はJinのエージェントが進め、見込み客との信頼づくりはチームが担います。" : "Jin's agents research the right people and prepare each touch. Your team builds trust with potential customers.";
   const top = page.match(/<section class="hero how-hero">([\s\S]*?)<\/section>/)?.[1] || "";
   check(exactElement(top, "h1", heading) && exactElement(top, "p", introduction) &&
     count(top, /<p\b/g) === 1 && !top.includes("mono-label"),
@@ -928,7 +928,7 @@ for (const [page, source] of [["Root", home], ["How it works", howPage], ["Secur
     `${page} must not reference the retired demo screens.`);
 }
 const howTitle = "How it works | Jin AI";
-const howDescription = "How Jin AI's agents research the right people and prepare each touch, while your team approves what goes out and builds the trust.";
+const howDescription = "How Jin AI's agents research the right people and prepare each touch, while your team builds trust with potential customers.";
 check(howPage.includes(`<title>${howTitle}</title>`) &&
   count(howPage, /<h1>/g) === 1 && howPage.includes("<h1>How it works</h1>") &&
   howPage.includes("<main>") && howPage.includes("</main>"),
@@ -1661,7 +1661,7 @@ check(japaneseSections.length === 6 && japaneseSections[0]?.[1].includes('class=
   "Japanese home must keep the English home sections in order.");
 for (const [language, source, introduction, note] of [
   ["English", home, content.product.description, "Starts from your website. Nothing is sent until you approve it."],
-  ["Japanese", japanese, "届けるべき相手と、その人の関心、連絡するタイミングを調べます。送るものを決め、信頼を築くのは、あなたです。",
+  ["Japanese", japanese, "届けるべき相手と、その人の関心、連絡するタイミングを調べます。見込み客との信頼を築くのは、あなたのチームです。",
     "まずは自社のWebサイトから。承認するまで、何も送られません。"]
 ]) {
   const section = source.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1] || "";
@@ -1678,7 +1678,7 @@ check(cssBlock(englishCss, ".hero-eyebrow {").includes("display: block") &&
   cssBlock(englishCss, ".hero-note {").includes("color: var(--text-3)"),
   "Hero label and muted tools note must use the shared theme.");
 check(content.product.headline === "AI GTM Agent for Earning Trust" &&
-  content.product.description === "Jin finds who to reach, what they care about and when. You approve every message and build the trust." &&
+  content.product.description === "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers." &&
   content.direct_answers.find(answer => answer.id === "what-is-jin-ai")?.answer === content.product.description &&
   content.product.availability === "Jin AI is in private beta. We are working through the waitlist." &&
   content.direct_answers.find(answer => answer.id === "is-jin-ai-available")?.answer === content.product.availability,
@@ -1761,7 +1761,7 @@ check(count(japaneseReveal, /<span style="--word:[0-2]">[^<]+<\/span>/g) === 3 &
   japanese.match(/<script id="jin-page-paint">([\s\S]*?)<\/script>/)?.[1] === paintScript,
   "Japanese hero must keep its three-phrase reveal, exact text, accessible name and motion opt-in.");
 for (const [page, source, phrases] of [
-  ["/ja/", japanese, ["AIでメールは", "増やせる。", "でも、信頼は", "つくれない", "下準備はJinが。", "信頼を築くのは、", "人。", "届けるべき相手から、", "本当の対話まで", "承認するまで、", "何も送られません", "届けるべき相手を、", "一緒に見つけましょう。"]],
+  ["/ja/", japanese, ["AIでメールは", "増やせる。", "でも、信頼は", "つくれない", "調べるのはJin。", "見込み客との", "信頼を築くのは、", "人。", "届けるべき相手から、", "本当の対話まで", "承認するまで、", "何も送られません", "届けるべき相手を、", "一緒に見つけましょう。"]],
   ["/ja/how-it-works/", japaneseHow, ["承認するまで、","何も送られません","調べる時間を、", "人と会う時間に。"]],
   ["/ja/security/", japaneseSecurity, ["送るものは、","あなたが決める。"]],
   ["/ja/privacy/", japanesePrivacy, ["プライバシー", "ポリシー", "取り扱いを", "委託している", "事業者"]]

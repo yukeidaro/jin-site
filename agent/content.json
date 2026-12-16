@@ -21,7 +21,7 @@
     "name": "Jin AI",
     "headline": "AI GTM Agent for Earning Trust",
     "category": "AI GTM agent for marketing teams",
-    "description": "Jin finds who to reach, what they care about and when. You approve every message and build the trust.",
+    "description": "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers.",
     "harness_definition": "An AI harness is the instructions, skills, memory and connected tools around an AI agent that make it work for a role.",
     "status": "building",
     "availability": "Jin AI is in private beta. We are working through the waitlist.",
@@ -36,8 +36,8 @@
   "evidence": [],
   "solution": {
     "status": "building",
-    "headline": "Agents do the groundwork. People build the trust.",
-    "description": "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. A person approves every message, and your team does the talking."
+    "headline": "Agents do the groundwork. People build trust with potential customers.",
+    "description": "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. Your team meets potential customers and builds the relationship."
   },
   "how_it_works": {
     "headline": "From the right person to a real conversation.",
@@ -59,7 +59,7 @@
         "description": "You record replies and meetings. Jin keeps what worked, stops what didn't, and turns the next meeting or call into a task for you."
       }
     ],
-    "introduction": "Jin's agents research the right people and prepare each touch. Your team approves what goes out and builds the trust.",
+    "introduction": "Jin's agents research the right people and prepare each touch. Your team builds trust with potential customers.",
     "features": [
       {
         "name": "Find the right person",
@@ -133,7 +133,7 @@
     {
       "id": "what-is-jin-ai",
       "question": "What is Jin AI?",
-      "answer": "Jin finds who to reach, what they care about and when. You approve every message and build the trust."
+      "answer": "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers."
     },
     {
       "id": "is-jin-ai-available",

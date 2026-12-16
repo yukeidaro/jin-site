@@ -48,8 +48,8 @@ function validate(source) {
   assert(source.product.headline === "AI GTM Agent for Earning Trust",
     "The product headline must match the approved English H1.");
   assert(source.problem.headline === "AI can send more emails. It can't earn trust." &&
-    source.solution.headline === "Agents do the groundwork. People build the trust." &&
-    source.solution.description === "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. A person approves every message, and your team does the talking." &&
+    source.solution.headline === "Agents do the groundwork. People build trust with potential customers." &&
+    source.solution.description === "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. Your team meets potential customers and builds the relationship." &&
     source.how_it_works.headline === "From the right person to a real conversation." &&
     source.how_it_works.steps.length === 4 && source.how_it_works.introduction?.trim(),
   "Problem, Solution and How it works need their approved copy.");

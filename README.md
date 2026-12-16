@@ -408,7 +408,7 @@ recorded in `.copilot-runs/notes/j1.md`.
 - Headline: **AI GTM Agent for Earning Trust**
 - Japanese home headline: **信頼を築くGTMを、AIで支える**
   Its page and social titles use `Jin AI | 信頼を築くGTMを、AIで支える`.
-  Hero line: **届けるべき相手と、その人の関心、連絡するタイミングを調べます。送るものを決め、信頼を築くのは、あなたです。**
+  Hero line: **届けるべき相手と、その人の関心、連絡するタイミングを調べます。見込み客との信頼を築くのは、あなたのチームです。**
 - English headings and heading-like titles have no final period, including each
   line separated by a `br`, except Yu's exact 2026-10-27 home sentence headings
   and their generated Agent equivalents. Preserve every approved final period.
