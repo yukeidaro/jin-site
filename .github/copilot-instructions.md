@@ -16,7 +16,7 @@ Problem contains only its heading (**Marketing has AI. Running GTM still takes p
 
 Trust and control has no illustration (Yu, 2026-10-27). It uses only the approved approval/sending-limits paragraph and **It is never used to train AI models.** The four former trust promises are removed, not approved by this rewrite. Jin reads connected information, including message bodies and attachments (Yu, 2026-10-26); never claim otherwise. The four home steps describe the GTM agent (read the company, find the bottleneck, find leads and draft outreach, learn from results). `how_it_works.headline` and `steps` record those steps; its existing `introduction` and `features` still describe the unchanged companion page.
 
-How it works, Security and Company still carry the earlier harness positioning until they are rewritten. Keep their pinned copy (see `README.md`) unchanged unless the task is that rewrite.
+How it works and Security were rewritten for the GTM agent on 2026-12-16 (see `README.md`); their exact copy is pinned in `scripts/validate-site.mjs`. Company carries only company facts and the founder bio.
 
 The old consumer and visual-workspace positioning is retired. Do not reintroduce it.
 

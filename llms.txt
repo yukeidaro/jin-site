@@ -23,14 +23,14 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 ## Pages
 
 - [Jin AI | AI GTM Engineer for Every Marketer](https://jinai.md/): Jin researches your market, finds and checks leads, and drafts outreach for you to approve.
-- [How it works | Jin AI](https://jinai.md/how-it-works/): How Jin AI connects to your AI tools, sorts each AI harness by category, and lets the company decide what can move.
-- [Security & data | Jin AI](https://jinai.md/security/): How Jin AI keeps each company's context separate, and what it does not do.
+- [How it works | Jin AI](https://jinai.md/how-it-works/): How Jin AI's agents find leads, write letters, suggest gifts and find events, while your team approves what goes out.
+- [Security & data | Jin AI](https://jinai.md/security/): How Jin AI keeps each company's data separate, what waits for your approval, and what Jin does not do.
 - [Company | Jin AI](https://jinai.md/company/): Company overview and founder profile of Jin AI, Inc.
 - [Privacy Policy | Jin AI](https://jinai.md/privacy/): How Jin AI collects and uses the information you give us on jinai.md.
 - [Accessibility | Jin AI](https://jinai.md/accessibility/): Our accessibility goal for jinai.md and how to report a problem.
 - [Jin AI | GTMを実行するAI](https://jinai.md/ja/): 市場を調べ、リードを探して確かめ、アプローチ文を下書き。送るかどうかは、あなたが決めます。
-- [仕組み | Jin AI](https://jinai.md/ja/how-it-works/): Jin AI が AI ツールにつながり、AI ハーネスを種類ごとに整理し、持ち出せるものを会社が決める仕組みです。
-- [セキュリティ | Jin AI](https://jinai.md/ja/security/): 会社ごとにコンテクストを分けて保管します。個人のコンテクストと会社のコンテクストも、分けて扱います。
+- [仕組み | Jin AI](https://jinai.md/ja/how-it-works/): Jin AI のエージェントがリード探し、手紙、ギフト、イベントの下準備を進め、送るものはチームが承認する仕組みです。
+- [セキュリティ | Jin AI](https://jinai.md/ja/security/): 会社ごとにデータを分けて保管し、送るものはすべて人が承認します。Jin AI がしないことも説明します。
 - [会社情報 | Jin AI](https://jinai.md/ja/company/): 株式会社Jin AI の会社概要と代表プロフィール。
 - [プライバシーポリシー | Jin AI](https://jinai.md/ja/privacy/): jinai.md でお預かりする情報と、その使い方について。
 - [アクセシビリティ | Jin AI](https://jinai.md/ja/accessibility/): jinai.md のアクセシビリティの目標と、問題を見つけたときのご連絡先。
@@ -65,13 +65,12 @@ Jin plans the play, finds the leads and drafts the outreach. A person approves e
 
 ## How it works and status
 
-Connect once, see every part, and Jin AI keeps each team's shared harness up to date.
+Jin's agents do the GTM groundwork. Your team approves what goes out and builds the relationships.
 
-- Connect once: Connect your usual AI tools once, through MCP.
-- See every part by type: Skills, prompts, memory and MCP settings, sorted by type.
-- See what each team uses most: See which harnesses each department uses most.
-- Separate personal from company: Keep what came from personal AI apart from parts that hold confidential company context.
-- Control approved AI tools: Let people use only the tools you approve. For example: Claude Code for developers only, your company policy in Copilot, and only non-confidential parts in ChatGPT.
+- Find and check leads: Tell Jin who you want to reach. It searches company sites, job posts and news, checks each company against your target, and keeps a source for every lead.
+- Write the letter: The letter agent finds the address and the right person, reads what they said in public, and writes the letter. It is printed and mailed only after you approve it.
+- Suggest a gift: For people you have met, the gift agent suggests a fitting gift from public, professional sources and within your gift rules. You place the order yourself.
+- Meet them at the right event: The event agent finds events where your buyers will be and ranks who to talk to there. A person on your team takes it from there.
 
 - Private beta, invite only (Live)
 - Company research with sources (Live): Jin reads a company's site, public profiles and news and writes a profile that cites its sources.

@@ -59,27 +59,23 @@
         "description": "You record replies and meetings. When a play's test window ends, Jin keeps what worked and stops what didn't."
       }
     ],
-    "introduction": "Connect once, see every part, and Jin AI keeps each team's shared harness up to date.",
+    "introduction": "Jin's agents do the GTM groundwork. Your team approves what goes out and builds the relationships.",
     "features": [
       {
-        "name": "Connect once",
-        "description": "Connect your usual AI tools once, through MCP."
+        "name": "Find and check leads",
+        "description": "Tell Jin who you want to reach. It searches company sites, job posts and news, checks each company against your target, and keeps a source for every lead."
       },
       {
-        "name": "See every part by type",
-        "description": "Skills, prompts, memory and MCP settings, sorted by type."
+        "name": "Write the letter",
+        "description": "The letter agent finds the address and the right person, reads what they said in public, and writes the letter. It is printed and mailed only after you approve it."
       },
       {
-        "name": "See what each team uses most",
-        "description": "See which harnesses each department uses most."
+        "name": "Suggest a gift",
+        "description": "For people you have met, the gift agent suggests a fitting gift from public, professional sources and within your gift rules. You place the order yourself."
       },
       {
-        "name": "Separate personal from company",
-        "description": "Keep what came from personal AI apart from parts that hold confidential company context."
-      },
-      {
-        "name": "Control approved AI tools",
-        "description": "Let people use only the tools you approve. For example: Claude Code for developers only, your company policy in Copilot, and only non-confidential parts in ChatGPT."
+        "name": "Meet them at the right event",
+        "description": "The event agent finds events where your buyers will be and ranks who to talk to there. A person on your team takes it from there."
       }
     ]
   },
