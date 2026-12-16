@@ -45,12 +45,12 @@ function validate(source) {
   }
   assert(typeof source.data_principles?.headline === "string" && source.data_principles.headline.trim(),
     "Data principles need a headline.");
-  assert(source.product.headline === "AI GTM Engineer for Every Marketer",
+  assert(source.product.headline === "AI GTM Agent for Earning Trust",
     "The product headline must match the approved English H1.");
-  assert(source.problem.headline === "Marketing has AI. Running GTM still takes people." &&
-    source.solution.headline === "Don't just ask AI for ideas. Jin does the GTM work, and you approve what goes out." &&
-    source.solution.description === "Jin plans the play, finds the leads and drafts the outreach. A person approves every message before it is sent." &&
-    source.how_it_works.headline === "From your website to approved outreach." &&
+  assert(source.problem.headline === "AI can send more emails. It can't earn trust." &&
+    source.solution.headline === "Agents do the groundwork. People build the trust." &&
+    source.solution.description === "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. A person approves every message, and your team does the talking." &&
+    source.how_it_works.headline === "From the right person to a real conversation." &&
     source.how_it_works.steps.length === 4 && source.how_it_works.introduction?.trim(),
   "Problem, Solution and How it works need their approved copy.");
   assert(source.data_principles.headline === "Nothing goes out until you approve it." &&

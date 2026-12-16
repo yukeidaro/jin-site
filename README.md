@@ -2,12 +2,14 @@
 
 Public product site for **Jin AI** at <https://jinai.md/>.
 
-## Current home positioning (2026-12-15)
+## Current home positioning (2026-12-16)
 
 Jin AI is an AI GTM agent for B2B marketing teams ("Devin for Marketers").
-Headline **AI GTM Engineer for Every Marketer** / **GTMを実行するAI**.
-Jin researches your market, finds and checks leads, and drafts outreach for
-you to approve. The home order is hero, the product demo video
+It helps people earn trust and does not replace the human part of outreach:
+agents do the groundwork, people build the trust.
+Headline **AI GTM Agent for Earning Trust** / **信頼を築くGTMを、AIで支える**.
+Jin finds who to reach, what they care about and when, and drafts outreach
+for a person to approve. The home order is hero, the product demo video
 (`assets/demo/video/jin-gtm-demo.*`), Problem, Solution, How it works (four
 steps), Trust and control, and the waitlist.
 The exact bilingual copy is pinned in `scripts/validate-site.mjs` and the
@@ -228,7 +230,7 @@ never edit generated blocks. If the span count changes, keep the body reveal
 after the last word finishes and the buttons after the body. The current
 English headline uses eight words and Japanese uses three unbroken phrases.
 The last English word finishes at 675ms, before the unchanged 720ms body
-reveal. Japanese page and social titles use `Jin AI | GTMを実行するAI`.
+reveal. Japanese page and social titles use `Jin AI | 信頼を築くGTMを、AIで支える`.
 
 Historical R7/R11 copy (not current home guidance):
 The former exact English hero line was "Keep your AI agents, skills, and knowledge secure,
@@ -403,10 +405,10 @@ recorded in `.copilot-runs/notes/j1.md`.
 
 - Product name: **Jin AI**. It is an AI GTM agent for B2B marketing teams.
   Write for marketing and GTM leaders and CEOs. Do not add company size numbers.
-- Headline: **AI GTM Engineer for Every Marketer**
-- Japanese home headline: **GTMを実行するAI**
-  Its page and social titles use `Jin AI | GTMを実行するAI`.
-  Hero line: **市場を調べ、リードを探して確かめ、アプローチ文を下書き。送るかどうかは、あなたが決めます。**
+- Headline: **AI GTM Agent for Earning Trust**
+- Japanese home headline: **信頼を築くGTMを、AIで支える**
+  Its page and social titles use `Jin AI | 信頼を築くGTMを、AIで支える`.
+  Hero line: **届けるべき相手と、その人の関心、連絡するタイミングを調べます。送るものを決め、信頼を築くのは、あなたです。**
 - English headings and heading-like titles have no final period, including each
   line separated by a `br`, except Yu's exact 2026-10-27 home sentence headings
   and their generated Agent equivalents. Preserve every approved final period.

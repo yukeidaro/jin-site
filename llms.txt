@@ -1,6 +1,6 @@
 # Jin AI
 
-> Jin researches your market, finds and checks leads, and drafts outreach for you to approve.
+> Jin finds who to reach, what they care about and when. You approve every message and build the trust.
 
 Status: Building. Last updated: 2026-12-15.
 Jin AI is in private beta. We are working through the waitlist.
@@ -22,14 +22,14 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 
 ## Pages
 
-- [Jin AI | AI GTM Engineer for Every Marketer](https://jinai.md/): Jin researches your market, finds and checks leads, and drafts outreach for you to approve.
-- [How it works | Jin AI](https://jinai.md/how-it-works/): How Jin AI's agents find leads, write letters, suggest gifts and find events, while your team approves what goes out.
+- [Jin AI | AI GTM Agent for Earning Trust](https://jinai.md/): Jin finds who to reach, what they care about and when. You approve every message and build the trust.
+- [How it works | Jin AI](https://jinai.md/how-it-works/): How Jin AI's agents research the right people and prepare each touch, while your team approves what goes out and builds the trust.
 - [Security & data | Jin AI](https://jinai.md/security/): How Jin AI keeps each company's data separate, what waits for your approval, and what Jin does not do.
 - [Company | Jin AI](https://jinai.md/company/): Company overview and founder profile of Jin AI, Inc.
 - [Privacy Policy | Jin AI](https://jinai.md/privacy/): How Jin AI collects and uses the information you give us on jinai.md.
 - [Accessibility | Jin AI](https://jinai.md/accessibility/): Our accessibility goal for jinai.md and how to report a problem.
-- [Jin AI | GTMを実行するAI](https://jinai.md/ja/): 市場を調べ、リードを探して確かめ、アプローチ文を下書き。送るかどうかは、あなたが決めます。
-- [仕組み | Jin AI](https://jinai.md/ja/how-it-works/): Jin AI のエージェントがリード探し、手紙、ギフト、イベントの下準備を進め、送るものはチームが承認する仕組みです。
+- [Jin AI | 信頼を築くGTMを、AIで支える](https://jinai.md/ja/): 届けるべき相手と、その人の関心、連絡するタイミングを調べます。送るものを決め、信頼を築くのは、あなたです。
+- [仕組み | Jin AI](https://jinai.md/ja/how-it-works/): Jin AI のエージェントが届けるべき相手を調べて一つひとつの連絡を準備し、送るものの承認と信頼づくりをチームが担う仕組みです。
 - [セキュリティ | Jin AI](https://jinai.md/ja/security/): 会社ごとにデータを分けて保管し、送るものはすべて人が承認します。Jin AI がしないことも説明します。
 - [会社情報 | Jin AI](https://jinai.md/ja/company/): 株式会社Jin AI の会社概要と代表プロフィール。
 - [プライバシーポリシー | Jin AI](https://jinai.md/ja/privacy/): jinai.md でお預かりする情報と、その使い方について。
@@ -39,7 +39,7 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 
 ## Direct answers
 
-- [What is Jin AI?](https://jinai.md/agent/#what-is-jin-ai): Jin researches your market, finds and checks leads, and drafts outreach for you to approve.
+- [What is Jin AI?](https://jinai.md/agent/#what-is-jin-ai): Jin finds who to reach, what they care about and when. You approve every message and build the trust.
 - [Is Jin AI available now?](https://jinai.md/agent/#is-jin-ai-available): Jin AI is in private beta. We are working through the waitlist.
 - [Does Jin send anything on its own?](https://jinai.md/agent/#does-jin-send-without-approval): No. Every email is approved by a person before it is sent. Sending has a daily limit, and every message has an opt-out line.
 - [What does Jin connect to?](https://jinai.md/agent/#what-does-jin-connect-to): Your work email for sending approved messages, your calendar and contacts, documents you share, and your CRM. Jin does not sign in to LinkedIn or post on social networks.
@@ -48,29 +48,29 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 
 ## Problem
 
-Marketing has AI. Running GTM still takes people.
+AI can send more emails. It can't earn trust.
 
 ## Solution (Building)
 
-Don't just ask AI for ideas. Jin does the GTM work, and you approve what goes out.
+Agents do the groundwork. People build the trust.
 
-Jin plans the play, finds the leads and drafts the outreach. A person approves every message before it is sent.
+Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. A person approves every message, and your team does the talking.
 
-## From your website to approved outreach. (Building)
+## From the right person to a real conversation. (Building)
 
-- Read your company: Start from your website or a short brief. Jin reads your site, public profiles and news, and writes a company profile that cites its sources. It asks you only what public sources can't answer.
-- Find the bottleneck: Jin breaks your goal into stages, such as reachable accounts, replies and meetings, and finds the one holding you back. Then it picks the plays to run, each with a test window and a stop rule.
-- Find leads and draft outreach: Jin finds leads, checks each one against your target and keeps the source for every fact. It drafts emails and letters, suggests gifts and events, and waits for your approval.
-- Learn from results: You record replies and meetings. When a play's test window ends, Jin keeps what worked and stops what didn't.
+- Find the right person: Jin reads your company, then finds the companies, departments and people your offer fits. Every fact keeps its source.
+- Learn what they care about: Jin reads what each company says in public about its goals and plans, and what the person has said in interviews and talks.
+- Find a reason to reach out now: A new role, funding, hiring or an upcoming event. Jin holds a lead until there is a timely reason, then drafts a short email or letter, or suggests a gift or an event, for you to approve.
+- Learn from results: You record replies and meetings. Jin keeps what worked, stops what didn't, and turns the next meeting or call into a task for you.
 
 ## How it works and status
 
-Jin's agents do the GTM groundwork. Your team approves what goes out and builds the relationships.
+Jin's agents research the right people and prepare each touch. Your team approves what goes out and builds the trust.
 
-- Find and check leads: Tell Jin who you want to reach. It searches company sites, job posts and news, checks each company against your target, and keeps a source for every lead.
-- Write the letter: The letter agent finds the address and the right person, reads what they said in public, and writes the letter. It is printed and mailed only after you approve it.
-- Suggest a gift: For people you have met, the gift agent suggests a fitting gift from public, professional sources and within your gift rules. You place the order yourself.
-- Meet them at the right event: The event agent finds events where your buyers will be and ranks who to talk to there. A person on your team takes it from there.
+- Find the right person: Tell Jin who you want to reach. It finds the right company and person, notes a timely reason to reach out, such as a new role or a talk they gave, and keeps a source for every lead.
+- Write to each person: The letter agent finds the address and the right person, reads what they said in public, and writes about what they care about. The letter is printed and mailed only after you approve it.
+- Follow up with a gift: For people you have met, the gift agent suggests a thank-you gift based on what they said in public and within your gift rules. You place the order yourself.
+- Meet them at the right event: The event agent finds events where your buyers will be and ranks who to talk to there. A person on your team goes, listens and builds the relationship.
 
 - Private beta, invite only (Live)
 - Company research with sources (Live): Jin reads a company's site, public profiles and news and writes a profile that cites its sources.

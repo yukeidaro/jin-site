@@ -19,9 +19,9 @@
   },
   "product": {
     "name": "Jin AI",
-    "headline": "AI GTM Engineer for Every Marketer",
+    "headline": "AI GTM Agent for Earning Trust",
     "category": "AI GTM agent for marketing teams",
-    "description": "Jin researches your market, finds and checks leads, and drafts outreach for you to approve.",
+    "description": "Jin finds who to reach, what they care about and when. You approve every message and build the trust.",
     "harness_definition": "An AI harness is the instructions, skills, memory and connected tools around an AI agent that make it work for a role.",
     "status": "building",
     "availability": "Jin AI is in private beta. We are working through the waitlist.",
@@ -31,51 +31,51 @@
     "primary": "B2B marketing teams that need go-to-market work done without a large GTM team"
   },
   "problem": {
-    "headline": "Marketing has AI. Running GTM still takes people."
+    "headline": "AI can send more emails. It can't earn trust."
   },
   "evidence": [],
   "solution": {
     "status": "building",
-    "headline": "Don't just ask AI for ideas. Jin does the GTM work, and you approve what goes out.",
-    "description": "Jin plans the play, finds the leads and drafts the outreach. A person approves every message before it is sent."
+    "headline": "Agents do the groundwork. People build the trust.",
+    "description": "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. A person approves every message, and your team does the talking."
   },
   "how_it_works": {
-    "headline": "From your website to approved outreach.",
+    "headline": "From the right person to a real conversation.",
     "steps": [
       {
-        "name": "Read your company",
-        "description": "Start from your website or a short brief. Jin reads your site, public profiles and news, and writes a company profile that cites its sources. It asks you only what public sources can't answer."
+        "name": "Find the right person",
+        "description": "Jin reads your company, then finds the companies, departments and people your offer fits. Every fact keeps its source."
       },
       {
-        "name": "Find the bottleneck",
-        "description": "Jin breaks your goal into stages, such as reachable accounts, replies and meetings, and finds the one holding you back. Then it picks the plays to run, each with a test window and a stop rule."
+        "name": "Learn what they care about",
+        "description": "Jin reads what each company says in public about its goals and plans, and what the person has said in interviews and talks."
       },
       {
-        "name": "Find leads and draft outreach",
-        "description": "Jin finds leads, checks each one against your target and keeps the source for every fact. It drafts emails and letters, suggests gifts and events, and waits for your approval."
+        "name": "Find a reason to reach out now",
+        "description": "A new role, funding, hiring or an upcoming event. Jin holds a lead until there is a timely reason, then drafts a short email or letter, or suggests a gift or an event, for you to approve."
       },
       {
         "name": "Learn from results",
-        "description": "You record replies and meetings. When a play's test window ends, Jin keeps what worked and stops what didn't."
+        "description": "You record replies and meetings. Jin keeps what worked, stops what didn't, and turns the next meeting or call into a task for you."
       }
     ],
-    "introduction": "Jin's agents do the GTM groundwork. Your team approves what goes out and builds the relationships.",
+    "introduction": "Jin's agents research the right people and prepare each touch. Your team approves what goes out and builds the trust.",
     "features": [
       {
-        "name": "Find and check leads",
-        "description": "Tell Jin who you want to reach. It searches company sites, job posts and news, checks each company against your target, and keeps a source for every lead."
+        "name": "Find the right person",
+        "description": "Tell Jin who you want to reach. It finds the right company and person, notes a timely reason to reach out, such as a new role or a talk they gave, and keeps a source for every lead."
       },
       {
-        "name": "Write the letter",
-        "description": "The letter agent finds the address and the right person, reads what they said in public, and writes the letter. It is printed and mailed only after you approve it."
+        "name": "Write to each person",
+        "description": "The letter agent finds the address and the right person, reads what they said in public, and writes about what they care about. The letter is printed and mailed only after you approve it."
       },
       {
-        "name": "Suggest a gift",
-        "description": "For people you have met, the gift agent suggests a fitting gift from public, professional sources and within your gift rules. You place the order yourself."
+        "name": "Follow up with a gift",
+        "description": "For people you have met, the gift agent suggests a thank-you gift based on what they said in public and within your gift rules. You place the order yourself."
       },
       {
         "name": "Meet them at the right event",
-        "description": "The event agent finds events where your buyers will be and ranks who to talk to there. A person on your team takes it from there."
+        "description": "The event agent finds events where your buyers will be and ranks who to talk to there. A person on your team goes, listens and builds the relationship."
       }
     ]
   },
@@ -133,7 +133,7 @@
     {
       "id": "what-is-jin-ai",
       "question": "What is Jin AI?",
-      "answer": "Jin researches your market, finds and checks leads, and drafts outreach for you to approve."
+      "answer": "Jin finds who to reach, what they care about and when. You approve every message and build the trust."
     },
     {
       "id": "is-jin-ai-available",

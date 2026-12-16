@@ -10,12 +10,12 @@ const site = path.join(root, "_site");
 const errors = [];
 const approvedCompanySolution = "Context, instructions, tools, and workflows stay with the company, not with one person. Even when someone leaves, the setup keeps working and the next person can continue from there.";
 const approvedHomeSentenceHeadings = new Set([
-  "AI GTM Engineer for Every Marketer",
-  "Marketing has AI. Running GTM still takes people.",
-  "Don't just ask AI for ideas. Jin does the GTM work, and you approve what goes out.",
-  "From your website to approved outreach.",
+  "AI GTM Agent for Earning Trust",
+  "AI can send more emails. It can't earn trust.",
+  "Agents do the groundwork. People build the trust.",
+  "From the right person to a real conversation.",
   "Nothing goes out until you approve it.",
-  "Let's run your first GTM play together."
+  "Let's find the right people together."
 ]);
 
 function check(condition, message) {
@@ -249,10 +249,10 @@ check([...demoClient.matchAll(/\bheading:\s*(?:[^?\n]+\?\s*)?"([^"]+)"/g)]
   "Demo success and error headings must not end with periods.");
 
 const pagePairs = [
-  ["", home, japanese, "GTMを実行するAI", "Jin AI | GTMを実行するAI",
-    "市場を調べ、リードを探して確かめ、アプローチ文を下書き。送るかどうかは、あなたが決めます。"],
+  ["", home, japanese, "信頼を築くGTMを、AIで支える", "Jin AI | 信頼を築くGTMを、AIで支える",
+    "届けるべき相手と、その人の関心、連絡するタイミングを調べます。送るものを決め、信頼を築くのは、あなたです。"],
   ["how-it-works/", howPage, japaneseHow, "仕組み", "仕組み | Jin AI",
-    "Jin AI のエージェントがリード探し、手紙、ギフト、イベントの下準備を進め、送るものはチームが承認する仕組みです。"],
+    "Jin AI のエージェントが届けるべき相手を調べて一つひとつの連絡を準備し、送るものの承認と信頼づくりをチームが担う仕組みです。"],
   ["security/", security, japaneseSecurity, "送るものは、あなたが決める。", "セキュリティ | Jin AI",
     "会社ごとにデータを分けて保管し、送るものはすべて人が承認します。Jin AI がしないことも説明します。"],
   ["company/", company, japaneseCompany, "会社概要", "会社情報 | Jin AI",
@@ -394,14 +394,14 @@ check(homeSections.length === 6 && homeSections[0]?.[1].includes('class="hero"')
   homeSections.slice(1).map((match) => match[1].match(/\bid="([^"]+)"/)?.[1]).join() === homeSectionOrder,
   "Root must contain only hero, problem, solution, how, data and demo sections, in order.");
 check(count(home, /<h1\b/g) === 1 &&
-  home.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "") === "AI GTM Engineer for Every Marketer",
+  home.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "") === "AI GTM Agent for Earning Trust",
   "Root must use the approved H1 once.");
-const homeTitle = "Jin AI | AI GTM Engineer for Every Marketer";
+const homeTitle = "Jin AI | AI GTM Agent for Earning Trust";
 check(home.includes(`<title>${homeTitle}</title>`), "Root must use the approved title.");
 for (const [attribute, name] of [["property", "og:title"], ["name", "twitter:title"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeTitle}">`), `Root must use the approved ${name}.`);
 }
-const homeDescription = "Jin researches your market, finds and checks leads, and drafts outreach for you to approve.";
+const homeDescription = "Jin finds who to reach, what they care about and when. You approve every message and build the trust.";
 for (const [attribute, name] of [["name", "description"], ["property", "og:description"], ["name", "twitter:description"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeDescription}">`), `Root must use the approved ${name}.`);
 }
@@ -657,40 +657,40 @@ function exactElement(source, tag, value) {
 const homeSection = (source, id) =>
   source.match(new RegExp(`<section\\b[^>]*\\bid="${id}"[^>]*>([\\s\\S]*?)</section>`))?.[1] || "";
 const homeSteps = [
-  ["Read your company", "Start from your website or a short brief. Jin reads your site, public profiles and news, and writes a company profile that cites its sources. It asks you only what public sources can't answer."],
-  ["Find the bottleneck", "Jin breaks your goal into stages, such as reachable accounts, replies and meetings, and finds the one holding you back. Then it picks the plays to run, each with a test window and a stop rule."],
-  ["Find leads and draft outreach", "Jin finds leads, checks each one against your target and keeps the source for every fact. It drafts emails and letters, suggests gifts and events, and waits for your approval."],
-  ["Learn from results", "You record replies and meetings. When a play's test window ends, Jin keeps what worked and stops what didn't."]
+  ["Find the right person", "Jin reads your company, then finds the companies, departments and people your offer fits. Every fact keeps its source."],
+  ["Learn what they care about", "Jin reads what each company says in public about its goals and plans, and what the person has said in interviews and talks."],
+  ["Find a reason to reach out now", "A new role, funding, hiring or an upcoming event. Jin holds a lead until there is a timely reason, then drafts a short email or letter, or suggests a gift or an event, for you to approve."],
+  ["Learn from results", "You record replies and meetings. Jin keeps what worked, stops what didn't, and turns the next meeting or call into a task for you."]
 ];
 const japaneseHomeSteps = [
-  ["会社を読み解く", "Webサイトか短い説明から始めます。サイト、公開プロフィール、ニュースを読み、出典つきの会社プロフィールを作成。公開情報で分からないことだけを質問します。"],
-  ["ボトルネックを見つける", "目標を、届けられる企業、返信、商談といった段階に分け、いま成果を止めている段階を特定。そのうえで、検証期間と中止の条件を決めた施策を選びます。"],
-  ["リードを探し、文面を下書き", "リードを探してターゲット条件と照らし合わせ、すべての根拠に出典を残します。メールや手紙の下書き、ギフトやイベントの提案まで用意し、あなたの承認を待ちます。"],
-  ["結果から学ぶ", "返信や商談を記録すると、検証期間の終わりに、効いた施策を残し、効かなかった施策を止めます。"]
+  ["届けるべき相手を見つける", "自社のことを読み解いたうえで、提案が合う会社、部署、担当者を探します。すべての根拠に出典を残します。"],
+  ["相手の関心を調べる", "会社が公開している目標や計画、本人がインタビューや講演で話したことを読み込みます。"],
+  ["いま連絡する理由を見つける", "新しい役職、資金調達、採用、近く開かれるイベント。連絡する理由がそろうまでリードを保留し、そろったら短いメールや手紙を下書きし、ギフトやイベントも提案して、あなたの承認を待ちます。"],
+  ["結果から学ぶ", "返信や商談を記録すると、効いた施策を残し、効かなかった施策を止め、次に会う人や電話をあなたのタスクにします。"]
 ];
 const pairs = (id, items) => items.flatMap(([title, body]) => [[id, "h3", title], [id, "p", body]]);
 const homeCopy = [
   ["English", home, [
-    ["problem", "h2", "Marketing has AI. Running GTM still takes people."],
+    ["problem", "h2", "AI can send more emails. It can't earn trust."],
     ["problem", "figcaption", "Research, lead lists, CRM and email sit in different tools, and someone has to tie them together."],
-    ["problem", "figcaption", "Finding the right people and writing to each of them still eats up the week."],
-    ["problem", "figcaption", "AI is available. Turning it into a working campaign takes a GTM engineer most teams don't have."],
-    ["solution", "h2", "Don't just ask AI for ideas. Jin does the GTM work, and you approve what goes out."],
-    ["solution", "p", "Jin plans the play, finds the leads and drafts the outreach. A person approves every message before it is sent."],
-    ["how", "h2", "From your website to approved outreach."],
+    ["problem", "figcaption", "Finding the right person, and a good reason to write to them, still eats up the week."],
+    ["problem", "figcaption", "Asking AI to write more emails is easy. Knowing who to write to, and why now, is not."],
+    ["solution", "h2", "Agents do the groundwork. People build the trust."],
+    ["solution", "p", "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. A person approves every message, and your team does the talking."],
+    ["how", "h2", "From the right person to a real conversation."],
     ...pairs("how", homeSteps),
     ["data", "h2", "Nothing goes out until you approve it."],
     ["data", "p", "Jin uses only the sources and tools your company connects. Every email is approved by a person before it is sent, with a daily sending limit and an opt-out line in every message."],
     ["data", "p", "It is never used to train AI models."]
   ]],
   ["Japanese", japanese, [
-    ["problem", "h2", "AIはある。でもGTMを回すのは、まだ人の仕事"],
+    ["problem", "h2", "AIでメールは増やせる。でも、信頼はつくれない"],
     ["problem", "figcaption", "調査、リスト作り、CRM、メールがばらばらのツールにあり、つなぐのは人の手作業"],
-    ["problem", "figcaption", "相手を探し、一人ずつ文面を書くだけで、毎週の時間が消えていく"],
-    ["problem", "figcaption", "AI はあっても、それを動く施策にする GTM エンジニアがいない"],
-    ["solution", "h2", "AIにアイデアを聞くだけで終わらせない。GTMの実務はJinが進め、送るものはあなたが承認します。"],
-    ["solution", "p", "施策を決め、リードを探し、アプローチ文を下書きするまでをJinが担当します。メッセージは、人が承認してから送られます。"],
-    ["how", "h2", "Webサイトから、承認済みのアプローチまで"],
+    ["problem", "figcaption", "正しい相手と、連絡する理由を探すだけで、毎週の時間が消えていく"],
+    ["problem", "figcaption", "AIに文面を書かせるのは簡単。でも、誰に、なぜ今送るのかは分からない"],
+    ["solution", "h2", "下準備はJinが。信頼を築くのは、人。"],
+    ["solution", "p", "誰に、いつ、何を伝えるべきかをJinが調べ、出典つきで文面を下書きします。メッセージは人が承認してから送られ、相手と話すのはあなたのチームです。"],
+    ["how", "h2", "届けるべき相手から、本当の対話まで"],
     ...pairs("how", japaneseHomeSteps),
     ["data", "h2", "承認するまで、何も送られません"],
     ["data", "p", "Jinが使うのは、会社が接続した情報源とツールだけです。メールは人が承認してから送信され、1日の送信数には上限があり、すべてのメッセージに配信停止の案内がつきます。"],
@@ -767,7 +767,7 @@ check(JSON.stringify(content.problem) === JSON.stringify({ headline: homeCopy[0]
     status: "building",
     headline: homeCopy[0][2].find(([id, tag]) => id === "solution" && tag === "h2")[2],
     description: homeCopy[0][2].find(([id, tag]) => id === "solution" && tag === "p")[2]
-  }) && content.how_it_works.headline === "From your website to approved outreach." &&
+  }) && content.how_it_works.headline === "From the right person to a real conversation." &&
   JSON.stringify(content.how_it_works.steps) === JSON.stringify(homeSteps.map(([name, description]) => ({ name, description }))) &&
   JSON.stringify(content.data_principles) === JSON.stringify({
     headline: "Nothing goes out until you approve it.",
@@ -787,30 +787,30 @@ const featureCopy = [
   [
     "leads",
     0,
-    "Find and check leads",
-    "リードを探して確かめる",
-    "Tell Jin who you want to reach. It searches company sites, job posts and news, checks each company against your target, and keeps a source for every lead.",
-    "届けたい相手を伝えると、会社のサイト、求人、ニュースを調べ、一社ずつターゲット条件と照らし合わせます。どのリードにも出典が残ります。",
-    "Jin finds and checks leads",
-    "Jinがリードを探して確かめる画面"
+    "Find the right person",
+    "届けるべき相手を見つける",
+    "Tell Jin who you want to reach. It finds the right company and person, notes a timely reason to reach out, such as a new role or a talk they gave, and keeps a source for every lead.",
+    "届けたい相手を伝えると、合う会社と担当者を探し、新しい役職や登壇など、いま連絡する理由を添えます。どのリードにも出典が残ります。",
+    "Jin finds the right people and a reason to reach out now",
+    "Jinが届けるべき相手と、いま連絡する理由を探す画面"
   ],
   [
     "letter",
     0,
-    "Write the letter",
-    "手紙を書く",
-    "The letter agent finds the address and the right person, reads what they said in public, and writes the letter. It is printed and mailed only after you approve it.",
-    "手紙のエージェントが、宛先と担当者を調べ、本人が公開の場で話したことを読み、手紙を書きます。印刷と郵送は、あなたが承認してからです。",
+    "Write to each person",
+    "一人ひとりに手紙を書く",
+    "The letter agent finds the address and the right person, reads what they said in public, and writes about what they care about. The letter is printed and mailed only after you approve it.",
+    "手紙のエージェントが、宛先と担当者を調べ、本人が公開の場で話したことを読み、その人の関心に沿った手紙を書きます。印刷と郵送は、あなたが承認してからです。",
     "A letter waiting for approval",
     "承認を待つ手紙の画面"
   ],
   [
     "gift",
     0,
-    "Suggest a gift",
-    "ギフトを提案する",
-    "For people you have met, the gift agent suggests a fitting gift from public, professional sources and within your gift rules. You place the order yourself.",
-    "会ったことのある相手に、公開された仕事上の情報だけをもとに、ギフトのルールに沿った品を提案します。注文はあなた自身が行います。",
+    "Follow up with a gift",
+    "ギフトでフォローする",
+    "For people you have met, the gift agent suggests a thank-you gift based on what they said in public and within your gift rules. You place the order yourself.",
+    "会ったことのある相手に、公開された仕事上の発言をもとに、ギフトのルールに沿ったお礼の品を提案します。注文はあなた自身が行います。",
     "Gift ideas for a person you met",
     "会った相手へのギフト案の画面"
   ],
@@ -819,8 +819,8 @@ const featureCopy = [
     1,
     "Meet them at the right event",
     "イベントで会う",
-    "The event agent finds events where your buyers will be and ranks who to talk to there. A person on your team takes it from there.",
-    "イベントのエージェントが、ターゲットが集まるイベントを見つけ、話すべき相手に優先順位をつけます。そこから先は、チームの人が担当します。",
+    "The event agent finds events where your buyers will be and ranks who to talk to there. A person on your team goes, listens and builds the relationship.",
+    "イベントのエージェントが、ターゲットが集まるイベントを見つけ、話すべき相手に優先順位をつけます。会って話し、関係を築くのは、チームの人です。",
     "Who to talk to at an event",
     "イベントで話す相手の画面"
   ]
@@ -829,17 +829,17 @@ check(JSON.stringify(content.how_it_works?.features) === JSON.stringify(featureC
   "How it works facts must list the four GTM agent rows.");
 for (const [ja, page] of [[false, howPage], [true, japaneseHow]]) {
   const heading = ja ? "仕組み" : "How it works";
-  const introduction = ja ? "GTMの下準備はJinのエージェントが進め、送るものの承認と関係づくりはチームが担います。" : "Jin's agents do the GTM groundwork. Your team approves what goes out and builds the relationships.";
+  const introduction = ja ? "相手の調査と、一人ひとりへの連絡の準備はJinのエージェントが進め、送るものの承認と信頼づくりはチームが担います。" : "Jin's agents research the right people and prepare each touch. Your team approves what goes out and builds the trust.";
   const top = page.match(/<section class="hero how-hero">([\s\S]*?)<\/section>/)?.[1] || "";
   check(exactElement(top, "h1", heading) && exactElement(top, "p", introduction) &&
     count(top, /<p\b/g) === 1 && !top.includes("mono-label"),
     "How it works must show its heading once, followed by its exact introduction.");
   if (!ja) check(content.how_it_works?.introduction === introduction, "How it works facts must match the approved introduction.");
 }
-const closingCopy = "Let Jin do the groundwork";
-const japaneseClosingCopy = "下準備は、Jinに任せましょう。";
-const homeClosingCopy = "Let's run your first GTM play together.";
-const japaneseHomeClosingCopy = "最初のGTM施策を、一緒に動かしましょう。";
+const closingCopy = "Spend your time with people, not research";
+const japaneseClosingCopy = "調べる時間を、人と会う時間に。";
+const homeClosingCopy = "Let's find the right people together.";
+const japaneseHomeClosingCopy = "届けるべき相手を、一緒に見つけましょう。";
 // Company page: H1 then the company overview table, no mission lead (Yu, 2026-12-11).
 for (const [ja, page] of [[false, company], [true, japaneseCompany]]) {
   const main = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || "";
@@ -928,7 +928,7 @@ for (const [page, source] of [["Root", home], ["How it works", howPage], ["Secur
     `${page} must not reference the retired demo screens.`);
 }
 const howTitle = "How it works | Jin AI";
-const howDescription = "How Jin AI's agents find leads, write letters, suggest gifts and find events, while your team approves what goes out.";
+const howDescription = "How Jin AI's agents research the right people and prepare each touch, while your team approves what goes out and builds the trust.";
 check(howPage.includes(`<title>${howTitle}</title>`) &&
   count(howPage, /<h1>/g) === 1 && howPage.includes("<h1>How it works</h1>") &&
   howPage.includes("<main>") && howPage.includes("</main>"),
@@ -1090,7 +1090,7 @@ const productLinks = [
   ["Your team", "/how-it-works/#people", "Approve what goes out and meet people."]
 ];
 const navProductLinks = [
-  ["Jin AI", "/", "An AI GTM engineer for every marketer."],
+  ["Jin AI", "/", "An AI GTM agent for earning trust."],
   ["Jin Phone", "/phone/", "Give your AI a phone number."]
 ];
 const resourceLinks = [
@@ -1661,7 +1661,7 @@ check(japaneseSections.length === 6 && japaneseSections[0]?.[1].includes('class=
   "Japanese home must keep the English home sections in order.");
 for (const [language, source, introduction, note] of [
   ["English", home, content.product.description, "Starts from your website. Nothing is sent until you approve it."],
-  ["Japanese", japanese, "市場を調べ、リードを探して確かめ、アプローチ文を下書き。送るかどうかは、あなたが決めます。",
+  ["Japanese", japanese, "届けるべき相手と、その人の関心、連絡するタイミングを調べます。送るものを決め、信頼を築くのは、あなたです。",
     "まずは自社のWebサイトから。承認するまで、何も送られません。"]
 ]) {
   const section = source.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1] || "";
@@ -1677,8 +1677,8 @@ for (const [language, source, introduction, note] of [
 check(cssBlock(englishCss, ".hero-eyebrow {").includes("display: block") &&
   cssBlock(englishCss, ".hero-note {").includes("color: var(--text-3)"),
   "Hero label and muted tools note must use the shared theme.");
-check(content.product.headline === "AI GTM Engineer for Every Marketer" &&
-  content.product.description === "Jin researches your market, finds and checks leads, and drafts outreach for you to approve." &&
+check(content.product.headline === "AI GTM Agent for Earning Trust" &&
+  content.product.description === "Jin finds who to reach, what they care about and when. You approve every message and build the trust." &&
   content.direct_answers.find(answer => answer.id === "what-is-jin-ai")?.answer === content.product.description &&
   content.product.availability === "Jin AI is in private beta. We are working through the waitlist." &&
   content.direct_answers.find(answer => answer.id === "is-jin-ai-available")?.answer === content.product.availability,
@@ -1703,7 +1703,7 @@ const japaneseNavigation = [
   ["AI ハーネスとは", "What is an AI harness"], ["プライバシーポリシー", "Privacy"],
   ["アクセシビリティ", "Accessibility"],
   ["Jin AI が会社にもたらすこと。", "What Jin AI does for your company."],
-  ["GTMを実行するAI。", "An AI GTM engineer for every marketer."],
+  ["信頼を築くGTMを、AIで支える。", "An AI GTM agent for earning trust."],
   ["AI に、電話番号を。", "Give your AI a phone number."],
   ["下準備はエージェント、信頼づくりは人。", "Agents do the groundwork. People build the trust."],
   ["リード、手紙、ギフト、イベント。", "Leads, letters, gifts and events."],
@@ -1756,13 +1756,13 @@ for (const [route, english, translated] of pagePairs) {
 const japaneseReveal = japanese.match(/<h1 class="hero-reveal"[^>]*>([\s\S]*?)<\/h1>/)?.[1] || "";
 check(count(japaneseReveal, /<span style="--word:[0-2]">[^<]+<\/span>/g) === 3 &&
   [...japaneseReveal.matchAll(/--word:(\d)/g)].map(match => match[1]).join("") === "012" &&
-  japaneseReveal.replace(/<[^>]+>/g, "") === "GTMを実行するAI" &&
-  japanese.includes('aria-label="GTMを実行するAI"') &&
+  japaneseReveal.replace(/<[^>]+>/g, "") === "信頼を築くGTMを、AIで支える" &&
+  japanese.includes('aria-label="信頼を築くGTMを、AIで支える"') &&
   japanese.match(/<script id="jin-page-paint">([\s\S]*?)<\/script>/)?.[1] === paintScript,
   "Japanese hero must keep its three-phrase reveal, exact text, accessible name and motion opt-in.");
 for (const [page, source, phrases] of [
-  ["/ja/", japanese, ["AIはある。", "でもGTMを回すのは、", "まだ人の仕事", "AIにアイデアを聞くだけで", "終わらせない。", "GTMの実務はJinが進め、", "送るものは", "あなたが承認します。", "Webサイトから、", "承認済みのアプローチまで", "承認するまで、", "何も送られません", "最初のGTM施策を、", "一緒に動かしましょう。"]],
-  ["/ja/how-it-works/", japaneseHow, ["承認するまで、","何も送られません","下準備は、","Jinに", "任せましょう。"]],
+  ["/ja/", japanese, ["AIでメールは", "増やせる。", "でも、信頼は", "つくれない", "下準備はJinが。", "信頼を築くのは、", "人。", "届けるべき相手から、", "本当の対話まで", "承認するまで、", "何も送られません", "届けるべき相手を、", "一緒に見つけましょう。"]],
+  ["/ja/how-it-works/", japaneseHow, ["承認するまで、","何も送られません","調べる時間を、", "人と会う時間に。"]],
   ["/ja/security/", japaneseSecurity, ["送るものは、","あなたが決める。"]],
   ["/ja/privacy/", japanesePrivacy, ["プライバシー", "ポリシー", "取り扱いを", "委託している", "事業者"]]
 ]) {
