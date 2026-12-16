@@ -10,12 +10,12 @@ const site = path.join(root, "_site");
 const errors = [];
 const approvedCompanySolution = "Context, instructions, tools, and workflows stay with the company, not with one person. Even when someone leaves, the setup keeps working and the next person can continue from there.";
 const approvedHomeSentenceHeadings = new Set([
-  "Productive AI Teammate for Every Marketer",
-  "AI is there. Using it is still their job.",
-  "Don't ask AI. Jin AI prepares it before anyone asks, right when you need it.",
-  "Jin learns how your team works.",
-  "Single control plane for what can be accessed.",
-  "Let's find one task your team never wants to do again."
+  "AI GTM Agent for Earning Trust",
+  "AI can send more emails. It can't earn trust.",
+  "Agents do the groundwork. People build trust with potential customers.",
+  "From the right person to a real conversation.",
+  "Nothing goes out until you approve it.",
+  "Let's find the right people together."
 ]);
 
 function check(condition, message) {
@@ -92,16 +92,21 @@ const expectedFiles = [
   "assets/demo/app/jin-logo.webp",
   "assets/demo/app/cursor.webp",
   "assets/demo/app/muse-code.webp",
-  "assets/demo/demo-1-connect.webp",
-  "assets/demo/demo-2-categories.webp",
-  "assets/demo/demo-3-by-role.webp",
-  "assets/demo/demo-4-what-can-move.webp",
-  "assets/demo/video/jin-inbox-demo-en.webm",
-  "assets/demo/video/jin-inbox-demo-en.mp4",
-  "assets/demo/video/jin-inbox-demo-en-poster.webp",
-  "assets/demo/video/jin-inbox-demo-ja.webm",
-  "assets/demo/video/jin-inbox-demo-ja.mp4",
-  "assets/demo/video/jin-inbox-demo-ja-poster.webp",
+  "assets/demo/how/how-leads.webm",
+  "assets/demo/how/how-leads.mp4",
+  "assets/demo/how/how-leads.webp",
+  "assets/demo/how/how-letter.webm",
+  "assets/demo/how/how-letter.mp4",
+  "assets/demo/how/how-letter.webp",
+  "assets/demo/how/how-gift.webm",
+  "assets/demo/how/how-gift.mp4",
+  "assets/demo/how/how-gift.webp",
+  "assets/demo/how/how-event.webm",
+  "assets/demo/how/how-event.mp4",
+  "assets/demo/how/how-event.webp",
+  "assets/demo/video/jin-gtm-demo.webm",
+  "assets/demo/video/jin-gtm-demo.mp4",
+  "assets/demo/video/jin-gtm-demo-poster.webp",
   "assets/figures/problem-tools.webp",
   "assets/figures/problem-busy.webp",
   "assets/figures/problem-how.webp",
@@ -244,12 +249,12 @@ check([...demoClient.matchAll(/\bheading:\s*(?:[^?\n]+\?\s*)?"([^"]+)"/g)]
   "Demo success and error headings must not end with periods.");
 
 const pagePairs = [
-  ["", home, japanese, "仕事を先回りするAI", "Jin AI | 仕事を先回りするAI",
-    "必要な作業を見つけ、下書きを作成。社員の修正を学び、改善します。"],
+  ["", home, japanese, "信頼を築くGTMを、AIで支える", "Jin AI | 信頼を築くGTMを、AIで支える",
+    "届けるべき相手と、その人の関心、連絡するタイミングを調べます。見込み客との信頼を築くのは、あなたのチームです。"],
   ["how-it-works/", howPage, japaneseHow, "仕組み", "仕組み | Jin AI",
-    "Jin AI が AI ツールにつながり、AI ハーネスを種類ごとに整理し、持ち出せるものを会社が決める仕組みです。"],
-  ["security/", security, japaneseSecurity, "会社のコンテクストは、会社のもの。", "セキュリティ | Jin AI",
-    "会社ごとにコンテクストを分けて保管します。個人のコンテクストと会社のコンテクストも、分けて扱います。"],
+    "Jin AI のエージェントが届けるべき相手を調べて一つひとつの連絡を準備し、見込み客との信頼づくりをチームが担う仕組みです。"],
+  ["security/", security, japaneseSecurity, "送るものは、あなたが決める。", "セキュリティ | Jin AI",
+    "会社ごとにデータを分けて保管し、送るものはすべて人が承認します。Jin AI がしないことも説明します。"],
   ["company/", company, japaneseCompany, "会社概要", "会社情報 | Jin AI",
     "株式会社Jin AI の会社概要と代表プロフィール。"],
   ["privacy/", privacy, japanesePrivacy, "プライバシーポリシー", "プライバシーポリシー | Jin AI",
@@ -389,20 +394,20 @@ check(homeSections.length === 6 && homeSections[0]?.[1].includes('class="hero"')
   homeSections.slice(1).map((match) => match[1].match(/\bid="([^"]+)"/)?.[1]).join() === homeSectionOrder,
   "Root must contain only hero, problem, solution, how, data and demo sections, in order.");
 check(count(home, /<h1\b/g) === 1 &&
-  home.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "") === "Productive AI Teammate for Every Marketer",
+  home.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "") === "AI GTM Agent for Earning Trust",
   "Root must use the approved H1 once.");
-const homeTitle = "Jin AI | Productive AI Teammate for Every Marketer";
+const homeTitle = "Jin AI | AI GTM Agent for Earning Trust";
 check(home.includes(`<title>${homeTitle}</title>`), "Root must use the approved title.");
 for (const [attribute, name] of [["property", "og:title"], ["name", "twitter:title"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeTitle}">`), `Root must use the approved ${name}.`);
 }
-const homeDescription = "Jin spots repetitive tasks, prepares the work, and learns from your team's feedback.";
+const homeDescription = "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers.";
 for (const [attribute, name] of [["name", "description"], ["property", "og:description"], ["name", "twitter:description"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeDescription}">`), `Root must use the approved ${name}.`);
 }
 const hero = homeSections[0]?.[2] || "";
 check(count(hero, /<p\b/g) === 2 && hero.includes('<p class="hero-intro">') &&
-  hero.includes('<p class="hero-note">Works with the email, calendar, and chat your team already uses.</p>') &&
+  hero.includes('<p class="hero-note">Starts from your website. Nothing is sent until you approve it.</p>') &&
   !/<img\b|<ul\b|class="(?:eyebrow|lede|waitnote|hero-badges)"/.test(hero),
   "The hero must contain only the intro and tools note, without a status tag, badges or product image.");
 check(hero.includes('href="#how">See how it works &rarr;</a>'), "The hero must link to the How it works section.");
@@ -419,8 +424,8 @@ for (const match of home.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="(https?:
 const motionClient = await text("scroll-motion.js");
 const homeFigureCss = await text("site-page.css");
 for (const [language, page, locale, label] of [
-  ["English", home, "en", "Demo: Jin drops down from the top of the screen with a reply to Sarah already drafted"],
-  ["Japanese", japanese, "ja", "デモ: Sarahへの返信を準備したJinが、画面の上から降りてきます"]
+  ["English", home, "en", "Demo: Jin finds leads, then its agents prepare a letter, a gift and an event plan for a person to approve"],
+  ["Japanese", japanese, "ja", "デモ: Jinがリードを探し、エージェントが手紙、ギフト、イベントの案を用意して、人が承認します"]
 ]) {
   const demo = page.match(/<div class="product-viewport">\s*(<figure class="demo-video">[\s\S]*?<\/figure>)\s*<\/div>/)?.[1] || "";
   const videoTag = demo.match(/<video\b[^>]*>/)?.[0] || "";
@@ -431,10 +436,10 @@ for (const [language, page, locale, label] of [
     new RegExp(`\\s${attribute}(?:\\s|>)`).test(videoTag)) &&
     !/\scontrols(?:\s|=|>)/.test(videoTag) && videoTag.includes('tabindex="0"') &&
     videoTag.includes('preload="metadata"') && videoTag.includes('width="1600" height="900"') &&
-    videoTag.includes(`poster="/assets/demo/video/jin-inbox-demo-${locale}-poster.webp"`) &&
+    videoTag.includes(`poster="/assets/demo/video/jin-gtm-demo-poster.webp"`) &&
     videoTag.includes(`aria-label="${label}"`) &&
     demo.match(/<source\b[^>]*>/g)?.join("\n") ===
-      `<source src="/assets/demo/video/jin-inbox-demo-${locale}.webm" type="video/webm">\n<source src="/assets/demo/video/jin-inbox-demo-${locale}.mp4" type="video/mp4">`,
+      `<source src="/assets/demo/video/jin-gtm-demo.webm" type="video/webm">\n<source src="/assets/demo/video/jin-gtm-demo.mp4" type="video/mp4">`,
     `${language} video needs its exact localized WebM/MP4 order, poster, accessible name, dimensions and playback attributes, with keyboard focus and no native controls.`);
   check(page.includes('<link rel="stylesheet" href="/site-page.css">') &&
     count(page, /<script src="\/scroll-motion\.js" defer><\/script>/g) === 1 && !/Geist/i.test(page),
@@ -652,43 +657,43 @@ function exactElement(source, tag, value) {
 const homeSection = (source, id) =>
   source.match(new RegExp(`<section\\b[^>]*\\bid="${id}"[^>]*>([\\s\\S]*?)</section>`))?.[1] || "";
 const homeSteps = [
-  ["Connect your tools", "Jin connects to the apps your team already uses. Admins manage which tools and MCP servers employees connect, all in one place."],
-  ["Spot repetitive work", "Jin finds the tasks each employee does again and again."],
-  ["Get the work ready", "Jin doesn't just suggest an automation. It runs it in a sandbox and shows the finished output. Nothing changes until the employee approves it."],
-  ["Share what works", "Automations that work are offered to people doing similar work. Your company can also build organization skills that everyone can use."]
+  ["Find the right person", "Jin reads your company, then finds the companies, departments and people your offer fits. Every fact keeps its source."],
+  ["Learn what they care about", "Jin reads what each company says in public about its goals and plans, and what the person has said in interviews and talks."],
+  ["Find a reason to reach out now", "A new role, funding, hiring or an upcoming event. Jin holds a lead until there is a timely reason, then drafts a short email or letter, or suggests a gift or an event, for you to approve."],
+  ["Learn from results", "You record replies and meetings. Jin keeps what worked, stops what didn't, and turns the next meeting or call into a task for you."]
 ];
 const japaneseHomeSteps = [
-  ["業務ツールとの連携", "会社が許可した範囲で業務ツールに接続し、必要な情報を参照します。社員が接続するツールとMCPサーバーは、管理者が一か所で管理します。"],
-  ["自動化候補の抽出", "繰り返し発生する業務の中から、自動化によって作業時間を削減できるものを見つけます。"],
-  ["自動化の実行・確認", "自動化を提案するだけでなく、サンドボックスで実行し、完成した結果を提示します。担当者が承認するまで、何も変更しません。"],
-  ["改善内容の共有", "効果のあった自動化は、同じような業務を担当する社員にも提案します。全社で使える組織のスキルも作成できます。"]
+  ["届けるべき相手を見つける", "自社のことを読み解いたうえで、提案が合う会社、部署、担当者を探します。すべての根拠に出典を残します。"],
+  ["相手の関心を調べる", "会社が公開している目標や計画、本人がインタビューや講演で話したことを読み込みます。"],
+  ["いま連絡する理由を見つける", "新しい役職、資金調達、採用、近く開かれるイベント。連絡する理由がそろうまでリードを保留し、そろったら短いメールや手紙を下書きし、ギフトやイベントも提案して、あなたの承認を待ちます。"],
+  ["結果から学ぶ", "返信や商談を記録すると、効いた施策を残し、効かなかった施策を止め、次に会う人や電話をあなたのタスクにします。"]
 ];
 const pairs = (id, items) => items.flatMap(([title, body]) => [[id, "h3", title], [id, "p", body]]);
 const homeCopy = [
   ["English", home, [
-    ["problem", "h2", "AI is there. Using it is still their job."],
-    ["problem", "figcaption", "Employees juggle multiple AI tools, each with its own context."],
-    ["problem", "figcaption", "Many tasks still feel faster to do by hand."],
-    ["problem", "figcaption", "AI is available. But most people don't know how to use it in their work."],
-    ["solution", "h2", "Don't ask AI. Jin AI prepares it before anyone asks, right when you need it."],
-    ["solution", "p", "One person's improvement is reviewed, then applied to the relevant people."],
-    ["how", "h2", "Jin learns how your team works."],
+    ["problem", "h2", "AI can send more emails. It can't earn trust."],
+    ["problem", "figcaption", "Research, lead lists, CRM and email sit in different tools, and someone has to tie them together."],
+    ["problem", "figcaption", "Finding the right person, and a good reason to write to them, still eats up the week."],
+    ["problem", "figcaption", "Asking AI to write more emails is easy. Knowing who to write to, and why now, is not."],
+    ["solution", "h2", "Agents do the groundwork. People build trust with potential customers."],
+    ["solution", "p", "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. Your team meets potential customers and builds the relationship."],
+    ["how", "h2", "From the right person to a real conversation."],
     ...pairs("how", homeSteps),
-    ["data", "h2", "Single control plane for what can be accessed."],
-    ["data", "p", "Jin only accesses information your company has approved. Your employees can see what Jin used, review what it prepared, and decide what happens next."],
+    ["data", "h2", "Nothing goes out until you approve it."],
+    ["data", "p", "Jin uses only the sources and tools your company connects. Every email is approved by a person before it is sent, with a daily sending limit and an opt-out line in every message."],
     ["data", "p", "It is never used to train AI models."]
   ]],
   ["Japanese", japanese, [
-    ["problem", "h2", "AIを導入しても残る手作業"],
-    ["problem", "figcaption", "複数の AI ツールを使い分けている"],
-    ["problem", "figcaption", "会議の準備や報告書の作成、システム間の転記は、今も手作業"],
-    ["problem", "figcaption", "AI はあっても、業務での使い方が分からない"],
-    ["solution", "h2", "Jin AIが作業の準備を進め、社員が依頼内容を考えて入力する手間を減らします。"],
-    ["solution", "p", "改善した設定や作業手順は、確認・承認を経て社内で共有します。"],
-    ["how", "h2", "サービスの仕組み"],
+    ["problem", "h2", "AIでメールは増やせる。でも、信頼はつくれない"],
+    ["problem", "figcaption", "調査、リスト作り、CRM、メールがばらばらのツールにあり、つなぐのは人の手作業"],
+    ["problem", "figcaption", "正しい相手と、連絡する理由を探すだけで、毎週の時間が消えていく"],
+    ["problem", "figcaption", "AIに文面を書かせるのは簡単。でも、誰に、なぜ今送るのかは分からない"],
+    ["solution", "h2", "調べるのはJin。見込み客との信頼を築くのは、人。"],
+    ["solution", "p", "誰に、いつ、何を伝えるべきかをJinが調べ、出典つきで文面を用意します。見込み客と会って話し、関係を築くのは、あなたのチームです。"],
+    ["how", "h2", "届けるべき相手から、本当の対話まで"],
     ...pairs("how", japaneseHomeSteps),
-    ["data", "h2", "安全に利用するための仕組み"],
-    ["data", "p", "会社が利用を許可した情報のみを扱います。社員が、AIの参照した情報と作成内容を確認し、実行するかどうかを判断します。"],
+    ["data", "h2", "承認するまで、何も送られません"],
+    ["data", "p", "Jinが使うのは、会社が接続した情報源とツールだけです。メールは人が承認してから送信され、1日の送信数には上限があり、すべてのメッセージに配信停止の案内がつきます。"],
     ["data", "p", "お客様のデータをAIモデルの学習に使うことはありません。"]
   ]]
 ];
@@ -762,11 +767,11 @@ check(JSON.stringify(content.problem) === JSON.stringify({ headline: homeCopy[0]
     status: "building",
     headline: homeCopy[0][2].find(([id, tag]) => id === "solution" && tag === "h2")[2],
     description: homeCopy[0][2].find(([id, tag]) => id === "solution" && tag === "p")[2]
-  }) && content.how_it_works.headline === "Jin learns how your team works." &&
+  }) && content.how_it_works.headline === "From the right person to a real conversation." &&
   JSON.stringify(content.how_it_works.steps) === JSON.stringify(homeSteps.map(([name, description]) => ({ name, description }))) &&
   JSON.stringify(content.data_principles) === JSON.stringify({
-    headline: "Single control plane for what can be accessed.",
-    introduction: "Jin only accesses information your company has approved. Your employees can see what Jin used, review what it prepared, and decide what happens next.",
+    headline: "Nothing goes out until you approve it.",
+    introduction: "Jin uses only the sources and tools your company connects. Every email is approved by a person before it is sent, with a daily sending limit and an opt-out line in every message.",
     model_training: "It is never used to train AI models."
   }),
   "Home facts must match every approved sentence and four steps without retired fields.");
@@ -779,29 +784,62 @@ check(cssBlock(homeFigureCss, ".home-page .problem-images figcaption {").include
   motionClient.includes(".problem-images figure") && !motionClient.includes(".problem-images img"),
   "Problem captions must share typography and reveal together with their images through the existing figure motion.");
 const featureCopy = [
-  ["connect", "Connect once", "一度つなぐだけ", "Connect your usual AI tools once, through MCP.", "MCPで、いつものAIツールに一度つなぐだけ。", "Connect in one click", "ワンクリックでつなぐ", "demo-1-connect.webp", "connect"],
-  ["categories", "See every part by type", "種類ごとに見る", "Skills, prompts, memory and MCP settings, sorted by type.", "スキル・プロンプト・記憶・MCPの設定を、種類ごとに整理して見られる。", "See every part by type", "種類ごとに見る", "demo-2-categories.webp", "categories"],
-  ["departments", "See what each team uses most", "部署ごとの使われ方を見る", "See which harnesses each department uses most.", "部署ごとに、何がいちばん使われているかが分かる。", "See what each team uses most", "部署ごとの使われ方", "demo-3-by-role.webp", "by-role"],
-  ["classify", "Separate personal from company", "個人と会社を分ける", "Keep what came from personal AI apart from parts that hold confidential company context.", "個人のAIから持ってきたものと、会社の機密を含むものを分けて管理できる。", "Separate personal from company", "個人と会社を分ける", "demo-4-what-can-move.webp", "what-can-move"],
-  ["tools", "Control approved AI tools", "承認したツールだけに", "Let people use only the tools you approve. For example: Claude Code for developers only, your company policy in Copilot, and only non-confidential parts in ChatGPT.", "承認したツールだけを使わせる。たとえば、Claude Codeは開発者だけ、Copilotには会社のポリシー、ChatGPTには機密を含まないものだけ。", "Control approved AI tools", "承認したツールだけに"]
+  [
+    "leads",
+    0,
+    "Find the right person",
+    "届けるべき相手を見つける",
+    "Tell Jin who you want to reach. It finds the right company and person, notes a timely reason to reach out, such as a new role or a talk they gave, and keeps a source for every lead.",
+    "届けたい相手を伝えると、合う会社と担当者を探し、新しい役職や登壇など、いま連絡する理由を添えます。どのリードにも出典が残ります。",
+    "Jin finds the right people and a reason to reach out now",
+    "Jinが届けるべき相手と、いま連絡する理由を探す画面"
+  ],
+  [
+    "letter",
+    0,
+    "Write to each person",
+    "一人ひとりに手紙を書く",
+    "The letter agent finds the address and the right person, reads what they said in public, and writes about what they care about. The letter is printed and mailed only after you approve it.",
+    "手紙のエージェントが、宛先と担当者を調べ、本人が公開の場で話したことを読み、その人の関心に沿った手紙を書きます。印刷と郵送は、あなたが承認してからです。",
+    "A letter waiting for approval",
+    "承認を待つ手紙の画面"
+  ],
+  [
+    "gift",
+    0,
+    "Follow up with a gift",
+    "ギフトでフォローする",
+    "For people you have met, the gift agent suggests a thank-you gift based on what they said in public and within your gift rules. You place the order yourself.",
+    "会ったことのある相手に、公開された仕事上の発言をもとに、ギフトのルールに沿ったお礼の品を提案します。注文はあなた自身が行います。",
+    "Gift ideas for a person you met",
+    "会った相手へのギフト案の画面"
+  ],
+  [
+    "event",
+    1,
+    "Meet them at the right event",
+    "イベントで会う",
+    "The event agent finds events where your buyers will be and ranks who to talk to there. A person on your team goes, listens and builds the relationship.",
+    "イベントのエージェントが、ターゲットが集まるイベントを見つけ、話すべき相手に優先順位をつけます。会って話し、関係を築くのは、チームの人です。",
+    "Who to talk to at an event",
+    "イベントで話す相手の画面"
+  ]
 ];
-check(JSON.stringify(content.how_it_works?.features) === JSON.stringify(featureCopy.map(f => ({ name: f[1], description: f[3] }))),
-  "How it works facts must keep the five unchanged features.");
+check(JSON.stringify(content.how_it_works?.features) === JSON.stringify(featureCopy.map(f => ({ name: f[2], description: f[4] }))),
+  "How it works facts must list the four GTM agent rows.");
 for (const [ja, page] of [[false, howPage], [true, japaneseHow]]) {
   const heading = ja ? "仕組み" : "How it works";
-  const introduction = ja
-    ? "一度つなぐだけ。すべてを種類ごとに見られて、チームで共有する設定はJin AIがいつも最新に保ちます。"
-    : "Connect once, see every part, and Jin AI keeps each team's shared harness up to date.";
+  const introduction = ja ? "相手の調査と、一人ひとりへの連絡の準備はJinのエージェントが進め、見込み客との信頼づくりはチームが担います。" : "Jin's agents research the right people and prepare each touch. Your team builds trust with potential customers.";
   const top = page.match(/<section class="hero how-hero">([\s\S]*?)<\/section>/)?.[1] || "";
   check(exactElement(top, "h1", heading) && exactElement(top, "p", introduction) &&
     count(top, /<p\b/g) === 1 && !top.includes("mono-label"),
-    "How it works must show its heading once, followed by its exact Keep introduction.");
+    "How it works must show its heading once, followed by its exact introduction.");
   if (!ja) check(content.how_it_works?.introduction === introduction, "How it works facts must match the approved introduction.");
 }
-const closingCopy = "Turn your team's AI into a company asset";
-const japaneseClosingCopy = "御社のAIを、会社の資産に。";
-const homeClosingCopy = "Let's find one task your team never wants to do again.";
-const japaneseHomeClosingCopy = "もう二度とやりたくない仕事を、ひとつ見つけましょう。";
+const closingCopy = "Spend your time with people, not research";
+const japaneseClosingCopy = "調べる時間を、人と会う時間に。";
+const homeClosingCopy = "Let's find the right people together.";
+const japaneseHomeClosingCopy = "届けるべき相手を、一緒に見つけましょう。";
 // Company page: H1 then the company overview table, no mission lead (Yu, 2026-12-11).
 for (const [ja, page] of [[false, company], [true, japaneseCompany]]) {
   const main = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || "";
@@ -839,62 +877,42 @@ for (const [page, heading] of [[home, homeClosingCopy], [japanese, japaneseHomeC
     "Home and companion closing headings must match their approved copy exactly once.");
 }
 const removedScreenCaptionClass = ["screen", "caption"].join("-");
-for (const [ja, source, homeSource] of [[false, howPage, home], [true, japaneseHow, japanese]]) {
+for (const [ja, source] of [[false, howPage], [true, japaneseHow]]) {
   const label = ja ? "Japanese" : "English";
   check(!source.includes(removedScreenCaptionClass) && !/<figcaption\b/i.test(source),
     `${label} How it works must not contain screen captions or figcaption elements.`);
-  const blocks = [...source.matchAll(/<section class="section workflow" id="(employee|admin)" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
-  check(blocks.length === 2 && blocks.map(b => b[1]).join() === "employee,admin" &&
-    blocks.every((b, index) => b[3].includes(`<h2 class="how-audience" id="${b[1]}-heading">${ja ? ["社員", "管理者"][index] : ["Employees", "Admins"][index]}</h2>`) &&
-      count(b[3], /class="feature-row"/g) === [2, 3][index]) &&
-    !/harness-steps|section-head split|<ol\b|>0[1-4]</.test(source),
-    `${label} How it works needs five unnumbered feature rows in Employees then Admins blocks, without split columns.`);
-  const rows = [...source.matchAll(/<li class="feature-row" data-demo-scene="([^"]+)" data-demo-src="([^"]*)">([\s\S]*?)<\/li>/g)];
-  check(rows.length === 5 && count(source, /<figure class="demo-stage">/g) === 4 &&
-    count(source, /<figure class="demo-stage" hidden>/g) === 1,
-    `${label} How it works needs four visible demo stages and one hidden tools stage.`);
+  const groupHeadings = ja ? [["groundwork","エージェントが下準備"],["people","信頼は人がつくる"]] : [["groundwork","Agents do the groundwork"],["people","People build the trust"]];
+  const blocks = [...source.matchAll(/<section class="section workflow" id="(groundwork|people)" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
+  check(blocks.length === 2 && blocks.map(b => b[1]).join() === "groundwork,people" &&
+    blocks.every((b, index) => b[3].includes(`<h2 class="how-audience" id="${b[1]}-heading">${groupHeadings[index][1]}</h2>`) &&
+      count(b[3], /class="feature-row"/g) === [3, 1][index]) &&
+    !/harness-steps|section-head split|<ol\b|>0[1-4]<|harness-note|workflow-cursor|screen-camera/.test(source),
+    `${label} How it works needs three agent rows then one team row, without the retired harness note or screen camera.`);
+  const rows = [...source.matchAll(/<li class="feature-row" data-demo-scene="([^"]+)">([\s\S]*?)<\/li>/g)];
+  check(rows.length === 4 && count(source, /<figure class="demo-stage">/g) === 4 && !/<figure class="demo-stage" hidden>/.test(source),
+    `${label} How it works needs four visible clip stages.`);
   featureCopy.forEach((f, index) => {
-    const row = rows[index];
-    const body = withoutJapanesePhrases(row?.[3] || "");
-    const title = f[ja ? 2 : 1], description = f[ja ? 4 : 3], caption = f[ja ? 6 : 5];
-    const embedUrl = `/assets/demo/app-v2.html?scene=${f[0]}&amp;embed=1&amp;loop=1`;
-    const camera = body.match(/<div class="screen-camera [^"]+">([\s\S]*?)<\/div>/)?.[1] || "";
-    const cursor = '<svg class="workflow-cursor" aria-hidden="true" viewBox="0 0 24 32"><circle cx="2" cy="2" r="14"/><path d="M2 2L2 26L8 20L13 30L18 28L13 18L22 18Z"/></svg>';
-    check(row?.[1] === f[0] && (row?.[2] === "" || row?.[2] === embedUrl) &&
-      body.includes(`<div class="feature-copy"><h3>${title}</h3><p>${description}</p></div>`) &&
-      !body.includes(removedScreenCaptionClass) && !/<figcaption\b/i.test(body) &&
-      body.includes(`<div class="screen${index === 4 ? " screen-placeholder" : ""}" role="img" aria-label="${caption}">`) &&
-      body.includes('<div class="demo-window moving-frame">') &&
-      body.includes(`<figure class="demo-stage"${index === 4 ? " hidden" : ""}>`) &&
-      count(body, /<figure\b/g) === 1 &&
-      (index < 4
-        ? body.includes(`<img class="screen-${f[8]}" src="/assets/demo/${f[7]}" width="2880" height="1664" alt="" decoding="async" loading="lazy">`) &&
-          count(body, /<img\b/g) === 1 && !/<iframe\b/.test(body)
-        : body.includes('<span class="placeholder-mark" aria-hidden="true"></span>') && !/<(?:img|iframe|svg)\b/.test(body)),
-      `${label} ${f[0]} needs its exact title, description, named screen and single still or empty tools placeholder, without a caption.`);
-    check(index < 4
-      ? body.includes(`<div class="screen-camera screen-${f[8]}">`) &&
-        count(body, /class="screen-camera /g) === 1 && count(body, /class="workflow-cursor"/g) === 1 &&
-        count(body, /<svg\b/g) === 1 && camera.includes(cursor) && /<img\b[^>]*>\s*<svg/.test(camera)
-      : !/screen-camera|workflow-cursor/.test(body),
-      `${label} ${f[0]} must keep one decorative arrow and click ring inside its still's transformed camera layer, with none in the hidden tools stage.`);
+    const body = rows[index]?.[2] || "";
+    const [scene] = f;
+    check(rows[index]?.[1] === scene &&
+      body.includes(`<div class="feature-copy"><h3>${f[ja ? 3 : 2]}</h3><p>${f[ja ? 5 : 4]}</p></div>`) &&
+      body.includes(`<div class="screen" role="img" aria-label="${f[ja ? 7 : 6]}">`) &&
+      body.includes('<div class="demo-window">') && count(body, /<figure\b/g) === 1 &&
+      body.includes(`<video class="screen-clip" muted loop playsinline preload="none" width="1280" height="720" poster="/assets/demo/how/how-${scene}.webp" aria-hidden="true">`) &&
+      body.includes(`<source src="/assets/demo/how/how-${scene}.webm" type="video/webm">\n                <source src="/assets/demo/how/how-${scene}.mp4" type="video/mp4">`) &&
+      !/\sautoplay|\scontrols|<img\b|<iframe\b|<svg\b/.test(body),
+      `${label} ${scene} needs its exact title, description, label and one muted local clip with poster, without autoplay or controls.`);
   });
-  const definition = ja
-    ? "AI ハーネスとは、AI エージェントを役割に合わせて働かせるための、指示・スキル・記憶・接続ツールの一式です。"
-    : content.product.harness_definition;
-  check(source.includes(`<aside class="harness-note wrap" id="harness">\n  <p>${definition}</p>\n</aside>`) &&
-    source.indexOf('id="harness"') > source.indexOf('class="closing-cta"') &&
-    count(source, new RegExp(definition.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) === 1 &&
-    count(source, /<script type="module" src="\/workflow.js"><\/script>/g) === 1,
-    `${label} How it works must end with the single approved harness definition and shared screen controller.`);
+  check(count(source, /<script type="module" src="\/workflow.js"><\/script>/g) === 1,
+    `${label} How it works must load the shared clip controller once.`);
 }
-for (const [source, target] of [[harness, "/how-it-works/#harness"], [japaneseHarness, "/ja/how-it-works/#harness"]]) {
+for (const [source, target] of [[harness, "/how-it-works/"], [japaneseHarness, "/ja/how-it-works/"]]) {
   check(source.includes(`<meta http-equiv="refresh" content="0; url=${target}">`) &&
     source.includes(`<link rel="canonical" href="https://jinai.md${target}">`) &&
     source.includes('<meta name="robots" content="noindex,follow">') &&
     source.includes(`<a href="${target}">`) && !/<(?:main|header|footer|script)\b|\bhreflang=/.test(source) &&
     source.length < 700,
-    "Retired harness routes must be tiny noindex compatibility redirects to the matching #harness note.");
+    "Retired harness routes must be tiny noindex compatibility redirects to How it works.");
 }
 for (const [file, source] of [...englishPages, ...pagePairs.map(([route, , source]) => ["ja/" + route, source]), ["agent/", agent]]) {
   check(!source.includes("resources/ai-harness/"),
@@ -910,7 +928,7 @@ for (const [page, source] of [["Root", home], ["How it works", howPage], ["Secur
     `${page} must not reference the retired demo screens.`);
 }
 const howTitle = "How it works | Jin AI";
-const howDescription = "How Jin AI connects to your AI tools, sorts each AI harness by category, and lets the company decide what can move.";
+const howDescription = "How Jin AI's agents research the right people and prepare each touch, while your team builds trust with potential customers.";
 check(howPage.includes(`<title>${howTitle}</title>`) &&
   count(howPage, /<h1>/g) === 1 && howPage.includes("<h1>How it works</h1>") &&
   howPage.includes("<main>") && howPage.includes("</main>"),
@@ -925,8 +943,8 @@ for (const [attribute, name] of [["name", "description"], ["property", "og:descr
 }
 // How it works and Security keep their own data promises until they are rewritten for the proactive pitch.
 const companionDataPrinciples = {
-  headline: "Your company's context stays yours",
-  items: ["Each company's context is kept separate.", "Jin AI never records your screen.", "Jin AI itself never trains on your data."]
+  headline: "Nothing goes out until you approve it",
+  items: ["Every email, letter and gift waits for a person's approval.","Jin does not sign in to LinkedIn or post on social networks.","Jin AI itself never trains on your data."]
 };
 check(howPage.includes(`<h2 class="h2">${companionDataPrinciples.headline}</h2>`) &&
   companionDataPrinciples.items.every((item) => howPage.includes(`<li>${item}</li>`)) &&
@@ -946,11 +964,11 @@ check(howPage.includes('<a class="text-link read-more" href="../security/">Secur
   "The companion promise band must link to Security & data.");
 
 const securityTitle = "Security &amp; data | Jin AI";
-const securityDescription = "How Jin AI keeps each company's context separate, and what it does not do.";
+const securityDescription = "How Jin AI keeps each company's data separate, what waits for your approval, and what Jin does not do.";
 check(security.includes('<html lang="en">') &&
   security.includes(`<title>${securityTitle}</title>`) &&
   count(security, /<h1\b/g) === 1 &&
-  security.includes(`<h1>${companionDataPrinciples.headline}</h1>`) &&
+  security.includes("<h1>You decide what goes out</h1>") &&
   security.includes('<p class="mono-label">Security</p>') &&
   security.includes('<main>'),
   "Security must have its approved title, English language, H1, label and main.");
@@ -981,22 +999,42 @@ for (const alternate of ["en", "ja", "x-default"]) {
 }
 const securitySections = [...security.matchAll(/<section class="section security-section" aria-labelledby="([^"]+)">([\s\S]*?)<\/section>/g)];
 const securityCopy = [
-  ["separation-heading", "Data separation", [
-    "Each company's context is kept separate.",
-    "A person's own context and the company's context are kept apart."
-  ]],
-  ["limits-heading", "What Jin AI does not do", [
-    "Jin AI never records your screen.",
-    "Jin AI itself never trains on your data."
-  ]]
+  [
+    "separation-heading",
+    "Data separation",
+    [
+      "Each company's data is kept separate.",
+      "Connection keys are encrypted for each workspace and never shown again.",
+      "Only workspace owners manage connections."
+    ]
+  ],
+  [
+    "approval-heading",
+    "Approval before anything goes out",
+    [
+      "Every email is approved by a person before it is sent, one at a time or as a batch reviewed on one screen.",
+      "Email sending starts paused, with a daily limit and set sending hours.",
+      "Every email has an opt-out line, and people who opt out are not contacted again.",
+      "Letters are mailed only after you approve them, and you place gift orders yourself."
+    ]
+  ],
+  [
+    "limits-heading",
+    "What Jin AI does not do",
+    [
+      "Jin AI does not sign in to LinkedIn or post, follow or message there.",
+      "Jin AI never records your screen.",
+      "Jin AI itself never trains on your data."
+    ]
+  ]
 ];
-check(securitySections.length === 2 && securityCopy.every(([id, heading, items], index) =>
+check(securitySections.length === 3 && securityCopy.every(([id, heading, items], index) =>
   securitySections[index]?.[1] === id &&
   securitySections[index]?.[2].includes(`<h2 id="${id}">${heading}</h2>`) &&
   securitySections[index]?.[2].includes('class="wrap security-split"') &&
   securitySections[index]?.[2].includes('class="security-items"') &&
   JSON.stringify([...securitySections[index][2].matchAll(/<li>([^<]+)<\/li>/g)].map((match) => match[1])) === JSON.stringify(items)),
-  "Security must show the two summary/item sections with only the supplied draft copy.");
+  "Security must show the three summary/item sections with only the approved copy.");
 check(!/Parts marked confidential|tools you approve|Decide what can move|\b04\b|\bSOC\b|\bISO\b|certif|enterprise.grade/i.test(security.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || ""),
   "Security must not claim step 04 approval behavior or certifications.");
 const securityContact = security.match(/<div class="security-contact">([\s\S]*?)<\/main>/)?.[1] || "";
@@ -1047,12 +1085,12 @@ for (const [route, source] of [
 
 const productLinks = [
   ["Overview", "/", "What Jin AI does for your company."],
-  ["How it works", "/how-it-works/", "Connect, sort, see by role, decide what can move."],
-  ["For employees", "/how-it-works/#employee", "Bring your context in and out safely."],
-  ["For admins", "/how-it-works/#admin", "See how each role uses AI."]
+  ["How it works", "/how-it-works/", "Agents do the groundwork. People build the trust."],
+  ["Agents", "/how-it-works/#groundwork", "Leads, letters, gifts and events."],
+  ["Your team", "/how-it-works/#people", "Approve what goes out and meet people."]
 ];
 const navProductLinks = [
-  ["Jin AI", "/", "A productive AI teammate for every marketer."],
+  ["Jin AI", "/", "An AI GTM agent for earning trust."],
   ["Jin Phone", "/phone/", "Give your AI a phone number."]
 ];
 const resourceLinks = [
@@ -1218,21 +1256,13 @@ check(englishCss.includes(".copy-email { visibility: hidden;") &&
 const workflowClient = await text("workflow.js");
 check(workflowClient.includes('matchMedia("(prefers-reduced-motion: reduce)")') &&
   workflowClient.includes("slot.visible && !document.hidden && !reduced.matches") &&
-  workflowClient.includes("animation.currentTime = 0") &&
+  workflowClient.includes("video.pause()") && workflowClient.includes("video.currentTime = 0") &&
   workflowClient.includes('document.addEventListener("visibilitychange"') &&
-  workflowClient.includes('rootMargin: "240px"') &&
-  workflowClient.includes("slot.near && !document.hidden && !reduced.matches && !slot.frame") &&
-  workflowClient.includes("frame.inert = true") && workflowClient.includes("frame.tabIndex = -1") &&
-  workflowClient.includes('frame.setAttribute("aria-hidden", "true")') &&
-  workflowClient.includes("event.origin !== location.origin") &&
-  workflowClient.includes("slot.frame?.contentWindow === event.source") &&
-  workflowClient.includes('url.pathname !== "/assets/demo/app-v2.html"') &&
-  workflowClient.includes('url.searchParams.get("scene") !== slot.row.dataset.demoScene') &&
-  workflowClient.includes('action: running ? "play" : "pause"') &&
-  workflowClient.includes("slot.frame.remove()") && workflowClient.includes("new ResizeObserver") &&
-  workflowClient.includes("slot.screen.getBoundingClientRect().width / 1440") &&
-  workflowClient.includes('console.error("The workflow demo could not be loaded. Keeping the still image."'),
-  "Workflow slots must lazy-create inert same-origin scene embeds, authenticate playback, pause/reset offscreen, retain stills under reduced motion and report load errors.");
+  workflowClient.includes('reduced.addEventListener("change"') &&
+  workflowClient.includes("new IntersectionObserver") &&
+  workflowClient.includes('console.error("A How it works clip could not play. Showing its poster."') &&
+  !/\b(?:fetch|XMLHttpRequest|WebSocket|import)\s*\(|https?:\/\/|iframe/.test(workflowClient),
+"How it works clips must play only on screen in a visible tab, stay paused on their poster under reduced motion and report playback errors.");
 function cssBlock(source, header) {
   const start = source.indexOf(header);
   if (start < 0) return "";
@@ -1300,7 +1330,7 @@ check(stageCss.includes("padding: var(--s-12)") && stageCss.includes("border: va
   cssBlock(englishCss, "@media (max-width: 767px)").includes(
     ".demo-stage { width: calc(100% - 48px); padding: var(--s-4); }") &&
   !/product-frame|mask-image|--glow|\.demo-(?:stage|window)::(?:before|after)/.test(englishCss) &&
-  cssBlock(englishCss, ".screen {").includes("aspect-ratio: 2880 / 1664"),
+  cssBlock(englishCss, ".screen {").includes("aspect-ratio: 16 / 9"),
   "Demo stages must share responsive padding, outline, surface and floating windows without a fade, glow or extra chrome; screen ratios must remain.");
 const paintScript = home.match(/<head>[\s\S]*?<script id="jin-page-paint">([\s\S]*?)<\/script>/)?.[1] || "";
 check(paintScript.includes('document.documentElement.classList.add("js-nav")') &&
@@ -1383,14 +1413,14 @@ const gettingStarted = demoIntro.match(/<div class="getting-started">([\s\S]*)/)
 check(gettingStarted.includes("<h3>Getting started</h3>") &&
   count(gettingStarted, /<ul>/g) === 1 &&
   JSON.stringify([...gettingStarted.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1])) === JSON.stringify([
-    "We start with one team and one repetitive task, and measure together how often people use what Jin prepared, how much time it saves, how much editing it needs, and what it costs to run.",
+    "We start with one target and one play, and measure together how many leads fit, how many people reply, how many meetings follow, and how much editing the drafts need.",
     "We're working through our waitlist, so thank you for your patience. Join below. After signing up, you can also request a demo for your company.",
     "The fastest way in is an introduction from someone already in the Jin AI private beta."
   ]),
   "The closing demo intro must contain the exact three-item Getting started list and H3.");
 const japaneseGettingStarted = japanese.match(/<div class="getting-started">([\s\S]*?)<\/ul>/)?.[1] || "";
 check(JSON.stringify([...japaneseGettingStarted.matchAll(/<li>([\s\S]*?)<\/li>/g)].slice(0, 2).map(match => match[1])) === JSON.stringify([
-  "まず一つのチームと一つの繰り返しの仕事から始め、Jinが準備したものがどれだけ使われたか、どれだけ時間が浮いたか、どれだけ直しが必要だったか、動かす費用はいくらかを一緒に測ります。",
+  "まず一つのターゲットと一つの施策から始め、条件に合うリードの数、返信の数、商談につながった数、下書きの直しの量を一緒に測ります。",
   "ウェイトリストの方から順にご案内しています。下のフォームからご登録ください。登録後、ご希望の方は会社向けのデモもお申し込みいただけます。"
 ]),
   "Japanese Getting started must open with the pilot measure, then the exact R13e waitlist copy.");
@@ -1630,9 +1660,9 @@ check(japaneseSections.length === 6 && japaneseSections[0]?.[1].includes('class=
   japaneseSections.slice(1).map((match) => match[1].match(/\bid="([^"]+)"/)?.[1]).join() === homeSectionOrder,
   "Japanese home must keep the English home sections in order.");
 for (const [language, source, introduction, note] of [
-  ["English", home, content.product.description, "Works with the email, calendar, and chat your team already uses."],
-  ["Japanese", japanese, "必要な作業を見つけ、下書きを作成。社員の修正を学び、改善します。",
-    "チームがいつも使っているメール、カレンダー、チャットとつながります。"]
+  ["English", home, content.product.description, "Starts from your website. Nothing is sent until you approve it."],
+  ["Japanese", japanese, "届けるべき相手と、その人の関心、連絡するタイミングを調べます。見込み客との信頼を築くのは、あなたのチームです。",
+    "まずは自社のWebサイトから。承認するまで、何も送られません。"]
 ]) {
   const section = source.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1] || "";
   check(count(section, /class="mono-label hero-eyebrow"/g) === 1 &&
@@ -1647,12 +1677,12 @@ for (const [language, source, introduction, note] of [
 check(cssBlock(englishCss, ".hero-eyebrow {").includes("display: block") &&
   cssBlock(englishCss, ".hero-note {").includes("color: var(--text-3)"),
   "Hero label and muted tools note must use the shared theme.");
-check(content.product.headline === "Productive AI Teammate for Every Marketer" &&
-  content.product.description === "Jin spots repetitive tasks, prepares the work, and learns from your team's feedback." &&
+check(content.product.headline === "AI GTM Agent for Earning Trust" &&
+  content.product.description === "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers." &&
   content.direct_answers.find(answer => answer.id === "what-is-jin-ai")?.answer === content.product.description &&
   content.product.availability === "Jin AI is in private beta. We are working through the waitlist." &&
   content.direct_answers.find(answer => answer.id === "is-jin-ai-available")?.answer === content.product.availability,
-  "Product facts must use the proactive headline, description and private-beta availability.");
+  "Product facts must use the GTM agent headline, description and private-beta availability.");
 
 const bodyStructure = (source, japaneseHome = false) => {
   const body = source.match(/<body\b[^>]*>([\s\S]*?)<\/body>/)?.[1] || "";
@@ -1666,18 +1696,18 @@ const bodyStructure = (source, japaneseHome = false) => {
 const japaneseNavigation = [
   ["つながる", "Connect"], ["コピー", "Copy"],
   ["製品", "Product"], ["概要", "Overview"], ["仕組み", "How it works"],
-  ["社員向け", "For employees"], ["管理者向け", "For admins"],
+  ["エージェント", "Agents"], ["チームの役割", "Your team"],
   ["セキュリティ", "Security"], ["規約・方針", "Legal"], ["会社情報", "Company"],
   ["会社", "Company"], ["お問い合わせ", "Contact"], ["デモを申し込む", "Request a demo"],
   ["ウェイトリストに登録", "Join the waitlist"],
   ["AI ハーネスとは", "What is an AI harness"], ["プライバシーポリシー", "Privacy"],
   ["アクセシビリティ", "Accessibility"],
   ["Jin AI が会社にもたらすこと。", "What Jin AI does for your company."],
-  ["仕事を先回りするAI。", "A productive AI teammate for every marketer."],
+  ["信頼を築くGTMを、AIで支える。", "An AI GTM agent for earning trust."],
   ["AI に、電話番号を。", "Give your AI a phone number."],
-  ["つなぐ、整理する、役割ごとに見る、持ち出せるものを決める。", "Connect, sort, see by role, decide what can move."],
-  ["個人のコンテクストを安全に預け、取り出せる。", "Bring your context in and out safely."],
-  ["役割ごとの AI の使い方が見える。", "See how each role uses AI."],
+  ["下準備はエージェント、信頼づくりは人。", "Agents do the groundwork. People build the trust."],
+  ["リード、手紙、ギフト、イベント。", "Leads, letters, gifts and events."],
+  ["送るものを承認し、人と会う。", "Approve what goes out and meet people."],
   ["AI エージェントを役割に合わせて働かせる部品。", "The parts that make an AI agent work for a role."],
   ["お預かりする情報と、その使い方。", "What we collect and why."],
   ["目標と、問題のご報告先。", "Our goal and how to report a problem."],
@@ -1726,14 +1756,14 @@ for (const [route, english, translated] of pagePairs) {
 const japaneseReveal = japanese.match(/<h1 class="hero-reveal"[^>]*>([\s\S]*?)<\/h1>/)?.[1] || "";
 check(count(japaneseReveal, /<span style="--word:[0-2]">[^<]+<\/span>/g) === 3 &&
   [...japaneseReveal.matchAll(/--word:(\d)/g)].map(match => match[1]).join("") === "012" &&
-  japaneseReveal.replace(/<[^>]+>/g, "") === "仕事を先回りするAI" &&
-  japanese.includes('aria-label="仕事を先回りするAI"') &&
+  japaneseReveal.replace(/<[^>]+>/g, "") === "信頼を築くGTMを、AIで支える" &&
+  japanese.includes('aria-label="信頼を築くGTMを、AIで支える"') &&
   japanese.match(/<script id="jin-page-paint">([\s\S]*?)<\/script>/)?.[1] === paintScript,
   "Japanese hero must keep its three-phrase reveal, exact text, accessible name and motion opt-in.");
 for (const [page, source, phrases] of [
-  ["/ja/", japanese, ["AIを導入しても", "残る手作業", "Jin AIが", "作業の準備を進め、", "社員が依頼内容を", "考えて入力する", "手間を減らします。", "サービスの仕組み", "安全に利用するための", "仕組み", "もう二度とやりたくない仕事を、", "ひとつ見つけましょう。"]],
-  ["/ja/how-it-works/", japaneseHow, ["コンテクストは、", "御社のAIを、", "会社の資産に。"]],
-  ["/ja/security/", japaneseSecurity, ["コンテクストは、", "会社のもの。"]],
+  ["/ja/", japanese, ["AIでメールは", "増やせる。", "でも、信頼は", "つくれない", "調べるのはJin。", "見込み客との", "信頼を築くのは、", "人。", "届けるべき相手から、", "本当の対話まで", "承認するまで、", "何も送られません", "届けるべき相手を、", "一緒に見つけましょう。"]],
+  ["/ja/how-it-works/", japaneseHow, ["承認するまで、","何も送られません","調べる時間を、", "人と会う時間に。"]],
+  ["/ja/security/", japaneseSecurity, ["送るものは、","あなたが決める。"]],
   ["/ja/privacy/", japanesePrivacy, ["プライバシー", "ポリシー", "取り扱いを", "委託している", "事業者"]]
 ]) {
   check(phrases.every(phrase => source.includes(`<span class="ja-phrase">${phrase}</span>`)),
@@ -1765,10 +1795,10 @@ for (const [page, translated] of [["home", japanese], ["How it works", japaneseH
     !/\b(?:Building|Next)\b/.test(translated.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")),
   `Japanese ${page} must not show delivery status labels.`);
 }
-check(count(japaneseHow, /<img\b[^>]*class="screen-/g) === 4 &&
+check(count(japaneseHow, /<video class="screen-clip"/g) === 4 &&
   japaneseHow.includes('href="/ja/#demo">ウェイトリストに登録</a>') &&
   japaneseHow.includes('href="/ja/security/">データとセキュリティ &rarr;</a>'),
-"Japanese How it works must retain its four original stills, security link and demo CTA.");
+"Japanese How it works must retain its four clips, security link and demo CTA.");
 
 const japaneseForm = japanese.match(/<form\b[^>]*\bid="waitlistForm"[^>]*>[\s\S]*?<\/form>/)?.[0] || "";
 const japaneseControls = [...japaneseForm.matchAll(/<(input|select)\b[^>]*>/g)].map(([tag]) => tag);
@@ -2061,6 +2091,8 @@ for (const [relativePath, source] of htmlCache) {
         screen?.name === "div" && (hasClass(screen, "hero-screen") || hasClass(screen, "screen")) &&
         screen.children.length > 0 && screen.children.every(child =>
           child.name === "img" || child.name === "iframe" ||
+          (child.name === "video" && hasClass(child, "screen-clip") &&
+            ["how-it-works/index.html", "ja/how-it-works/index.html"].includes(relativePath)) ||
           (child.name === "div" && hasClass(child, "screen-camera") && child.children.length === 2 &&
             child.children[0].name === "img" && child.children[1].name === "svg" &&
             hasClass(child.children[1], "workflow-cursor")) ||

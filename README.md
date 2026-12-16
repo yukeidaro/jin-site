@@ -2,14 +2,16 @@
 
 Public product site for **Jin AI** at <https://jinai.md/>.
 
-## Current home positioning (2026-10-27)
+## Current home positioning (2026-12-16)
 
-The home pages use Yu's exact reviewed copy: **Providing work that's already
-done, for every employee.** / **仕事を先回りするAI**
-Jin spots repetitive tasks, prepares the work, and learns from the team's
-feedback. The Japanese hero line is **必要な作業を見つけ、下書きを作成。社員の修正を学び、改善します。**
-The home order is hero, Yu's bilingual inbox demo, Problem, Solution,
-How it works (four steps), Trust and control, and the waitlist.
+Jin AI is an AI GTM agent for B2B marketing teams ("Devin for Marketers").
+It helps people earn trust and does not replace the human part of outreach:
+agents do the groundwork, people build the trust.
+Headline **AI GTM Agent for Earning Trust** / **信頼を築くGTMを、AIで支える**.
+Jin finds who to reach, what they care about and when, and drafts outreach
+for a person to approve. The home order is hero, the product demo video
+(`assets/demo/video/jin-gtm-demo.*`), Problem, Solution, How it works (four
+steps), Trust and control, and the waitlist.
 The exact bilingual copy is pinned in `scripts/validate-site.mjs` and the
 facts live in `agent/content.json`.
 
@@ -66,17 +68,17 @@ are in `.copilot-runs/site-copy/`. Japanese translations await Yu's review.
 | Route | Purpose |
 | --- | --- |
 | `/` | Complete English Human landing page |
-| `/how-it-works/` | Five feature rows: Employees, then Admins; AI harness definition |
-| `/security/` | Draft English security and data page |
+| `/how-it-works/` | Four clip rows: Agents do the groundwork (leads, letter, gift), then People build the trust (event) |
+| `/security/` | Data separation, approval before anything goes out, and what Jin AI does not do |
 | `/company/` | Draft company mission and contact page |
-| `/resources/ai-harness/` | `noindex` compatibility redirect to `/how-it-works/#harness` |
+| `/resources/ai-harness/` | `noindex` compatibility redirect to `/how-it-works/` |
 | `/privacy/` | Approved website privacy policy |
 | `/accessibility/` | Accessibility goal, known limits and contact details |
 | `/ja/` | Japanese translation of the English home, with the inbox demo, approved section images and the same waitlist-then-demo form |
-| `/ja/how-it-works/` | Japanese twin of the five feature rows and harness definition |
-| `/ja/security/` | Draft Japanese security and data page |
+| `/ja/how-it-works/` | Japanese twin of the four clip rows |
+| `/ja/security/` | Japanese twin of the security page |
 | `/ja/company/` | Draft Japanese company mission and contact page |
-| `/ja/resources/ai-harness/` | `noindex` compatibility redirect to `/ja/how-it-works/#harness` |
+| `/ja/resources/ai-harness/` | `noindex` compatibility redirect to `/ja/how-it-works/` |
 | `/ja/privacy/` | Approved Japanese website privacy policy |
 | `/ja/accessibility/` | Approved Japanese accessibility statement |
 | `/human/` | `noindex` compatibility alias that opens `/` |
@@ -188,101 +190,27 @@ screens, with translated accessible descriptions.
 Performance measurements, screenshots and the recommendation are recorded in
 `.copilot-runs/notes/e3.md`. No new runtime or build dependencies are required.
 
-Employees and Admins audience headings are 24px, weight 550, line-height 1.3,
-with `--text-1` and the existing sans-serif stack on both home excerpts and
-both How it works pages. Japanese keeps its approved Yu Gothic stack.
-Moving workflow screens reset to their full first frame when offscreen, the
-tab is hidden or reduced motion is enabled. Reentry begins a new camera cycle,
-not a frozen mid-zoom crop. The stills and intended camera keyframes are unchanged.
-E7 browser evidence and screenshots are in `.copilot-runs/notes/e7.md`.
+The How it works group headings (`.how-audience`) are 24px, weight 550,
+line-height 1.3, with `--text-1` and the existing sans-serif stack. Japanese
+keeps its approved Yu Gothic stack.
 
-### How it works feature screens (R3)
+### How it works (2026-12-16, GTM agent)
 
-Both companion pages stack Employees (two rows) above Admins (three rows).
-Each row has its exact title and explanation. The first four have one E5 demo
-stage without a caption; each screen keeps its translated accessible name.
-Desktop keeps text left and screen right; at 1023px
-and below text precedes the screen. The home excerpts contain only the two
-audience labels, five feature titles and companion-page link, without screens.
-The approved AI harness definition is the bottom note at `#harness`.
+The page has two groups: **Agents do the groundwork** (`#groundwork`: find and
+check leads, write the letter, suggest a gift) and **People build the trust**
+(`#people`: meet them at the right event). Each row shows a short muted clip
+cut from the Alchemist demo video (`~/Downloads/jin-ai-demo.mp4`, fictional
+companies and people) at `assets/demo/how/how-{leads,letter,gift,event}.{webm,mp4,webp}`
+(1280x720, 30 fps, poster = webp). `workflow.js` plays a clip only while it is
+on screen in a visible tab and keeps the poster under reduced motion. The
+harness note and the old Connect/Categories/By role/What can move stills are
+retired from the page; their files stay in the repo but are not published.
+The data band is **Nothing goes out until you approve it** and links to Security.
+Footer Product links are Agents (`#groundwork`) and Your team (`#people`).
 
-The first four rows reuse the Connect, Categories, By role and What can move
-WebP stills, with independent nine-second camera cycles. The fifth is an
-intentionally blank framed placeholder, not an invented product interface.
-R8 hides the fifth stage with `hidden` on the figure in both
-languages. The text spans the row through the shared `:has()` layout rule.
-When demo v2 arrives, remove that figure's `hidden` attribute and set its
-`data-demo-src` as described below; the original stage markup is preserved.
-`workflow.js` runs a camera only in view and resets it offscreen or while the
-tab is hidden. Reduced motion and no JavaScript show full stills.
-
-R9 adds one decorative SVG cursor inside each still's `.screen-camera` layer.
-The existing camera animation now transforms that layer, keeping the still,
-arrow and fading click ring together without changing any camera keyframe.
-Targets are fractions of the original still: Connect, the Skills category
-heading, Engineering in the team list, and the first movement-policy label.
-The cursor arrives and clicks at the corresponding camera stop (7.5 seconds
-for Connect, 2.8 seconds for the other three). Its nine-second CSS clock shares
-the camera's in-view, hidden-tab and reset rules through the existing controller.
-Reduced motion and no JavaScript hide cursors; the hidden tools stage has none.
-No row currently uses an iframe. A future ready v2 frame hides the underlying
-still cursor; that supplied embed will need its own visible cursor verified
-when it is integrated. R9 screenshots and measurements are in
-`.copilot-runs/notes/r9.md`.
-
-To replace a row with Yu's v2 demo, change that row's one `data-demo-src`
-attribute from `""` to the matching URL:
-
-```html
-data-demo-src="/assets/demo/app-v2.html?scene=connect&amp;embed=1&amp;loop=1"
-```
-
-Scene values are `connect`, `categories`, `departments`, `classify`, `tools`;
-keep the matching `data-demo-scene` and the still/placeholder beneath the frame.
-The v2 file is not supplied or deployed in R3. When it is supplied, allowlist
-it and its required local assets in `scripts/build-pages.mjs` and mirror them
-in the validator artifact list. The validator already accepts each exact
-per-scene URL above; no controller or per-row validation change is needed.
-The embed must use the existing 1440x832 native viewport and same-origin
-`{type: "jin-demo", action: "ready"}` readiness message to the parent, accept
-`play`/`pause` from its parent only, and begin paused. Frames are created within
-240px of the viewport, inert, untabbable and hidden from assistive technology.
-They pause offscreen and in hidden tabs, scale with the screen slot, and are
-removed under reduced motion. A 500ms post-load fallback matches the hero;
-load errors retain the underlying still and are reported to the console.
-
-The five exact English/Japanese feature texts are recorded in
-`.copilot-runs/notes/r3-new-copy.md`. The fact source retains them under
-`how_it_works.features`; `solution.steps` now contains R11's three Keep answers,
-retaining Building status. The capability delivery facts and
-form/endpoint/consent are unchanged. R3 evidence, measurements and
-decisions are in `.copilot-runs/notes/r3.md`.
-
-The home heading reveals once, word by word (phrases in Japanese), followed
-by the approved R7 body line, action row and four badges. The body uses the existing
-opacity/transform reveal at 720ms, after the sixth English word finishes at
-585ms; the buttons and badges follow at 920ms.
-Its 720px maximum line measure does not change when Inter replaces the
-system font, avoiding a tablet line-count shift before the demo still.
-At English phone widths up to 400px, the intro reserves its existing
-three-line loaded height while Inter loads; the final typography and layout
-are unchanged. This also prevents the two-to-three-line fallback-font shift
-at 390px. Japanese and larger layouts are unaffected.
-The theme reserves a stable scrollbar gutter from first paint. This keeps
-the Japanese intro at its final width while the rest of the page
-parses, rather than adding a line when the vertical scrollbar appears.
-Default HTML/CSS is fully visible; an inline head script opts into the
-reveal only without reduced motion. Only opacity, blur and transform animate.
-The heading retains its exact text and accessible name. English headers opt
-into their enhanced layout before first paint to avoid a late menu collapse;
-navigation still has its existing no-JavaScript fallback.
-
-English primary demo buttons use white on `--accent`, with `--accent-strong`
-hover/active and disabled states and the offset `--accent-light` focus ring.
-Site labels use sentence-case Inter, including the Agent reference and shared
-paper-theme labels. Monospace is reserved for code and file names. Japanese
-pages use the same reveal and primary buttons. E4 measurements and screenshots
-are in `.copilot-runs/notes/e4.md`.
+Security has three sections: Data separation, Approval before anything goes
+out, and What Jin AI does not do. Use no numbers there (no send limits), and do
+not claim Jin never reads the inbox.
 
 ### Swapping the home headline
 
@@ -302,7 +230,7 @@ never edit generated blocks. If the span count changes, keep the body reveal
 after the last word finishes and the buttons after the body. The current
 English headline uses eight words and Japanese uses three unbroken phrases.
 The last English word finishes at 675ms, before the unchanged 720ms body
-reveal. Japanese page and social titles use `Jin AI | 仕事を先回りするAI`.
+reveal. Japanese page and social titles use `Jin AI | 信頼を築くGTMを、AIで支える`.
 
 Historical R7/R11 copy (not current home guidance):
 The former exact English hero line was "Keep your AI agents, skills, and knowledge secure,
@@ -475,12 +403,12 @@ recorded in `.copilot-runs/notes/j1.md`.
 
 ## Content rules
 
-- Product name: **Jin AI**. It is a B2B product for AI-forward companies.
-  Write for company buyers: CEOs, heads of IT and CISOs. Do not add company size numbers.
-- Headline: **Productive AI Teammate for Every Marketer**
-- Japanese home headline: **仕事を先回りするAI**
-  Its page and social titles use `Jin AI | 仕事を先回りするAI`.
-  Hero line: **必要な作業を見つけ、下書きを作成。社員の修正を学び、改善します。**
+- Product name: **Jin AI**. It is an AI GTM agent for B2B marketing teams.
+  Write for marketing and GTM leaders and CEOs. Do not add company size numbers.
+- Headline: **AI GTM Agent for Earning Trust**
+- Japanese home headline: **信頼を築くGTMを、AIで支える**
+  Its page and social titles use `Jin AI | 信頼を築くGTMを、AIで支える`.
+  Hero line: **届けるべき相手と、その人の関心、連絡するタイミングを調べます。見込み客との信頼を築くのは、あなたのチームです。**
 - English headings and heading-like titles have no final period, including each
   line separated by a `br`, except Yu's exact 2026-10-27 home sentence headings
   and their generated Agent equivalents. Preserve every approved final period.

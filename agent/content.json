@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "content_version": "2.0",
-  "last_updated": "2026-10-27",
+  "last_updated": "2026-12-15",
   "language": "en",
   "canonical_url": "https://jinai.md/",
   "resources": {
@@ -19,105 +19,106 @@
   },
   "product": {
     "name": "Jin AI",
-    "headline": "Productive AI Teammate for Every Marketer",
-    "category": "Proactive AI for teams",
-    "description": "Jin spots repetitive tasks, prepares the work, and learns from your team's feedback.",
+    "headline": "AI GTM Agent for Earning Trust",
+    "category": "AI GTM agent for marketing teams",
+    "description": "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers.",
     "harness_definition": "An AI harness is the instructions, skills, memory and connected tools around an AI agent that make it work for a role.",
     "status": "building",
     "availability": "Jin AI is in private beta. We are working through the waitlist.",
     "industry": "B2B"
   },
   "audience": {
-    "primary": "Teams that already use AI tools but still do repetitive work by hand"
+    "primary": "B2B marketing teams that need go-to-market work done without a large GTM team"
   },
   "problem": {
-    "headline": "AI is there. Using it is still their job."
+    "headline": "AI can send more emails. It can't earn trust."
   },
   "evidence": [],
   "solution": {
     "status": "building",
-    "headline": "Don't ask AI. Jin AI prepares it before anyone asks, right when you need it.",
-    "description": "One person's improvement is reviewed, then applied to the relevant people."
+    "headline": "Agents do the groundwork. People build trust with potential customers.",
+    "description": "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. Your team meets potential customers and builds the relationship."
   },
   "how_it_works": {
-    "headline": "Jin learns how your team works.",
+    "headline": "From the right person to a real conversation.",
     "steps": [
       {
-        "name": "Connect your tools",
-        "description": "Jin connects to the apps your team already uses. Admins manage which tools and MCP servers employees connect, all in one place."
+        "name": "Find the right person",
+        "description": "Jin reads your company, then finds the companies, departments and people your offer fits. Every fact keeps its source."
       },
       {
-        "name": "Spot repetitive work",
-        "description": "Jin finds the tasks each employee does again and again."
+        "name": "Learn what they care about",
+        "description": "Jin reads what each company says in public about its goals and plans, and what the person has said in interviews and talks."
       },
       {
-        "name": "Get the work ready",
-        "description": "Jin doesn't just suggest an automation. It runs it in a sandbox and shows the finished output. Nothing changes until the employee approves it."
+        "name": "Find a reason to reach out now",
+        "description": "A new role, funding, hiring or an upcoming event. Jin holds a lead until there is a timely reason, then drafts a short email or letter, or suggests a gift or an event, for you to approve."
       },
       {
-        "name": "Share what works",
-        "description": "Automations that work are offered to people doing similar work. Your company can also build organization skills that everyone can use."
+        "name": "Learn from results",
+        "description": "You record replies and meetings. Jin keeps what worked, stops what didn't, and turns the next meeting or call into a task for you."
       }
     ],
-    "introduction": "Connect once, see every part, and Jin AI keeps each team's shared harness up to date.",
+    "introduction": "Jin's agents research the right people and prepare each touch. Your team builds trust with potential customers.",
     "features": [
       {
-        "name": "Connect once",
-        "description": "Connect your usual AI tools once, through MCP."
+        "name": "Find the right person",
+        "description": "Tell Jin who you want to reach. It finds the right company and person, notes a timely reason to reach out, such as a new role or a talk they gave, and keeps a source for every lead."
       },
       {
-        "name": "See every part by type",
-        "description": "Skills, prompts, memory and MCP settings, sorted by type."
+        "name": "Write to each person",
+        "description": "The letter agent finds the address and the right person, reads what they said in public, and writes about what they care about. The letter is printed and mailed only after you approve it."
       },
       {
-        "name": "See what each team uses most",
-        "description": "See which harnesses each department uses most."
+        "name": "Follow up with a gift",
+        "description": "For people you have met, the gift agent suggests a thank-you gift based on what they said in public and within your gift rules. You place the order yourself."
       },
       {
-        "name": "Separate personal from company",
-        "description": "Keep what came from personal AI apart from parts that hold confidential company context."
-      },
-      {
-        "name": "Control approved AI tools",
-        "description": "Let people use only the tools you approve. For example: Claude Code for developers only, your company policy in Copilot, and only non-confidential parts in ChatGPT."
+        "name": "Meet them at the right event",
+        "description": "The event agent finds events where your buyers will be and ranks who to talk to there. A person on your team goes, listens and builds the relationship."
       }
     ]
   },
   "data_principles": {
-    "headline": "Single control plane for what can be accessed.",
-    "introduction": "Jin only accesses information your company has approved. Your employees can see what Jin used, review what it prepared, and decide what happens next.",
+    "headline": "Nothing goes out until you approve it.",
+    "introduction": "Jin uses only the sources and tools your company connects. Every email is approved by a person before it is sent, with a daily sending limit and an opt-out line in every message.",
     "model_training": "It is never used to train AI models."
   },
   "capabilities": [
     {
-      "id": "workspace-beta",
-      "name": "Workspace beta",
+      "id": "private-beta",
+      "name": "Private beta, invite only",
       "status": "live"
     },
     {
-      "id": "connect-once",
-      "name": "Connect once",
-      "description": "Jin AI connects to your AI tools through MCP.",
-      "status": "building",
-      "note": "Claude Code first"
+      "id": "company-research",
+      "name": "Company research with sources",
+      "description": "Jin reads a company's site, public profiles and news and writes a profile that cites its sources.",
+      "status": "live"
     },
     {
-      "id": "harnesses-by-category",
-      "name": "See every harness by category",
-      "description": "Skills, instructions, memory and MCP settings, sorted for each person.",
+      "id": "bottleneck-and-plays",
+      "name": "Bottleneck and plays",
+      "description": "Jin breaks a goal into stages, finds the stage holding it back and picks plays with a test window and a stop rule.",
+      "status": "live"
+    },
+    {
+      "id": "lead-finding",
+      "name": "Lead finding and checking",
+      "description": "Jin finds leads, checks each one against the target and keeps the source for every fact.",
+      "status": "live"
+    },
+    {
+      "id": "approved-outreach",
+      "name": "Outreach a person approves",
+      "description": "Jin drafts emails and letters and suggests gifts and events. Nothing is sent until a person approves it.",
+      "status": "live"
+    },
+    {
+      "id": "learning-from-results",
+      "name": "Learning from results",
+      "description": "When a play's test window ends, Jin keeps what worked and stops what didn't.",
       "status": "building"
-    },
-    {
-      "id": "harnesses-by-role",
-      "name": "See it by role",
-      "description": "Which harnesses each role uses, and how often.",
-      "status": "next"
-    },
-    {
-      "id": "approved-portability",
-      "name": "Decide what can move",
-      "description": "Parts marked confidential connect only to the AI tools you approve.",
-      "status": "next"
     }
   ],
   "founders": [
@@ -132,12 +133,7 @@
     {
       "id": "what-is-jin-ai",
       "question": "What is Jin AI?",
-      "answer": "Jin spots repetitive tasks, prepares the work, and learns from your team's feedback."
-    },
-    {
-      "id": "what-is-an-ai-harness",
-      "question": "What is an AI harness?",
-      "answer": "An AI harness is the instructions, skills, memory and connected tools around an AI agent that make it work for a role."
+      "answer": "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers."
     },
     {
       "id": "is-jin-ai-available",
@@ -145,19 +141,24 @@
       "answer": "Jin AI is in private beta. We are working through the waitlist."
     },
     {
-      "id": "which-ai-tools-does-it-work-with",
-      "question": "Which AI tools does it work with?",
-      "answer": "Claude Code first. Other AI tools are next."
+      "id": "does-jin-send-without-approval",
+      "question": "Does Jin send anything on its own?",
+      "answer": "No. Every email is approved by a person before it is sent. Sending has a daily limit, and every message has an opt-out line."
+    },
+    {
+      "id": "what-does-jin-connect-to",
+      "question": "What does Jin connect to?",
+      "answer": "Your work email for sending approved messages, your calendar and contacts, documents you share, and your CRM. Jin does not sign in to LinkedIn or post on social networks."
+    },
+    {
+      "id": "where-do-leads-come-from",
+      "question": "Where do leads come from?",
+      "answer": "Public company pages, job posts, news, event speaker lists and people you already know. Every lead keeps the source for each fact."
     },
     {
       "id": "where-does-the-data-live",
       "question": "Where does the data live?",
-      "answer": "Jin AI keeps each company's data separate. What Jin reads is used only to prepare work for that person and is never used to train AI models."
-    },
-    {
-      "id": "how-is-this-different-from-banning-ai-tools",
-      "question": "How is this different from banning AI tools?",
-      "answer": "Banning AI tools also removes the harnesses that work. Jin AI keeps confidential data in and lets the company reuse what works."
+      "answer": "Jin AI keeps each company's data separate. What Jin reads is used only to do that company's work and is never used to train AI models."
     }
   ],
   "early_access": {
@@ -179,85 +180,359 @@
       },
       "waitlist": {
         "consent_version": "waitlist-product-updates-v1",
-        "fields": ["firstName", "lastName", "email", "jobTitle", "company"]
+        "fields": [
+          "firstName",
+          "lastName",
+          "email",
+          "jobTitle",
+          "company"
+        ]
       },
       "privacy_url": "privacy/",
       "privacy_note": "We use these details for waitlist updates and, if you request one, to arrange your demo.",
       "fields": [
-        { "name": "email", "label": "Work email", "type": "email", "required": true, "autocomplete": "email", "max_length": 254 },
-        { "name": "firstName", "label": "First name", "type": "text", "required": true, "autocomplete": "given-name", "max_length": 80 },
-        { "name": "lastName", "label": "Last name", "type": "text", "required": true, "autocomplete": "family-name", "max_length": 80 },
-        { "name": "jobTitle", "label": "Job title", "type": "text", "required": true, "autocomplete": "organization-title", "max_length": 120 },
-        { "name": "phone", "label": "Phone", "type": "tel", "required": true, "autocomplete": "tel", "max_length": 40 },
-        { "name": "company", "label": "Company", "type": "text", "required": true, "autocomplete": "organization", "max_length": 160 },
         {
-          "name": "industry", "label": "Industry", "type": "select", "required": true,
+          "name": "email",
+          "label": "Work email",
+          "type": "email",
+          "required": true,
+          "autocomplete": "email",
+          "max_length": 254
+        },
+        {
+          "name": "firstName",
+          "label": "First name",
+          "type": "text",
+          "required": true,
+          "autocomplete": "given-name",
+          "max_length": 80
+        },
+        {
+          "name": "lastName",
+          "label": "Last name",
+          "type": "text",
+          "required": true,
+          "autocomplete": "family-name",
+          "max_length": 80
+        },
+        {
+          "name": "jobTitle",
+          "label": "Job title",
+          "type": "text",
+          "required": true,
+          "autocomplete": "organization-title",
+          "max_length": 120
+        },
+        {
+          "name": "phone",
+          "label": "Phone",
+          "type": "tel",
+          "required": true,
+          "autocomplete": "tel",
+          "max_length": 40
+        },
+        {
+          "name": "company",
+          "label": "Company",
+          "type": "text",
+          "required": true,
+          "autocomplete": "organization",
+          "max_length": 160
+        },
+        {
+          "name": "industry",
+          "label": "Industry",
+          "type": "select",
+          "required": true,
           "placeholder": "Select an industry",
           "options": [
-            "Technology", "Financial services", "Professional services", "Education",
-            "Energy", "Government", "Healthcare", "Manufacturing", "Media", "Nonprofit",
-            "Real estate", "Retail", "Telecommunications", "Transportation", "Other"
+            "Technology",
+            "Financial services",
+            "Professional services",
+            "Education",
+            "Energy",
+            "Government",
+            "Healthcare",
+            "Manufacturing",
+            "Media",
+            "Nonprofit",
+            "Real estate",
+            "Retail",
+            "Telecommunications",
+            "Transportation",
+            "Other"
           ]
         },
         {
-          "name": "companySize", "label": "Company size", "type": "select", "required": true,
+          "name": "companySize",
+          "label": "Company size",
+          "type": "select",
+          "required": true,
           "placeholder": "Select a range",
-          "options": ["1-49", "50-199", "200-999", "1,000+"]
+          "options": [
+            "1-49",
+            "50-199",
+            "200-999",
+            "1,000+"
+          ]
         },
         {
-          "name": "country", "label": "Country", "type": "select", "required": true,
-          "autocomplete": "country-name", "placeholder": "Select a country",
+          "name": "country",
+          "label": "Country",
+          "type": "select",
+          "required": true,
+          "autocomplete": "country-name",
+          "placeholder": "Select a country",
           "options": [
-            "United States", "Japan",
-            "Afghanistan", "Aland Islands", "Albania", "Algeria", "American Samoa",
-            "Andorra", "Angola", "Anguilla", "Antarctica", "Antigua and Barbuda",
-            "Argentina", "Armenia", "Aruba", "Australia", "Austria", "Azerbaijan",
-            "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium",
-            "Belize", "Benin", "Bermuda", "Bhutan", "Bolivia",
-            "Bonaire, Sint Eustatius and Saba", "Bosnia and Herzegovina", "Botswana",
-            "Bouvet Island", "Brazil", "British Indian Ocean Territory",
-            "British Virgin Islands", "Brunei", "Bulgaria", "Burkina Faso", "Burundi",
-            "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Cayman Islands",
-            "Central African Republic", "Chad", "Chile", "China", "Christmas Island",
-            "Cocos (Keeling) Islands", "Colombia", "Comoros", "Congo", "Cook Islands",
-            "Costa Rica", "Cote d'Ivoire", "Croatia", "Cuba", "Curacao", "Cyprus", "Czechia",
-            "Democratic Republic of the Congo", "Denmark", "Djibouti", "Dominica",
-            "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea",
-            "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Falkland Islands",
-            "Faroe Islands", "Fiji", "Finland", "France", "French Guiana",
-            "French Polynesia", "French Southern Territories", "Gabon", "Gambia",
-            "Georgia", "Germany", "Ghana", "Gibraltar", "Greece", "Greenland", "Grenada",
-            "Guadeloupe", "Guam", "Guatemala", "Guernsey", "Guinea", "Guinea-Bissau",
-            "Guyana", "Haiti", "Heard Island and McDonald Islands", "Honduras",
-            "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq",
-            "Ireland", "Isle of Man", "Israel", "Italy", "Jamaica", "Jersey", "Jordan",
-            "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Laos",
-            "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein",
-            "Lithuania", "Luxembourg", "Macao", "Madagascar", "Malawi", "Malaysia",
-            "Maldives", "Mali", "Malta", "Marshall Islands", "Martinique", "Mauritania",
-            "Mauritius", "Mayotte", "Mexico", "Micronesia", "Moldova", "Monaco",
-            "Mongolia", "Montenegro", "Montserrat", "Morocco", "Mozambique", "Myanmar",
-            "Namibia", "Nauru", "Nepal", "Netherlands", "New Caledonia", "New Zealand",
-            "Nicaragua", "Niger", "Nigeria", "Niue", "Norfolk Island", "North Korea",
-            "North Macedonia", "Northern Mariana Islands", "Norway", "Oman",
-            "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay",
-            "Peru", "Philippines", "Pitcairn Islands", "Poland", "Portugal", "Puerto Rico",
-            "Qatar", "Reunion", "Romania", "Russia", "Rwanda", "Saint Barthelemy",
-            "Saint Helena, Ascension and Tristan da Cunha", "Saint Kitts and Nevis",
-            "Saint Lucia", "Saint Martin", "Saint Pierre and Miquelon",
-            "Saint Vincent and the Grenadines", "Samoa", "San Marino",
-            "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles",
-            "Sierra Leone", "Singapore", "Sint Maarten", "Slovakia", "Slovenia",
-            "Solomon Islands", "Somalia", "South Africa",
-            "South Georgia and the South Sandwich Islands", "South Korea", "South Sudan",
-            "Spain", "Sri Lanka", "Sudan", "Suriname", "Svalbard and Jan Mayen",
-            "Sweden", "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania",
-            "Thailand", "Timor-Leste", "Togo", "Tokelau", "Tonga", "Trinidad and Tobago",
-            "Tunisia", "Turkey", "Turkmenistan", "Turks and Caicos Islands", "Tuvalu",
-            "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom",
-            "United States Minor Outlying Islands", "United States Virgin Islands",
-            "Uruguay", "Uzbekistan", "Vanuatu", "Vatican City", "Venezuela", "Vietnam",
-            "Wallis and Futuna", "Western Sahara", "Yemen", "Zambia", "Zimbabwe"
+            "United States",
+            "Japan",
+            "Afghanistan",
+            "Aland Islands",
+            "Albania",
+            "Algeria",
+            "American Samoa",
+            "Andorra",
+            "Angola",
+            "Anguilla",
+            "Antarctica",
+            "Antigua and Barbuda",
+            "Argentina",
+            "Armenia",
+            "Aruba",
+            "Australia",
+            "Austria",
+            "Azerbaijan",
+            "Bahamas",
+            "Bahrain",
+            "Bangladesh",
+            "Barbados",
+            "Belarus",
+            "Belgium",
+            "Belize",
+            "Benin",
+            "Bermuda",
+            "Bhutan",
+            "Bolivia",
+            "Bonaire, Sint Eustatius and Saba",
+            "Bosnia and Herzegovina",
+            "Botswana",
+            "Bouvet Island",
+            "Brazil",
+            "British Indian Ocean Territory",
+            "British Virgin Islands",
+            "Brunei",
+            "Bulgaria",
+            "Burkina Faso",
+            "Burundi",
+            "Cabo Verde",
+            "Cambodia",
+            "Cameroon",
+            "Canada",
+            "Cayman Islands",
+            "Central African Republic",
+            "Chad",
+            "Chile",
+            "China",
+            "Christmas Island",
+            "Cocos (Keeling) Islands",
+            "Colombia",
+            "Comoros",
+            "Congo",
+            "Cook Islands",
+            "Costa Rica",
+            "Cote d'Ivoire",
+            "Croatia",
+            "Cuba",
+            "Curacao",
+            "Cyprus",
+            "Czechia",
+            "Democratic Republic of the Congo",
+            "Denmark",
+            "Djibouti",
+            "Dominica",
+            "Dominican Republic",
+            "Ecuador",
+            "Egypt",
+            "El Salvador",
+            "Equatorial Guinea",
+            "Eritrea",
+            "Estonia",
+            "Eswatini",
+            "Ethiopia",
+            "Falkland Islands",
+            "Faroe Islands",
+            "Fiji",
+            "Finland",
+            "France",
+            "French Guiana",
+            "French Polynesia",
+            "French Southern Territories",
+            "Gabon",
+            "Gambia",
+            "Georgia",
+            "Germany",
+            "Ghana",
+            "Gibraltar",
+            "Greece",
+            "Greenland",
+            "Grenada",
+            "Guadeloupe",
+            "Guam",
+            "Guatemala",
+            "Guernsey",
+            "Guinea",
+            "Guinea-Bissau",
+            "Guyana",
+            "Haiti",
+            "Heard Island and McDonald Islands",
+            "Honduras",
+            "Hong Kong",
+            "Hungary",
+            "Iceland",
+            "India",
+            "Indonesia",
+            "Iran",
+            "Iraq",
+            "Ireland",
+            "Isle of Man",
+            "Israel",
+            "Italy",
+            "Jamaica",
+            "Jersey",
+            "Jordan",
+            "Kazakhstan",
+            "Kenya",
+            "Kiribati",
+            "Kuwait",
+            "Kyrgyzstan",
+            "Laos",
+            "Latvia",
+            "Lebanon",
+            "Lesotho",
+            "Liberia",
+            "Libya",
+            "Liechtenstein",
+            "Lithuania",
+            "Luxembourg",
+            "Macao",
+            "Madagascar",
+            "Malawi",
+            "Malaysia",
+            "Maldives",
+            "Mali",
+            "Malta",
+            "Marshall Islands",
+            "Martinique",
+            "Mauritania",
+            "Mauritius",
+            "Mayotte",
+            "Mexico",
+            "Micronesia",
+            "Moldova",
+            "Monaco",
+            "Mongolia",
+            "Montenegro",
+            "Montserrat",
+            "Morocco",
+            "Mozambique",
+            "Myanmar",
+            "Namibia",
+            "Nauru",
+            "Nepal",
+            "Netherlands",
+            "New Caledonia",
+            "New Zealand",
+            "Nicaragua",
+            "Niger",
+            "Nigeria",
+            "Niue",
+            "Norfolk Island",
+            "North Korea",
+            "North Macedonia",
+            "Northern Mariana Islands",
+            "Norway",
+            "Oman",
+            "Pakistan",
+            "Palau",
+            "Palestine",
+            "Panama",
+            "Papua New Guinea",
+            "Paraguay",
+            "Peru",
+            "Philippines",
+            "Pitcairn Islands",
+            "Poland",
+            "Portugal",
+            "Puerto Rico",
+            "Qatar",
+            "Reunion",
+            "Romania",
+            "Russia",
+            "Rwanda",
+            "Saint Barthelemy",
+            "Saint Helena, Ascension and Tristan da Cunha",
+            "Saint Kitts and Nevis",
+            "Saint Lucia",
+            "Saint Martin",
+            "Saint Pierre and Miquelon",
+            "Saint Vincent and the Grenadines",
+            "Samoa",
+            "San Marino",
+            "Sao Tome and Principe",
+            "Saudi Arabia",
+            "Senegal",
+            "Serbia",
+            "Seychelles",
+            "Sierra Leone",
+            "Singapore",
+            "Sint Maarten",
+            "Slovakia",
+            "Slovenia",
+            "Solomon Islands",
+            "Somalia",
+            "South Africa",
+            "South Georgia and the South Sandwich Islands",
+            "South Korea",
+            "South Sudan",
+            "Spain",
+            "Sri Lanka",
+            "Sudan",
+            "Suriname",
+            "Svalbard and Jan Mayen",
+            "Sweden",
+            "Switzerland",
+            "Syria",
+            "Taiwan",
+            "Tajikistan",
+            "Tanzania",
+            "Thailand",
+            "Timor-Leste",
+            "Togo",
+            "Tokelau",
+            "Tonga",
+            "Trinidad and Tobago",
+            "Tunisia",
+            "Turkey",
+            "Turkmenistan",
+            "Turks and Caicos Islands",
+            "Tuvalu",
+            "Uganda",
+            "Ukraine",
+            "United Arab Emirates",
+            "United Kingdom",
+            "United States Minor Outlying Islands",
+            "United States Virgin Islands",
+            "Uruguay",
+            "Uzbekistan",
+            "Vanuatu",
+            "Vatican City",
+            "Venezuela",
+            "Vietnam",
+            "Wallis and Futuna",
+            "Western Sahara",
+            "Yemen",
+            "Zambia",
+            "Zimbabwe"
           ]
         }
       ]
