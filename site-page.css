@@ -22,12 +22,11 @@
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden;
   border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-card);
 }
-.home-page .split-card .h2 { align-self: center; padding: 56px; font-size: 32px; line-height: 1.25; }
-.home-page .problem-detail { padding: 48px 56px 28px; border-left: 1px solid var(--line); }
-.home-page .problem-detail h3 { padding-bottom: 20px; font-size: 20px; line-height: 1.5; text-wrap: balance; word-break: auto-phrase; }
-.home-page .problem-list { padding: 0; list-style: none; }
-.home-page .problem-list li { padding-block: 24px; color: var(--text-2); font-size: 16px; line-height: 1.7; }
-.home-page .problem-list li { border-top: 1px solid var(--line); }
+.home-page .split-card .h2 { display: flow-root; align-content: center; border-right: 1px solid var(--line); padding: 56px; font-size: 32px; line-height: 1.25; }
+.home-page .problem-detail { align-self: center; padding: 72px 56px; }
+.home-page .problem-detail h3 { font-size: 22px; line-height: 1.45; text-wrap: balance; word-break: auto-phrase; }
+.home-page .problem-detail p { margin-top: 16px; color: var(--text-2); font-size: 17px; line-height: 1.8; }
+.home-page .problem-detail .problem-answer { color: var(--text-1); font-weight: 600; }
 
 /* Solution */
 .home-page #solution { padding-bottom: 72px; text-align: center; }
@@ -96,7 +95,7 @@
   .home-page .agent-row + .agent-row { margin-top: 88px; }
   .home-page .art-stage { position: relative; top: auto; width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: 520px; margin-block: 0; }
   .home-page .split-card, .home-page .faq-card { grid-template-columns: minmax(0, 1fr); }
-  .home-page .problem-detail { border-top: 1px solid var(--line); border-left: 0; }
+  .home-page .split-card .h2 { border-right: 0; border-bottom: 1px solid var(--line); }
   .home-page .faq-card { min-height: 0; }
   .home-page .faq-head { min-height: 260px; }
   .home-page .demo .home-columns { grid-template-columns: minmax(0, 1fr); gap: 48px; }
@@ -110,9 +109,9 @@
   .home-page .demo-video { padding: 36px 12px; border-radius: 16px; }
   .home-page .demo-video video { border-radius: 8px; }
   .home-page .split-card .h2 { padding: 32px 24px; font-size: 25px; }
-  .home-page .problem-detail { padding: 28px 24px 8px; }
-  .home-page .problem-detail h3 { font-size: 18px; }
-  .home-page .problem-list li { padding-block: 20px; font-size: 15px; }
+  .home-page .problem-detail { padding: 32px 24px; }
+  .home-page .problem-detail h3 { font-size: 19px; }
+  .home-page .problem-detail p { font-size: 16px; }
   .home-page #solution { padding-bottom: 56px; }
   .home-page #solution .h2, .home-page:lang(ja) #solution .h2 { font-size: 29px; }
   .home-page .how-title { margin-bottom: 48px; }

@@ -681,10 +681,9 @@ const homeSteps = [
 const homeCopy = [
   ["English", home, [
     ["problem", "h2", "AI can send more emails. It can't earn trust."],
-    ["problem", "h3", "Can you build a trust-first outreach workflow with Claude and Codex?"],
-    ["problem", "li", "Lists and drafts come quickly. Deciding who to contact, why now and how is still up to you."],
-    ["problem", "li", "Checking sources, limiting how much goes out, recording replies: you have to build all of that too."],
-    ["problem", "li", "How trust is earned differs by company, so someone on your team has to keep adjusting it."],
+    ["problem", "h3", "Can't I do this with Claude or Codex?"],
+    ["problem", "p", "They can write the email. You still have to find the right person, learn what they care about and pick the right time."],
+    ["problem", "p", "Jin's agents do that work for you."],
     ["solution", "h2", "Every business earns trust in its own way."],
     ["solution", "p", "Agents tailored to your company support your lead generation. They work out who to contact, when and what to say, and draft outreach with sources. Your team meets potential customers and builds the relationship."],
     ["how", "h2", "Example agents"],
@@ -727,10 +726,9 @@ const homeCopy = [
   ]],
   ["Japanese", japanese, [
     ["problem", "h2", "AIでメールは増やせる。でも、信頼はつくれない"],
-    ["problem", "h3", "ClaudeとCodexで、信頼を築くアウトリーチの仕組みは作れるのか？"],
-    ["problem", "li", "リストや文面はすぐ作れる。でも、誰に、なぜ今、どう連絡するかは、自分たちで決めることになる"],
-    ["problem", "li", "出典の確認、送信数の管理、返信の記録。その仕組みも、自分たちで作ることになる"],
-    ["problem", "li", "信頼の築き方は会社ごとに違う。合わせて直し続ける人が、社内に必要になる"],
+    ["problem", "h3", "ClaudeやCodexでもできるのでは？"],
+    ["problem", "p", "メールは書けます。でも、届けるべき相手を探し、関心を調べ、連絡する時期を見きわめるのは、あなたの仕事のままです。"],
+    ["problem", "p", "Jinのエージェントは、そこを引き受けます。"],
     ["solution", "h2", "信頼の築き方は、ビジネスごとに違う。"],
     ["solution", "p", "それぞれの企業に最適化されたエージェントが、リード獲得をサポートします。誰に、いつ、何を伝えるべきかを調べ、出典つきで文面を用意します。見込み客と会って話し、関係を築くのは、あなたのチームです。"],
     ["how", "h2", "エージェントの例"],
@@ -800,8 +798,7 @@ for (const [language, source, entries] of homeCopy) {
     `${language} home must not restore the Trust and control section (Yu, 2026-12-22).`);
   check(!/\bid="(?:why|team)"|\b(?:compare|compare-before|compare-after|trust-list|hero-badges)\b|assets\/figures\/(?:today|with-jin|why-jin|team-learning)\.webp/.test(source) &&
     !/<(?:ul|ol|li|h3|img|picture|figure)\b/.test(homeSection(source, "solution")) &&
-    !/<(?:p|ol|img|figure)\b/.test(homeSection(source, "problem")) &&
-    count(homeSection(source, "problem"), /<li\b/g) === 3,
+    !/<(?:ul|ol|li|img|figure)\b/.test(homeSection(source, "problem")),
     `${language} home must not restore comparisons, Why Jin, Team learning, four trust promises, badges or retired images.`);
   const heroSection = source.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1] || "";
   check(!/Secure|Company-owned|Shared|Up to date|>安全<|>会社のもの<|>共有<|>いつも最新</.test(heroSection),
