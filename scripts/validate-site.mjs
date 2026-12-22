@@ -555,7 +555,7 @@ check(!home.includes("Turn the AI you already use into an assistant that actuall
 check(!/[\u2013\u2014\u2018\u2019\u201c\u201d]/u.test(home),
   "Root must not contain em dashes, en dashes or curly quotes.");
 check(!/(?:\$|\bPro\b|Cloud Sync|Baby Voice|TikTok|\bsetup\b)/i.test(home.replaceAll(approvedCompanySolution, "")
-    .replace("Jin AI starts at $2,000 per month.", "")),
+    .replace("Jin AI starts at $2,000 per month or more.", "")),
   "Root contains retired offers, products or terminology.");
 check(agent.includes('id="what-is-jin-ai"'), "Agent page must carry the generated direct answers.");
 check(!/<img(?![^>]*\bsrc=)[^>]*>/i.test(home), "Every root image must have a static src.");
@@ -1636,8 +1636,8 @@ check(count(home, /<form\b/g) === 1 && Boolean(form), "There must be exactly one
 check(!access.survey && !/waitlistSurvey|signup-survey/.test(home),
   "The demo page must not contain the post-signup survey.");
 for (const [page, price, question, yes, no] of [
-  [home, "After the free trial, Jin AI starts at $2,000 per month.", "Does that fit your budget?", "Yes, if the trial works for us", "No, not right now"],
-  [japanese, "無料トライアルのあとは、月額 2,000 ドルからです。", "ご予算に合いますか？", "はい、トライアルで成果が出れば", "いいえ、いまは予算に合いません"]
+  [home, "After the free trial, Jin AI starts at $2,000 per month or more.", "Does that fit your budget?", "Yes, if the trial works for us", "No, not right now"],
+  [japanese, "無料トライアルのあとは、月額 2,000 ドル以上かかります。", "ご予算に合いますか？", "はい、トライアルで成果が出れば", "いいえ、いまは予算に合いません"]
 ]) {
   const budget = page.match(/<fieldset class="signup-budget" id="budgetFields">([\s\S]*?)<\/fieldset>/)?.[1] || "";
   check(budget.includes(`<legend><span class="budget-price">${price}</span> <span>${question}</span></legend>`) &&

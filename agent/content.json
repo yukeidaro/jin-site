@@ -188,7 +188,7 @@
           "company"
         ],
         "budget": {
-          "price": "After the free trial, Jin AI starts at $2,000 per month.",
+          "price": "After the free trial, Jin AI starts at $2,000 per month or more.",
           "question": "Does that fit your budget?",
           "yes": "Yes, if the trial works for us",
           "no": "No, not right now"

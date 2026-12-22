@@ -452,7 +452,7 @@ recorded in `.copilot-runs/notes/j1.md`.
   Demo note (demo-booking brief, approved by Yu on 2026-10-21): **Then you'll pick a time for your demo.**
   The two steps use their existing separate consent versions and link to the Privacy Policy.
   Keep the endpoint and the legacy backend routes working for cached pages.
-- No prices anywhere on the site, including machine-readable formats, with one exception (Yu, 2026-12-22): the waitlist form says **After the free trial, Jin AI starts at $2,000 per month.** and asks whether that fits the budget. Its source is `early_access.form.waitlist.budget`.
+- No prices anywhere on the site, including machine-readable formats, with one exception (Yu, 2026-12-22): the waitlist form says **After the free trial, Jin AI starts at $2,000 per month or more.** and asks whether that fits the budget. Its source is `early_access.form.waitlist.budget`.
   Do not publish currency amounts, Pro, Team or free-version offers, Cloud Sync,
   Google Drive or Notion connections, PC and phone sync, Baby Voice
   Recorder, TikTok, market size, competitor names, pilot candidate counts,
