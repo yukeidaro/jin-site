@@ -1,6 +1,6 @@
 # Jin AI
 
-> Jin finds who to reach, what they care about and when, so your team can build trust with potential customers.
+> Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust.
 
 Status: Building. Last updated: 2026-12-15.
 Jin AI is in private beta. We are working through the waitlist.
@@ -22,13 +22,13 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 
 ## Pages
 
-- [Jin AI | AI GTM Agent for Earning Trust](https://jinai.md/): Jin finds who to reach, what they care about and when, so your team can build trust with potential customers.
+- [Jin AI | AI GTM Agent for Earning Trust](https://jinai.md/): Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust.
 - [How it works | Jin AI](https://jinai.md/how-it-works/): How Jin AI's agents research the right people and prepare each touch, while your team builds trust with potential customers.
 - [Security & data | Jin AI](https://jinai.md/security/): How Jin AI keeps each company's data separate, what waits for your approval, and what Jin does not do.
 - [Company | Jin AI](https://jinai.md/company/): Company overview and founder profile of Jin AI, Inc.
 - [Privacy Policy | Jin AI](https://jinai.md/privacy/): How Jin AI collects and uses the information you give us on jinai.md.
 - [Accessibility | Jin AI](https://jinai.md/accessibility/): Our accessibility goal for jinai.md and how to report a problem.
-- [Jin AI | 信頼を築くGTMを、AIで支える](https://jinai.md/ja/): 届けるべき相手と、その人の関心、連絡するタイミングを調べます。見込み客との信頼を築くのは、あなたのチームです。
+- [Jin AI | 信頼を築くGTMを、AIで支える](https://jinai.md/ja/): つながりたいお客様を見つけ、その人の関心と、連絡するべきタイミングを調べます。あなたのチームが見込み客との信頼を築けるよう、どのようにコンタクトするべきかをエージェントがサポートします。
 - [仕組み | Jin AI](https://jinai.md/ja/how-it-works/): Jin AI のエージェントが届けるべき相手を調べて一つひとつの連絡を準備し、見込み客との信頼づくりをチームが担う仕組みです。
 - [セキュリティ | Jin AI](https://jinai.md/ja/security/): 会社ごとにデータを分けて保管し、送るものはすべて人が承認します。Jin AI がしないことも説明します。
 - [会社情報 | Jin AI](https://jinai.md/ja/company/): 株式会社Jin AI の会社概要と代表プロフィール。
@@ -39,10 +39,10 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 
 ## Direct answers
 
-- [What is Jin AI?](https://jinai.md/agent/#what-is-jin-ai): Jin finds who to reach, what they care about and when, so your team can build trust with potential customers.
+- [What is Jin AI?](https://jinai.md/agent/#what-is-jin-ai): Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust.
 - [Is Jin AI available now?](https://jinai.md/agent/#is-jin-ai-available): Jin AI is in private beta. We are working through the waitlist.
 - [Does Jin send anything on its own?](https://jinai.md/agent/#does-jin-send-without-approval): No. Every email is approved by a person before it is sent. Sending has a daily limit, and every message has an opt-out line.
-- [What does Jin connect to?](https://jinai.md/agent/#what-does-jin-connect-to): Your work email for sending approved messages, your calendar and contacts, documents you share, and your CRM. Jin does not sign in to LinkedIn or post on social networks.
+- [What does Jin connect to?](https://jinai.md/agent/#what-does-jin-connect-to): Your work email for sending approved messages, your calendar and contacts, documents you share, and your CRM.
 - [Where do leads come from?](https://jinai.md/agent/#where-do-leads-come-from): Public company pages, job posts, news, event speaker lists and people you already know. Every lead keeps the source for each fact.
 - [Where does the data live?](https://jinai.md/agent/#where-does-the-data-live): Jin AI keeps each company's data separate. What Jin reads is used only to do that company's work and is never used to train AI models.
 
@@ -52,9 +52,9 @@ AI can send more emails. It can't earn trust.
 
 ## Solution (Building)
 
-Agents do the groundwork. People build trust with potential customers.
+Every business earns trust in its own way.
 
-Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. Your team meets potential customers and builds the relationship.
+Agents tailored to your company support your lead generation. They work out who to contact, when and what to say, and draft outreach with sources. Your team meets potential customers and builds the relationship.
 
 ## From the right person to a real conversation. (Building)
 

@@ -18,6 +18,7 @@ const validationMessages = {
   invalid_industry: "Please select an industry from the list.",
   invalid_company_size: "Please select a company size from the list.",
   invalid_country: "Please select a country from the list.",
+  invalid_budget: "Please choose one of the two answers.",
   invalid_consent: "Please refresh the page before requesting a demo.",
   invalid_input: "Your request was not accepted. Please try again or email hello@jinai.md.",
   invalid_source: "Please request a demo from jinai.md or email hello@jinai.md.",
@@ -50,6 +51,7 @@ const japaneseMessages = {
   "Please select an industry from the list.": "\u4e00\u89a7\u304b\u3089\u696d\u7a2e\u3092\u9078\u3093\u3067\u304f\u3060\u3055\u3044\u3002",
   "Please select a company size from the list.": "\u4e00\u89a7\u304b\u3089\u5f93\u696d\u54e1\u6570\u3092\u9078\u3093\u3067\u304f\u3060\u3055\u3044\u3002",
   "Please select a country from the list.": "\u4e00\u89a7\u304b\u3089\u56fd\u3092\u9078\u3093\u3067\u304f\u3060\u3055\u3044\u3002",
+  "Please choose one of the two answers.": "\u3069\u3061\u3089\u304b\u3092\u9078\u3093\u3067\u304f\u3060\u3055\u3044\u3002",
   "Please refresh the page before requesting a demo.": "\u30da\u30fc\u30b8\u3092\u518d\u8aad\u307f\u8fbc\u307f\u3057\u3066\u304b\u3089\u3001\u30c7\u30e2\u3092\u304a\u7533\u3057\u8fbc\u307f\u304f\u3060\u3055\u3044\u3002",
   "Your request was not accepted. Please try again or email hello@jinai.md.": "\u304a\u7533\u3057\u8fbc\u307f\u3092\u53d7\u3051\u4ed8\u3051\u3089\u308c\u307e\u305b\u3093\u3067\u3057\u305f\u3002\u3082\u3046\u4e00\u5ea6\u304a\u8a66\u3057\u3044\u305f\u3060\u304f\u304b\u3001hello@jinai.md \u307e\u3067\u3054\u9023\u7d61\u304f\u3060\u3055\u3044\u3002",
   "Please request a demo from jinai.md or email hello@jinai.md.": "jinai.md \u304b\u3089\u304a\u7533\u3057\u8fbc\u307f\u3044\u305f\u3060\u304f\u304b\u3001hello@jinai.md \u307e\u3067\u3054\u9023\u7d61\u304f\u3060\u3055\u3044\u3002",
@@ -100,7 +102,8 @@ const fieldLimits = {
 const fieldCodes = {
   email: "invalid_email", firstName: "invalid_first_name", lastName: "invalid_last_name",
   jobTitle: "invalid_job_title", phone: "invalid_phone", company: "invalid_company",
-  industry: "invalid_industry", companySize: "invalid_company_size", country: "invalid_country"
+  industry: "invalid_industry", companySize: "invalid_company_size", country: "invalid_country",
+  budgetFit: "invalid_budget"
 };
 
 export function validateDemoFields(payload, choices, language = "en") {
@@ -287,6 +290,14 @@ export function initializeWaitlist(document, dependencies = {}) {
     control.setAttribute("aria-required", "true");
     return [name, { control, error }];
   }));
+  // Pages cached before the budget question have no such field and still submit.
+  const budget = waitlistFlow ? document.getElementById("budgetFields") : null;
+  const budgetError = document.getElementById("demo-budgetFit-error");
+  if (budget) {
+    const control = form.querySelector('[name="budgetFit"]');
+    if (!control || !budgetError) throw new Error("The waitlist form is missing its budget answers or error.");
+    fields.budgetFit = { control, error: budgetError };
+  }
   const choices = Object.fromEntries(["industry", "companySize", "country"].map((name) =>
     [name, [...fields[name].control.options].map((option) => option.value).filter(Boolean)]));
   const endpoint = form.dataset.endpoint;
@@ -315,6 +326,7 @@ export function initializeWaitlist(document, dependencies = {}) {
     }
     extra.disabled = false;
     extra.hidden = false;
+    if (budget) budget.disabled = budget.hidden = true;
     waitlistNote.hidden = true;
     demoNote.hidden = false;
     done.hidden = true;
@@ -334,6 +346,7 @@ export function initializeWaitlist(document, dependencies = {}) {
     step = "waitlist";
     extra.disabled = true;
     extra.hidden = true;
+    if (budget) budget.disabled = budget.hidden = false;
     waitlistNote.hidden = false;
     demoNote.hidden = true;
     done.hidden = true;
@@ -400,17 +413,22 @@ export function initializeWaitlist(document, dependencies = {}) {
     event.preventDefault();
     if (pending) return;
     const values = new FormData(form);
-    const activeNames = step === "waitlist" ? WAITLIST_FIELDS : Object.keys(fields);
+    const activeNames = step === "waitlist" ? WAITLIST_FIELDS : fieldNames;
     const payload = {
       type: step,
       lang: language.startsWith("ja") ? "ja" : "en",
       ...Object.fromEntries(activeNames.map((name) => [name, String(values.get(name) || "")])),
+      ...(budget && step === "waitlist" ? { budgetFit: String(values.get("budgetFit") || "") } : {}),
       website: String(values.get("website") || ""),
       source: "https://jinai.md",
       consentVersion: step === "waitlist" ? WAITLIST_CONSENT_VERSION : CONSENT_VERSION
     };
-    const invalid = showFieldErrors(step === "waitlist" ?
-      validateWaitlistFields(payload, language) : validateDemoFields(payload, choices, language));
+    const errors = step === "waitlist" ?
+      validateWaitlistFields(payload, language) : validateDemoFields(payload, choices, language);
+    if ("budgetFit" in payload && !["yes", "no"].includes(payload.budgetFit)) {
+      errors.budgetFit = message(validationMessages.invalid_budget);
+    }
+    const invalid = showFieldErrors(errors);
     if (invalid) {
       done.hidden = true;
       status.textContent = message("Please check the marked fields.");

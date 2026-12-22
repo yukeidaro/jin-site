@@ -38,6 +38,7 @@ const files = [
   "base.css",
   "theme-en.css",
   "theme-ja.css",
+  "theme-light.css",
   "site-page.css",
   "scroll-motion.js",
   "ja/index.html",
@@ -111,13 +112,8 @@ const files = [
   "assets/demo/video/jin-gtm-demo.webm",
   "assets/demo/video/jin-gtm-demo.mp4",
   "assets/demo/video/jin-gtm-demo-poster.webp",
-  "assets/figures/problem-tools.webp",
-  "assets/figures/problem-busy.webp",
-  "assets/figures/problem-how.webp",
-  "assets/figures/how-connect.webp",
-  "assets/figures/how-spot.webp",
-  "assets/figures/how-prepare.webp",
-  "assets/figures/how-share.webp",
+  "assets/art/dawn.webp",
+  "assets/art/dusk.webp",
   "shots/og-b2b.png"
 ];
 

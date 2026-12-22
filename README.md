@@ -2,7 +2,7 @@
 
 Public product site for **Jin AI** at <https://jinai.md/>.
 
-## Current home positioning (2026-12-16)
+## Current home positioning (copy 2026-12-16, light redesign 2026-12-22)
 
 Jin AI is an AI GTM agent for B2B marketing teams ("Devin for Marketers").
 It helps people earn trust and does not replace the human part of outreach:
@@ -11,7 +11,7 @@ Headline **AI GTM Agent for Earning Trust** / **信頼を築くGTMを、AIで支
 Jin finds who to reach, what they care about and when, and drafts outreach
 for a person to approve. The home order is hero, the product demo video
 (`assets/demo/video/jin-gtm-demo.*`), Problem, Solution, How it works (four
-steps), Trust and control, and the waitlist.
+example agent rows with clips), Questions (`#faq`) and the waitlist.
 The exact bilingual copy is pinned in `scripts/validate-site.mjs` and the
 facts live in `agent/content.json`.
 
@@ -23,29 +23,29 @@ browser's normal muted autoplay applies. Native controls let visitors pause.
 Recording sources and PNG posters are not deployed. No external requests or
 dependencies are added.
 
-Home-only `site-page.css` uses 260px illustration boxes, reduced to 180px at
-760px and below, with `object-fit: contain`. The three Problem figures each
-have one exact bilingual caption below the image, with shared typography.
-Image/caption pairs reveal together, share equal tracks on desktop and stack
-at 760px and below. The Japanese heading is **AIを導入しても残る手作業**. The individual
-How it works drawings are capped at 520px wide (360px on phones).
-The original four Yu PNGs are only format-converted to lossless WebP, not redrawn.
-All four exact HTML steps remain visible. On sufficiently tall desktops,
-How it works sticks while scrolling advances the highlighted step and drawing.
-Phones, short windows, reduced motion and no JavaScript keep all four drawings
-and steps in normal flow. One-time section reveals move 20px over 650ms;
-only opacity and transform transition. The header switches to a centered capsule
-after 48px of scroll, including without transition under reduced motion.
-Trust and control retains the `#data` / `#privacy` anchors without an illustration.
-`control.webp` remains in the repository but is not used on the home pages or deployed.
+The Jin AI pages are light: white background, near-black text and buttons,
+hairline cards and painted backdrops. `theme-light.css` overrides the shared
+dark theme and loads on the home, How it works, Security, Company, Privacy and
+Accessibility pages in both languages. Jin Phone pages do not load it and stay
+dark. `site-page.css` holds the home-only layout.
+
+The backdrops `assets/art/dawn.webp` and `dusk.webp` are original images made by
+`python3 assets/art/src/paint.py <dawn|dusk> out.png` (Pillow), then converted
+to WebP. The script is not deployed.
+
+`scroll-motion.js` handles one-time section reveals (20px over 650ms) and the demo
+video. The agent clips use `workflow.js`. Agent
+stages stay in view with CSS `position: sticky` above 960px, and sit in normal
+flow on smaller windows and under reduced motion. The questions open without
+JavaScript. The drawings in `assets/figures/` remain in the repository but
+are no longer deployed.
 
 Motion verification, screenshots and measurements are in
 `.copilot-runs/site-motion/`; decisions and commands are recorded in
 `.copilot-runs/notes/site-motion-r1.md`.
 
 Jin reads connected email, calendar, chat and files, including bodies and
-attachments (Yu, 2026-10-26). Trust and control retains only the approved
-access/review paragraph and "It is never used to train AI models."
+attachments (Yu, 2026-10-26).
 The former four trust promises are removed, not approved by this rewrite.
 Today/With Jin, Why Jin, Team learning and hero badges are removed.
 Their four images (`today.webp`, `with-jin.webp`, `why-jin.webp`,
@@ -408,7 +408,7 @@ recorded in `.copilot-runs/notes/j1.md`.
 - Headline: **AI GTM Agent for Earning Trust**
 - Japanese home headline: **信頼を築くGTMを、AIで支える**
   Its page and social titles use `Jin AI | 信頼を築くGTMを、AIで支える`.
-  Hero line: **届けるべき相手と、その人の関心、連絡するタイミングを調べます。見込み客との信頼を築くのは、あなたのチームです。**
+  Hero line: **つながりたいお客様を見つけ、その人の関心と、連絡するべきタイミングを調べます。あなたのチームが見込み客との信頼を築けるよう、どのようにコンタクトするべきかをエージェントがサポートします。**
 - English headings and heading-like titles have no final period, including each
   line separated by a `br`, except Yu's exact 2026-10-27 home sentence headings
   and their generated Agent equivalents. Preserve every approved final period.
@@ -419,9 +419,9 @@ recorded in `.copilot-runs/notes/j1.md`.
 - Use **agent harness**, **AI harness** or **harnesses** for this concept.
   An AI harness is the instructions, skills, memory and connected tools around
   an AI agent that make it work for a role.
-- The home page contains only the hero, inbox demo, problem, solution,
-  how it works, trust and control, and the waitlist. Do not show pricing or founders on the home page.
-  Founders and direct answers belong in the Agent reference.
+- The home page contains only the hero, demo video, problem, solution,
+  how it works, questions and the waitlist.
+  Do not show pricing or founders on the home page. Founders belong in the Agent reference.
 - Problem: **AI is there. Using it is still their job.** / **AIを導入しても残る手作業**.
   Only the three approved image/caption pairs, in tools, busy, how order;
   their six exact English/Japanese captions are pinned in `scripts/validate-site.mjs`.
@@ -452,7 +452,7 @@ recorded in `.copilot-runs/notes/j1.md`.
   Demo note (demo-booking brief, approved by Yu on 2026-10-21): **Then you'll pick a time for your demo.**
   The two steps use their existing separate consent versions and link to the Privacy Policy.
   Keep the endpoint and the legacy backend routes working for cached pages.
-- No prices anywhere on the site, including machine-readable formats.
+- No prices anywhere on the site, including machine-readable formats, with one exception (Yu, 2026-12-22): the waitlist form says **After the free trial, Jin AI starts at $2,000 per month or more.** and asks whether that fits the budget. Its source is `early_access.form.waitlist.budget`.
   Do not publish currency amounts, Pro, Team or free-version offers, Cloud Sync,
   Google Drive or Notion connections, PC and phone sync, Baby Voice
   Recorder, TikTok, market size, competitor names, pilot candidate counts,
@@ -470,7 +470,8 @@ recorded in `.copilot-runs/notes/j1.md`.
 - Avoid supercharge, unlock, seamless, effortless, revolutionize, game-changer,
   empower, leverage, cutting-edge and next-level. Do not repeat "No more X"
   headlines or claim nobody else does this.
-- Keep the dark `#08090A` background, Inter headings, body and labels,
+- Superseded for the Jin AI pages by the light theme (2026-12-22, see the top of
+  this file); still applies to Jin Phone: keep the dark `#08090A` background, Inter headings, body and labels,
   JetBrains Mono code, existing radii and spacing. The only accent color is `#a84a1c`.
   No gradients, glows, new blurs or shadows, emoji, rows of identical icon
   cards, numbered circles, positioning grids or letter-spaced all-caps labels.
@@ -609,7 +610,7 @@ as" identity. There is no fallback to a personal Gmail From address.
    tab with its own header row, plus `Waitlist` and `Survey` if missing.
    Existing columns and response history are never moved, cleared or deleted.
    Missing headers are appended at the end of existing tabs. For an old
-   `Waitlist` tab, these are `First name`, `Last name`, `Company` and `Language`,
+   `Waitlist` tab, these are `First name`, `Last name`, `Company`, `Language` and `Budget fit`,
    after the original fifteen columns. Existing rows remain unchanged, with
    those new cells blank. All mailer reads and writes use header names;
    unmanaged columns and their formulas are preserved.
@@ -635,7 +636,7 @@ and redeploy the existing
 web app with Deploy > Manage deployments > Edit > New version > Deploy.**
 Keep the current deployment and `/exec` URL; do not create a replacement endpoint.
 Run `inspectWaitlistSender` and ensure `installWaitlistRetry` has been run.
-After redeploy, look for version `2026-10-22.1` at the `/exec` endpoint. Do this before
+After redeploy, look for version `2026-12-22.1` at the `/exec` endpoint. Do this before
 publishing the R13b waitlist form. The existing frontend, endpoint, consent
 versions, manifest/scopes and retry trigger are unchanged by R13a; R13b selects
 the appropriate existing consent for each form step. Publish the site
@@ -643,6 +644,12 @@ artifact containing `brand/jin-mark-email.png` before sending branded emails,
 so the remote logo is available. Setup does not queue or email historical rows;
 the existing retry trigger still processes only eligible pending records.
 Source changes alone do not deploy anything or send any real request.
+
+The waitlist budget answer (`budgetFit`: `yes` or `no`, required on the page)
+is saved in `Budget fit` only after the mailer is copied, `setupWaitlist` is run
+and the web app is redeployed as above. An older deployment accepts the signup
+but drops the answer, so redeploy before publishing the page. Both answers join
+the waitlist. Pages cached before this question send no answer and still work.
 
 ### Daily report
 
