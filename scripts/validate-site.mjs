@@ -554,7 +554,8 @@ check(!home.includes("Turn the AI you already use into an assistant that actuall
   "Root must not publish the old headline, product image, privacy tabs or retired sections.");
 check(!/[\u2013\u2014\u2018\u2019\u201c\u201d]/u.test(home),
   "Root must not contain em dashes, en dashes or curly quotes.");
-check(!/(?:\$|\bPro\b|Cloud Sync|Baby Voice|TikTok|\bsetup\b)/i.test(home.replaceAll(approvedCompanySolution, "")),
+check(!/(?:\$|\bPro\b|Cloud Sync|Baby Voice|TikTok|\bsetup\b)/i.test(home.replaceAll(approvedCompanySolution, "")
+    .replace("Jin AI starts at $2,000 per month.", "")),
   "Root contains retired offers, products or terminology.");
 check(agent.includes('id="what-is-jin-ai"'), "Agent page must carry the generated direct answers.");
 check(!/<img(?![^>]*\bsrc=)[^>]*>/i.test(home), "Every root image must have a static src.");
@@ -899,15 +900,15 @@ for (const [ja, page] of [[false, company], [true, japaneseCompany]]) {
     "Company must show one H1 directly followed by the company overview table, without a repeated label.");
 }
 for (const [page, date, sections] of [
-  [privacy, "Last updated: October 21, 2026", [
-    ["What we collect", "When you join the waitlist, we collect your first and last name, work email, job title and company. If you also request a demo, we collect your phone number, industry, company size and country. We use your phone number only to arrange your demo. We also record when each request was made and whether its confirmation email was sent."],
+  [privacy, "Last updated: December 22, 2026", [
+    ["What we collect", "When you join the waitlist, we collect your first and last name, work email, job title, company and whether our price fits your budget. If you also request a demo, we collect your phone number, industry, company size and country. We use your phone number only to arrange your demo. We also record when each request was made and whether its confirmation email was sent."],
     ["How we use it", "We use waitlist details to send confirmation and access updates. If you request a demo, we use your details to reply, arrange a time and follow up about that request. We do not sell your information, share it for advertising or use it to train AI models."],
     ["Who processes it for us", "We use Google (Google Apps Script, Google Sheets and Gmail) to store waitlist signups and demo requests and send confirmations, GitHub to host the site, and Cloudflare to count visits. We use Cal.com for demo booking. Opening the booking link sends Cal.com your prefilled name and email; when you book, it also receives your chosen time. These providers may process information outside your country."],
     ["Cookies and Do Not Track", "jinai.md does not use cookies. The separate booking page on cal.com may use cookies. We do not track you across other websites, so we do not respond differently to Do Not Track signals."],
     ["How long we keep it", "We keep waitlist details while we send access updates, and demo request details for as long as needed to reply and follow up. You can ask us to delete them sooner."]
   ]],
-  [japanesePrivacy, "最終更新日: 2026 年 10 月 21 日", [
-    ["お預かりする情報", "ウェイトリストに登録するとき、姓名、会社のメールアドレス、役職、会社名をお預かりします。デモもお申し込みいただく場合は、電話番号、業種、従業員数、国もお預かりします。電話番号は、デモの日程調整のためだけに使います。あわせて、それぞれのお申し込みの日時と、確認メールを送れたかどうかを記録します。"],
+  [japanesePrivacy, "最終更新日: 2026 年 12 月 22 日", [
+    ["お預かりする情報", "ウェイトリストに登録するとき、姓名、会社のメールアドレス、役職、会社名と、料金がご予算に合うかどうかの回答をお預かりします。デモもお申し込みいただく場合は、電話番号、業種、従業員数、国もお預かりします。電話番号は、デモの日程調整のためだけに使います。あわせて、それぞれのお申し込みの日時と、確認メールを送れたかどうかを記録します。"],
     ["利用目的", "ウェイトリストの情報は、登録確認とご案内のために使います。デモをお申し込みいただいた場合は、返信、日程調整、そのお申し込みについてのご連絡に使います。情報を販売したり、広告のために提供したり、AI モデルの学習に使ったりすることはありません。"],
     ["取り扱いを委託している事業者", "ウェイトリスト登録とデモのお申し込みの保存、確認メールの送信には Google（Google Apps Script、Google スプレッドシート、Gmail）を、サイトの公開には GitHub を、閲覧数の集計には Cloudflare を使っています。デモの予約には Cal.com を使っています。予約リンクを開くと、入力済みの姓名とメールアドレスが Cal.com に送られ、予約すると、選んだ日時も送られます。これらの事業者は、お客様のお住まいの国の外で情報を取り扱うことがあります。"],
     ["Cookie と Do Not Track", "jinai.md は Cookie を使っていません。別のサイトである cal.com の予約ページでは、Cookie が使われることがあります。ほかのサイトをまたいでお客様を追跡しないため、Do Not Track の信号によって動きを変えることはありません。"],
@@ -1584,7 +1585,7 @@ const fieldSpecs = [
   ["country", "Country", "select", "country-name"]
 ];
 check(controls.map(([tag]) => tag.match(/\bname="([^"]+)"/)?.[1]).join() ===
-  "firstName,lastName,email,jobTitle,company,phone,industry,companySize,country,website",
+  "firstName,lastName,email,jobTitle,company,budgetFit,budgetFit,phone,industry,companySize,country,website",
   "The demo controls and native tab order must match the approved visual field order.");
 for (const [name, label, type, autocomplete, maxLength] of fieldSpecs) {
   const control = controls.find(([tag]) => tag.includes(`name="${name}"`))?.[0] || "";
@@ -1624,7 +1625,7 @@ check(countries.length === 249 && new Set(countries).size === 249 &&
   countries[0] === "United States" && countries[1] === "Japan" &&
   JSON.stringify(countries.slice(2)) === JSON.stringify([...countries.slice(2)].sort()),
   "Country options must cover countries and territories, with the two priority choices then English alphabetical order.");
-check(controls.length === 10 &&
+check(controls.length === 12 &&
   form.includes('<label for="wl-website">Leave this field empty</label>') &&
   /<input\b[^>]*\bname="website"[^>]*\btabindex="-1"/.test(form),
   "Keep the labeled honeypot outside the tab order.");
@@ -1636,8 +1637,18 @@ check(home.includes('src="waitlist.mjs"'), "The demo client must be loaded.");
 check(!home.includes("waitlistSink") && !home.includes("formResponse"), "Google Forms and iframe-load confirmations must not be used.");
 check(!home.includes("A welcome email is on its way"), "The page must not promise email before the server confirms a send.");
 check(count(home, /<form\b/g) === 1 && Boolean(form), "There must be exactly one demo form.");
-check(!access.survey && !/waitlistSurvey|signup-survey|type="radio"/.test(home),
+check(!access.survey && !/waitlistSurvey|signup-survey/.test(home),
   "The demo page must not contain the post-signup survey.");
+for (const [page, price, question, yes, no] of [
+  [home, "After the free trial, Jin AI starts at $2,000 per month.", "Does that fit your budget?", "Yes, if the trial works for us", "No, not right now"],
+  [japanese, "無料トライアルのあとは、月額 2,000 ドルからです。", "ご予算に合いますか？", "はい、トライアルで成果が出れば", "いいえ、いまは予算に合いません"]
+]) {
+  const budget = page.match(/<fieldset class="signup-budget" id="budgetFields">([\s\S]*?)<\/fieldset>/)?.[1] || "";
+  check(budget.includes(`<legend><span class="budget-price">${price}</span> <span>${question}</span></legend>`) &&
+    count(page, /type="radio"/g) === 2 && [["yes", yes], ["no", no]].every(([value, label]) =>
+    budget.includes(`name="budgetFit" type="radio" value="${value}" aria-describedby="demo-budgetFit-error" required> <span>${label}</span>`)),
+  "Both waitlist forms must show the price, budget question and two unselected answers.");
+}
 check(form.includes('data-flow="waitlist"') &&
   form.includes('type="submit" disabled>Join the waitlist</button>'),
   "The waitlist button must remain disabled until the client is ready.");
@@ -1848,7 +1859,7 @@ const japaneseLabels = {
 };
 check(count(japanese, /<form\b/g) === 1 && japaneseControls.map((control) =>
   control.match(/\bname="([^"]+)"/)?.[1]).join() ===
-  "lastName,firstName,email,jobTitle,company,phone,industry,companySize,country,website",
+  "lastName,firstName,email,jobTitle,company,budgetFit,budgetFit,phone,industry,companySize,country,website",
 "Japanese form must retain all fields with surname before given name in native tab order.");
 for (const [name, label] of Object.entries(japaneseLabels)) {
   const control = japaneseControls.find((tag) => tag.includes(`name="${name}"`));
@@ -1882,7 +1893,7 @@ check(japaneseForm.includes(`data-endpoint="${access.form.endpoint || ""}"`) &&
   japaneseForm.match(/<form\b[^>]*>/)?.[0] === form.match(/<form\b[^>]*>/)?.[0] &&
   japaneseForm.includes('type="submit" disabled>ウェイトリストに登録</button>') &&
   japaneseForm.includes('いただいた情報は、ウェイトリストのご案内と、ご希望の場合はデモの日程調整に使います。詳しくは<a href="privacy/">プライバシーポリシー</a>をご覧ください。') &&
-  japanese.includes('src="/waitlist.mjs"') && !/waitlistSurvey|signup-survey|type="radio"/.test(japanese),
+  japanese.includes('src="/waitlist.mjs"') && !/waitlistSurvey|signup-survey/.test(japanese),
 "Japanese form must retain the endpoint, submission attributes, consent flow, translated notices and shared client, without a survey.");
 const formStructure = source => [...source.replace(/<select\b[^>]*>[\s\S]*?<\/select>/g,
   match => match.replace(/<option\b[^>]*>[\s\S]*?<\/option>/g, ""))

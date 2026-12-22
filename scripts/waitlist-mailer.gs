@@ -3,7 +3,7 @@
  * Deploy with scripts/appsscript.json, execute as the deploying account, and
  * allow Anyone. Run setupWaitlist first; see README.md for the remaining steps.
  */
-var WAITLIST_VERSION = '2026-10-22.1';
+var WAITLIST_VERSION = '2026-12-22.1';
 var WAITLIST_FROM = 'hello@jinai.md';
 var WAITLIST_CONSENT = 'waitlist-product-updates-v1';
 var WAITLIST_SHEET = 'Waitlist';
@@ -26,7 +26,8 @@ var WAITLIST_COLUMNS = [
   ['firstName', 'First name'],
   ['lastName', 'Last name'],
   ['company', 'Company'],
-  ['lang', 'Language']
+  ['lang', 'Language'],
+  ['budgetFit', 'Budget fit']
 ];
 var DEMO_SHEET = 'Demo requests';
 var DEMO_CONSENT = 'demo-request-v1';
@@ -194,6 +195,11 @@ function validateSignup_(input) {
     cleaned.name = cleaned.firstName + ' ' + cleaned.lastName;
   }
   cleaned.lang = signupLanguage_(input.lang);
+  // Pages cached before the budget question send no answer.
+  if (input.budgetFit !== undefined && input.budgetFit !== 'yes' && input.budgetFit !== 'no') {
+    throw waitlistError_('invalid_budget');
+  }
+  cleaned.budgetFit = input.budgetFit || '';
   if (input.website !== '' && input.website !== undefined) throw waitlistError_('invalid_input');
   if (!validSource_(input.source)) throw waitlistError_('invalid_source');
   if (input.consentVersion !== WAITLIST_CONSENT) throw waitlistError_('invalid_consent');

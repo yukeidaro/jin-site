@@ -192,7 +192,7 @@ function decodedMime(encoded, type) {
 }
 
 test("the release version and consent versions are exact and the mailer contains no community invite", () => {
-  assert.equal(backend.WAITLIST_VERSION, "2026-10-22.1");
+  assert.equal(backend.WAITLIST_VERSION, "2026-12-22.1");
   assert.equal(backend.WAITLIST_CONSENT, "waitlist-product-updates-v1");
   assert.equal(backend.DEMO_CONSENT, "demo-request-v1");
   assert.doesNotMatch(source, /discord/i);
@@ -592,7 +592,7 @@ test("CR/LF injection in either name or company is rejected by both routes and m
   assert.throws(() => backend.welcomeMime_(input({ requestId: `${requestId}\r\nBcc:x` })), /invalid_request_id/);
 });
 
-test("setup appends the four new headers to an old sheet without moving, clearing or emailing any old row", () => {
+test("setup appends the five new headers to an old sheet without moving, clearing or emailing any old row", () => {
   const oldHeaders = ["Created at", "Name", "Email", "Role", "Request ID", "Source", "Consent version",
     "Registration status", "Welcome email status", "Welcome attempts", "Last attempt at",
     "Next attempt at", "Sent at", "Gmail message ID", "Last error code"];
@@ -627,9 +627,9 @@ test("setup appends the four new headers to an old sheet without moving, clearin
   backend.setupWaitlist();
   backend.setupWaitlist();
   assert.equal(releases, 2);
-  assert.deepEqual(waitlist.rows[0], [...oldHeaders, "First name", "Last name", "Company", "Language"]);
+  assert.deepEqual(waitlist.rows[0], [...oldHeaders, "First name", "Last name", "Company", "Language", "Budget fit"]);
   assert.deepEqual(waitlist.rows.slice(1), oldData);
-  assert.equal(waitlist.sheet.getMaxColumns(), 19);
+  assert.equal(waitlist.sheet.getMaxColumns(), 20);
   const store = backend.sheetStore_();
   const original = store.find("requestId", requestId);
   assert.equal(original.name, "Example Tester");
@@ -641,7 +641,7 @@ test("setup appends the four new headers to an old sheet without moving, clearin
   const email = decodedMime(backend.welcomeMime_(original), "waitlist");
   assert.equal(email.subject, "Example, you're on the Jin AI waitlist");
   const record = store.append({
-    ...backend.validateSignup_(waitlistInput({ email: "new@example.com" })),
+    ...backend.validateSignup_(waitlistInput({ email: "new@example.com", budgetFit: "yes" })),
     welcome: "pending", registration: "saved"
   });
   record.welcome = "sent";
@@ -650,7 +650,7 @@ test("setup appends the four new headers to an old sheet without moving, clearin
   assert.deepEqual(waitlist.rows.slice(1, 6), oldData);
   assert.equal(waitlist.rows[6][1], "Maya Tanaka");
   assert.equal(waitlist.rows[6][3], "Head of IT");
-  assert.deepEqual(waitlist.rows[6].slice(15), ["Maya", "Tanaka", "Contoso", "en"]);
+  assert.deepEqual(waitlist.rows[6].slice(15), ["Maya", "Tanaka", "Contoso", "en", "yes"]);
   assert.equal(store.find("email", "new@example.com").messageId, "new-message");
 });
 
@@ -1891,7 +1891,7 @@ test("production demo routing uses only Demo requests and the demo MIME", () => 
     assert.equal(locks, 4);
     assert.equal(releases, 4);
     assert.equal(messages[1], Buffer.from(backend.demoMime_(japanesePayload), "base64url").toString("utf8"));
-    assert.equal(backend.WAITLIST_VERSION, "2026-10-22.1");
+    assert.equal(backend.WAITLIST_VERSION, "2026-12-22.1");
   } finally {
     for (const key of ["PropertiesService", "LockService", "SpreadsheetApp", "Gmail", "ContentService"]) {
       delete backend[key];
@@ -1929,9 +1929,15 @@ async function clientFixture(t, fetchImpl, configured = true, language, flow = "
     return node;
   }
   document.body = element("body");
+  let budget;
   for (const match of formHtml.matchAll(/<(input|select)\b([^>]*)>/g)) {
     const attributes = Object.fromEntries([...match[2].matchAll(/([\w-]+)="([^"]*)"/g)]
       .map((attribute) => [attribute[1], attribute[2]]));
+    if (attributes.type === "radio") {
+      budget ||= element(attributes.id, { ...attributes, value: "" });
+      element(attributes["aria-describedby"], { hidden: true });
+      continue;
+    }
     const control = element(attributes.id, attributes);
     if (match[1] === "select") {
       const options = formHtml.match(new RegExp(`<select\\b[^>]*id="${attributes.id}"[^>]*>([\\s\\S]*?)<\\/select>`))[1];
@@ -1950,7 +1956,7 @@ async function clientFixture(t, fetchImpl, configured = true, language, flow = "
   const form = element("waitlistForm", {
     dataset: { endpoint: configured ? endpoint : "", flow },
     querySelector: (selector) => selector === 'button[type="submit"]' ? button :
-      controls.get(selector.match(/name="([^"]+)"/)?.[1]),
+      selector === '[name="budgetFit"]' ? budget : controls.get(selector.match(/name="([^"]+)"/)?.[1]),
     addEventListener: (name, listener) => listeners.set(name, listener)
   });
   for (const id of ["waitlistStatus", "waitlistDone", "waitlistHeading",
@@ -1959,6 +1965,7 @@ async function clientFixture(t, fetchImpl, configured = true, language, flow = "
     element(id, { hidden: id === "waitlistStatus" || id === "waitlistDone" });
   }
   element("demoFields", { hidden: flow === "waitlist", disabled: flow === "waitlist" });
+  element("budgetFields");
   element("demoOffer", { hidden: true });
   const booking = html.match(/<div id="demoBooking" hidden>([\s\S]*?)<\/div>/);
   assert.ok(booking);
@@ -1976,17 +1983,19 @@ async function clientFixture(t, fetchImpl, configured = true, language, flow = "
     element(id, { hidden: Boolean(note[1]), textContent: note[2] });
   }
   t.mock.method(globalThis, "FormData", function MockFormData() {
-    this.get = (name) => elements.get("demoFields").disabled &&
+    this.get = (name) => name === "budgetFit" ?
+      (elements.get("budgetFields").disabled ? null : budget.value || null) : elements.get("demoFields").disabled &&
       ["phone", "industry", "companySize", "country"].includes(name) ? null : controls.get(name)?.value ?? null;
   });
   t.mock.method(console, "error", (...args) => errorLogs.push(args));
   for (const id of missingElements) elements.delete(id);
   initializeWaitlist(document, { fetchImpl });
   return {
-    document, form, button, controls, elements, errorLogs,
+    document, form, button, controls, budget, elements, errorLogs,
     fill(overrides = {}) {
       const payload = demoInput(overrides);
       for (const [name, control] of controls) control.value = payload[name] || "";
+      budget.value = overrides.budgetFit ?? "yes";
     },
     submit: () => listeners.get("submit")({ preventDefault() {} }),
     openDemo: () => listeners.get("openDemo:click")(),
@@ -2610,6 +2619,60 @@ test("an unconfigured demo client disables submission and gives a contact fallba
   assert.match(f.elements.get("waitlistStatus").textContent, /unavailable.*hello@jinai.md/);
 });
 
+test("the budget answer is optional for cached pages, saved when sent and otherwise rejected", () => {
+  for (const [sent, saved] of [[undefined, ""], ["yes", "yes"], ["no", "no"]]) {
+    const f = fixture();
+    assert.equal(backend.registerWaitlist_(waitlistInput({ budgetFit: sent }), f.deps).registration, "saved");
+    assert.equal(f.records[0].budgetFit, saved);
+  }
+  for (const value of ["", "maybe", null, true, 2000, "=1+1"]) {
+    const f = fixture();
+    const result = backend.registerWaitlist_(waitlistInput({ budgetFit: value }), f.deps);
+    assert.equal(result.code, "invalid_budget");
+    assert.equal(f.records.length, 0);
+    assert.equal(f.sends(), 0);
+  }
+});
+
+for (const language of ["en", "ja"]) {
+  test(`the waitlist needs a budget answer, and either answer joins in ${language}`, async (t) => {
+    const requests = [];
+    const f = await clientFixture(t, async (url, options) => {
+      const payload = JSON.parse(options.body);
+      requests.push(payload);
+      return { ok: true, json: async () => ({ ...response(), requestId: payload.requestId }) };
+    }, true, language, "waitlist");
+    f.fill({ budgetFit: "" });
+    await f.submit();
+    assert.equal(requests.length, 0);
+    assert.equal(f.document.activeElement, f.budget);
+    const error = f.elements.get("demo-budgetFit-error");
+    assert.equal(error.hidden, false);
+    assert.equal(error.textContent, language === "ja" ?
+      "どちらかを選んでください。" : "Please choose one of the two answers.");
+    f.budget.value = "no";
+    await f.submit();
+    assert.equal(requests[0].budgetFit, "no");
+    assert.equal(error.hidden, true);
+    assert.equal(f.form.hidden, true);
+    f.openDemo();
+    assert.equal(f.elements.get("budgetFields").hidden, true);
+  });
+
+  test(`a page cached before the budget question still joins in ${language}`, async (t) => {
+    const requests = [];
+    const f = await clientFixture(t, async (url, options) => {
+      const payload = JSON.parse(options.body);
+      requests.push(payload);
+      return { ok: true, json: async () => ({ ...response(), requestId: payload.requestId }) };
+    }, true, language, "waitlist", "", ["budgetFields", "demo-budgetFit-error"]);
+    f.fill();
+    await f.submit();
+    assert.ok(!("budgetFit" in requests[0]));
+    assert.equal(f.form.hidden, true);
+  });
+}
+
 test("waitlist client validation requires only the five common fields", () => {
   assert.deepEqual(validateWaitlistFields(waitlistInput()), {});
   for (const name of WAITLIST_FIELDS) {
@@ -2639,7 +2702,7 @@ for (const language of ["en", "ja"]) {
     const signup = requests[0];
     assert.deepEqual(Object.keys(signup), [
       "type", "lang", "firstName", "lastName", "email", "jobTitle", "company",
-      "website", "source", "consentVersion", "requestId"
+      "budgetFit", "website", "source", "consentVersion", "requestId"
     ]);
     assert.equal(signup.type, "waitlist");
     assert.equal(signup.lang, language);
@@ -2670,6 +2733,8 @@ for (const language of ["en", "ja"]) {
     await f.submit();
     const demo = requests[1];
     assert.equal(demo.type, "demo");
+    assert.equal(signup.budgetFit, "yes");
+    assert.ok(!("budgetFit" in demo));
     assert.equal(demo.consentVersion, CONSENT_VERSION);
     assert.equal(demo.lang, language);
     assert.notEqual(demo.requestId, signup.requestId);

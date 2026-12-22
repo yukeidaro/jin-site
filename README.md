@@ -452,7 +452,7 @@ recorded in `.copilot-runs/notes/j1.md`.
   Demo note (demo-booking brief, approved by Yu on 2026-10-21): **Then you'll pick a time for your demo.**
   The two steps use their existing separate consent versions and link to the Privacy Policy.
   Keep the endpoint and the legacy backend routes working for cached pages.
-- No prices anywhere on the site, including machine-readable formats.
+- No prices anywhere on the site, including machine-readable formats, with one exception (Yu, 2026-12-22): the waitlist form says **After the free trial, Jin AI starts at $2,000 per month.** and asks whether that fits the budget. Its source is `early_access.form.waitlist.budget`.
   Do not publish currency amounts, Pro, Team or free-version offers, Cloud Sync,
   Google Drive or Notion connections, PC and phone sync, Baby Voice
   Recorder, TikTok, market size, competitor names, pilot candidate counts,
@@ -610,7 +610,7 @@ as" identity. There is no fallback to a personal Gmail From address.
    tab with its own header row, plus `Waitlist` and `Survey` if missing.
    Existing columns and response history are never moved, cleared or deleted.
    Missing headers are appended at the end of existing tabs. For an old
-   `Waitlist` tab, these are `First name`, `Last name`, `Company` and `Language`,
+   `Waitlist` tab, these are `First name`, `Last name`, `Company`, `Language` and `Budget fit`,
    after the original fifteen columns. Existing rows remain unchanged, with
    those new cells blank. All mailer reads and writes use header names;
    unmanaged columns and their formulas are preserved.
@@ -636,7 +636,7 @@ and redeploy the existing
 web app with Deploy > Manage deployments > Edit > New version > Deploy.**
 Keep the current deployment and `/exec` URL; do not create a replacement endpoint.
 Run `inspectWaitlistSender` and ensure `installWaitlistRetry` has been run.
-After redeploy, look for version `2026-10-22.1` at the `/exec` endpoint. Do this before
+After redeploy, look for version `2026-12-22.1` at the `/exec` endpoint. Do this before
 publishing the R13b waitlist form. The existing frontend, endpoint, consent
 versions, manifest/scopes and retry trigger are unchanged by R13a; R13b selects
 the appropriate existing consent for each form step. Publish the site
@@ -644,6 +644,12 @@ artifact containing `brand/jin-mark-email.png` before sending branded emails,
 so the remote logo is available. Setup does not queue or email historical rows;
 the existing retry trigger still processes only eligible pending records.
 Source changes alone do not deploy anything or send any real request.
+
+The waitlist budget answer (`budgetFit`: `yes` or `no`, required on the page)
+is saved in `Budget fit` only after the mailer is copied, `setupWaitlist` is run
+and the web app is redeployed as above. An older deployment accepts the signup
+but drops the answer, so redeploy before publishing the page. Both answers join
+the waitlist. Pages cached before this question send no answer and still work.
 
 ### Daily report
 

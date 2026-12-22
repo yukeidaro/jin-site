@@ -75,6 +75,9 @@ function validate(source) {
   assert(access.form.waitlist?.consent_version === WAITLIST_CONSENT_VERSION &&
     JSON.stringify(access.form.waitlist.fields) === JSON.stringify(WAITLIST_FIELDS),
   "The waitlist needs its existing consent and five required fields.");
+  assert(Object.keys(access.form.waitlist.budget || {}).join() === "price,question,yes,no" &&
+    Object.values(access.form.waitlist.budget).every(value => typeof value === "string" && value.trim()),
+  "The waitlist needs its price, budget question and two answers.");
   assert(access.form.demo_note?.trim() && access.form.demo_booking?.note?.trim() &&
     access.form.demo_booking.label?.trim() &&
     /^https:\/\/cal\.com\/[a-z0-9-]+\/[a-z0-9-]+$/.test(access.form.demo_booking.url),
@@ -182,6 +185,12 @@ const japaneseForm = {
   demoNote: "次に、デモの日時をお選びいただけます。",
   bookingNote: "ご都合のよい時間を20分でお選びください。時間はお使いの地域の時刻で表示されます。",
   bookingLabel: "日時を選ぶ",
+  budget: {
+    price: "無料トライアルのあとは、月額 2,000 ドルからです。",
+    question: "ご予算に合いますか？",
+    yes: "はい、トライアルで成果が出れば",
+    no: "いいえ、いまは予算に合いません"
+  },
   labels: {
     email: "会社のメールアドレス", lastName: "姓", firstName: "名", jobTitle: "役職",
     phone: "電話番号", company: "会社名", industry: "業種", companySize: "従業員数", country: "国"
@@ -263,10 +272,16 @@ ${options.map((option) => `            <option value="${escapeHtml(option)}">${e
           <p class="signup-error" id="${id}-error" hidden></p>
         </div>`;
   });
+  const budget = ja ? japaneseForm.budget : access.form.waitlist.budget;
   const rows = (groups) => groups.map(row =>
     `      <div class="signup-row">\n${row.join("\n")}\n      </div>`).join("\n");
   return `<form class="signup" id="waitlistForm"${action} data-endpoint="${escapeHtml(endpoint)}" data-flow="waitlist" method="post" novalidate>
 ${rows([fields.slice(0, 2), fields.slice(2, 3), fields.slice(3, 5)])}
+      <fieldset class="signup-budget" id="budgetFields">
+        <legend><span class="budget-price">${escapeHtml(budget.price)}</span> <span>${escapeHtml(budget.question)}</span></legend>
+${["yes", "no"].map(answer => `        <label class="budget-choice"><input id="demo-budgetFit-${answer}" name="budgetFit" type="radio" value="${answer}" aria-describedby="demo-budgetFit-error" required> <span>${escapeHtml(budget[answer])}</span></label>`).join("\n")}
+        <p class="signup-error" id="demo-budgetFit-error" hidden></p>
+      </fieldset>
       <fieldset class="signup-extra" id="demoFields" disabled hidden>
         <legend>${escapeHtml(ja ? japaneseForm.demoLabel : access.form.demo_label)}</legend>
 ${rows([fields.slice(5, 7), fields.slice(7, 9)])}

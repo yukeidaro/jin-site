@@ -306,6 +306,12 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentEl
           <p class="signup-error" id="demo-company-error" hidden></p>
         </div>
       </div>
+      <fieldset class="signup-budget" id="budgetFields">
+        <legend><span class="budget-price">無料トライアルのあとは、月額 2,000 ドルからです。</span> <span>ご予算に合いますか？</span></legend>
+        <label class="budget-choice"><input id="demo-budgetFit-yes" name="budgetFit" type="radio" value="yes" aria-describedby="demo-budgetFit-error" required> <span>はい、トライアルで成果が出れば</span></label>
+        <label class="budget-choice"><input id="demo-budgetFit-no" name="budgetFit" type="radio" value="no" aria-describedby="demo-budgetFit-error" required> <span>いいえ、いまは予算に合いません</span></label>
+        <p class="signup-error" id="demo-budgetFit-error" hidden></p>
+      </fieldset>
       <fieldset class="signup-extra" id="demoFields" disabled hidden>
         <legend>デモを申し込む</legend>
       <div class="signup-row">
