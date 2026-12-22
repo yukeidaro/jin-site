@@ -1,17 +1,10 @@
-.home-page :is(section[id], #waitlist, #request-demo, #privacy, #benefits) { scroll-margin-top: 88px; }
+.home-page :is(section[id], #waitlist, #request-demo, #benefits) { scroll-margin-top: 88px; }
 .home-page .section { padding-block: 0 160px; }
 .home-page .section + .section > .wrap { padding-top: 0; }
 .home-page .h2 { font-size: var(--t-h2); }
 
 /* Hero */
 .home-page .hero { padding-top: 88px; padding-bottom: 64px; }
-.home-page .hero-pill {
-  display: inline-flex; align-items: center; gap: 10px; margin-bottom: 28px; padding: 6px 16px 6px 6px;
-  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--bg); box-shadow: var(--shadow-card);
-  color: var(--text-3); font-size: 14px; font-weight: 500; line-height: 1.5; text-align: left; text-decoration: none;
-}
-.home-page .hero-pill:hover { color: var(--text-1); }
-.home-page .hero-pill-tag { flex: none; padding: 2px 10px; border-radius: var(--r-pill); background: var(--accent-tint); color: var(--accent-light); font-size: 13px; }
 .home-page .hero-intro { max-width: 640px; color: var(--text-3); font-size: 18px; text-wrap: balance; }
 .home-page .hero-actions { margin-top: 32px; }
 .home-page .hero-actions .btn { min-height: 54px; padding-inline: 28px; font-size: 16px; }
@@ -30,9 +23,11 @@
   border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-card);
 }
 .home-page .split-card .h2 { align-self: center; padding: 56px; font-size: 32px; line-height: 1.25; }
-.home-page .problem-list { padding: 24px 56px; border-left: 1px solid var(--line); list-style: none; }
-.home-page .problem-list li { padding-block: 28px; color: var(--text-2); font-size: 16px; line-height: 1.7; }
-.home-page .problem-list li + li { border-top: 1px solid var(--line); }
+.home-page .problem-detail { padding: 48px 56px 28px; border-left: 1px solid var(--line); }
+.home-page .problem-detail h3 { padding-bottom: 20px; font-size: 20px; line-height: 1.5; text-wrap: balance; word-break: auto-phrase; }
+.home-page .problem-list { padding: 0; list-style: none; }
+.home-page .problem-list li { padding-block: 24px; color: var(--text-2); font-size: 16px; line-height: 1.7; }
+.home-page .problem-list li { border-top: 1px solid var(--line); }
 
 /* Solution */
 .home-page #solution { padding-bottom: 72px; text-align: center; }
@@ -44,8 +39,9 @@
 .home-page .agent-rows { padding: 0; list-style: none; }
 .home-page .agent-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 72px; min-height: 620px; }
 .home-page .agent-copy { align-self: center; }
-.home-page .agent-number { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; color: var(--text-3); font-size: 13px; font-weight: 600; letter-spacing: .12em; }
-.home-page .agent-number::before { content: ""; width: 8px; height: 8px; background: var(--accent-light); }
+.home-page .agent-copy .agent-name { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--accent-light); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.home-page .how-title { margin: 0 auto 24px; text-align: center; }
+.home-page .agent-name::before { content: ""; width: 8px; height: 8px; background: var(--accent-light); }
 .home-page .agent-copy h3 { font-size: 28px; line-height: 1.3; }
 .home-page .agent-copy > p { margin-top: 16px; font-size: 16px; line-height: 1.75; }
 .home-page .checks { margin-top: 24px; padding: 0; list-style: none; }
@@ -64,34 +60,6 @@
 .home-page [data-demo-scene="letter"] video, .home-page [data-demo-scene="event"] video { object-position: 42% 0; }
 .home-page [data-demo-scene="gift"] video { object-position: 30% 0; }
 .home-page .how-more { display: flex; width: fit-content; min-height: 48px; margin: 56px auto 0; }
-
-/* Example requests */
-.home-page #plays .section-head { margin-bottom: 40px; text-align: center; }
-.home-page #plays .h2 { margin-inline: auto; }
-.home-page #plays .section-head p { margin-top: 16px; font-size: 16px; }
-.home-page .play-tabs { display: flex; width: fit-content; max-width: 100%; margin: 0 auto 20px; padding: 4px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
-.home-page .play-tabs button { flex: none; min-height: 44px; padding: 8px 22px; border: 0; border-radius: 9px; background: transparent; color: var(--text-3); font-size: 15px; font-weight: 500; cursor: pointer; }
-.home-page .play-tabs button:hover { color: var(--text-1); }
-.home-page .play-tabs button[aria-selected="true"] { background: var(--bg); color: var(--text-1); box-shadow: 0 0 0 1px var(--line), 0 2px 6px rgba(0, 0, 0, .06); }
-.home-page .play-panel {
-  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); overflow: hidden;
-  border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-card);
-}
-.home-page .play-panel + .play-panel { margin-top: 20px; }
-.home-page .play-copy { align-self: end; padding: 48px; }
-.home-page .play-copy h3 { font-size: 24px; line-height: 1.35; }
-.home-page .play-copy p { margin-top: 12px; line-height: 1.75; }
-.home-page .play-asks { display: grid; gap: 14px; padding: 48px; list-style: none; background: url("/assets/art/dawn.webp") 60% 30% / 150%; }
-.home-page .play-asks li { padding: 20px 24px; border-radius: 14px; background: rgba(255, 255, 255, .94); }
-.home-page .play-asks strong { display: block; color: var(--text-1); font-size: 14px; font-weight: 600; }
-.home-page .play-asks span { display: block; margin-top: 6px; color: var(--text-2); font-size: 15px; line-height: 1.65; }
-
-/* Trust */
-.home-page #data { text-align: center; }
-.home-page #data .h2 { font-size: 48px; }
-.home-page:lang(ja) #data .h2 { font-size: 44px; }
-.home-page #data p { max-width: 640px; margin-inline: auto; color: var(--text-3); font-size: 16px; line-height: 1.8; }
-.home-page #data .text-link { margin-top: 24px; color: var(--accent-light); font-weight: 500; }
 
 /* FAQ */
 .home-page .faq-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); min-height: 500px; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow-card); }
@@ -127,8 +95,8 @@
   .home-page .agent-row { grid-template-columns: minmax(0, 1fr); gap: 32px; min-height: 0; }
   .home-page .agent-row + .agent-row { margin-top: 88px; }
   .home-page .art-stage { position: relative; top: auto; width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: 520px; margin-block: 0; }
-  .home-page .split-card, .home-page .play-panel, .home-page .faq-card { grid-template-columns: minmax(0, 1fr); }
-  .home-page .problem-list { border-top: 1px solid var(--line); border-left: 0; }
+  .home-page .split-card, .home-page .faq-card { grid-template-columns: minmax(0, 1fr); }
+  .home-page .problem-detail { border-top: 1px solid var(--line); border-left: 0; }
   .home-page .faq-card { min-height: 0; }
   .home-page .faq-head { min-height: 260px; }
   .home-page .demo .home-columns { grid-template-columns: minmax(0, 1fr); gap: 48px; }
@@ -137,21 +105,20 @@
   .home-page .section { padding-bottom: 104px; }
   .home-page .section + .section { padding-top: 0; }
   .home-page .hero { padding-top: 48px; padding-bottom: 48px; }
-  .home-page .hero-pill { gap: 8px; padding-right: 12px; font-size: 12px; }
   .home-page .hero-intro { font-size: 16px; }
   .home-page .product-viewport { padding: 0 16px 88px; }
   .home-page .demo-video { padding: 36px 12px; border-radius: 16px; }
   .home-page .demo-video video { border-radius: 8px; }
   .home-page .split-card .h2 { padding: 32px 24px; font-size: 25px; }
-  .home-page .problem-list { padding: 8px 24px; }
+  .home-page .problem-detail { padding: 28px 24px 8px; }
+  .home-page .problem-detail h3 { font-size: 18px; }
   .home-page .problem-list li { padding-block: 20px; font-size: 15px; }
   .home-page #solution { padding-bottom: 56px; }
-  .home-page #solution .h2, .home-page:lang(ja) #solution .h2, .home-page #data .h2, .home-page:lang(ja) #data .h2 { font-size: 29px; }
+  .home-page #solution .h2, .home-page:lang(ja) #solution .h2 { font-size: 29px; }
+  .home-page .how-title { margin-bottom: 48px; }
   .home-page .agent-copy h3 { font-size: 23px; }
   .home-page .art-window { top: 28px; bottom: 28px; left: 24px; border-radius: 10px 0 0 10px; }
-  .home-page .play-tabs button { padding-inline: 14px; font-size: 14px; }
-  .home-page .play-copy, .home-page .faq-head { padding: 32px 24px; }
-  .home-page .play-asks { padding: 24px 16px; background-size: cover; }
+  .home-page .faq-head { padding: 32px 24px; }
   .home-page .faq-list { width: 100%; padding: 12px 24px; }
   .home-page .faq-list details p { padding-right: 0; }
   .home-page .demo { padding-bottom: 64px; }

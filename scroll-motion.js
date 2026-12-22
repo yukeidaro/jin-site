@@ -2,13 +2,12 @@
   const home = document.querySelector(".home-page");
   if (!home) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const tabs = [...home.querySelectorAll('.play-tabs [role="tab"]')];
   const video = home.querySelector(".demo-video video");
   const sources = [...video.querySelectorAll("source")].map(element => ({
     element, src: element.getAttribute("src")
   }));
   const revealItems = [...home.querySelectorAll(
-    ".demo-video, .split-card, #solution .h2, #solution p, .section-head, .play-panel, #data .h2, #data p, .faq-card, .demo .home-columns"
+    ".demo-video, .split-card, #solution .h2, #solution p, .how-title, .faq-card, .demo .home-columns"
   )];
   const seen = new WeakSet();
   let revealObserver;
@@ -16,32 +15,6 @@
   let manuallyPaused = false;
 
   home.classList.add("has-scroll-motion");
-
-  function selectTab(tab, focus = false) {
-    for (const item of tabs) {
-      const selected = item === tab;
-      item.setAttribute("aria-selected", String(selected));
-      item.tabIndex = selected ? 0 : -1;
-      document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
-    }
-    if (focus) tab.focus();
-  }
-
-  function setupTabs() {
-    home.querySelector(".play-tabs").hidden = false;
-    tabs.forEach((tab, index) => {
-      const panel = document.getElementById(tab.getAttribute("aria-controls"));
-      panel.setAttribute("role", "tabpanel");
-      tab.addEventListener("click", () => selectTab(tab));
-      tab.addEventListener("keydown", event => {
-        const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
-        if (next === undefined) return;
-        event.preventDefault();
-        selectTab(tabs[(next + tabs.length) % tabs.length], true);
-      });
-    });
-    selectTab(tabs[0]);
-  }
 
   function setupReveals() {
     revealObserver?.disconnect();
@@ -124,6 +97,5 @@
   } else visible = true;
   document.addEventListener("visibilitychange", syncVideo);
   reduced.addEventListener("change", updateMotion);
-  setupTabs();
   updateMotion();
 })();

@@ -12,9 +12,8 @@ const approvedCompanySolution = "Context, instructions, tools, and workflows sta
 const approvedHomeSentenceHeadings = new Set([
   "AI GTM Agent for Earning Trust",
   "AI can send more emails. It can't earn trust.",
-  "Agents do the groundwork. People build trust with potential customers.",
+  "Every business earns trust in its own way.",
   "From the right person to a real conversation.",
-  "What would you ask Jin first?",
   "Nothing goes out until you approve it.",
   "Let's find the right people together."
 ]);
@@ -247,7 +246,7 @@ check([...demoClient.matchAll(/\bheading:\s*(?:[^?\n]+\?\s*)?"([^"]+)"/g)]
 
 const pagePairs = [
   ["", home, japanese, "信頼を築くGTMを、AIで支える", "Jin AI | 信頼を築くGTMを、AIで支える",
-    "届けるべき相手と、その人の関心、連絡するタイミングを調べます。見込み客との信頼を築くのは、あなたのチームです。"],
+    "つながりたいお客様を見つけ、その人の関心と、連絡するべきタイミングを調べます。あなたのチームが見込み客との信頼を築けるよう、どのようにコンタクトするべきかをエージェントがサポートします。"],
   ["how-it-works/", howPage, japaneseHow, "仕組み", "仕組み | Jin AI",
     "Jin AI のエージェントが届けるべき相手を調べて一つひとつの連絡を準備し、見込み客との信頼づくりをチームが担う仕組みです。"],
   ["security/", security, japaneseSecurity, "送るものは、あなたが決める。", "セキュリティ | Jin AI",
@@ -386,10 +385,10 @@ check(shareImage.length >= 24 && shareImage.length < 60000 &&
   "The logo share image must be a 1200 x 630 PNG below 60 KB.");
 check(home.includes("<main>") && home.includes("</main>"), "Root must have a main landmark.");
 const homeSections = [...home.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section>/g)];
-const homeSectionOrder = "problem,solution,how,plays,data,faq,demo";
-check(homeSections.length === 8 && homeSections[0]?.[1].includes('class="hero"') &&
+const homeSectionOrder = "problem,solution,how,faq,demo";
+check(homeSections.length === 6 && homeSections[0]?.[1].includes('class="hero"') &&
   homeSections.slice(1).map((match) => match[1].match(/\bid="([^"]+)"/)?.[1]).join() === homeSectionOrder,
-  "Root must contain only hero, problem, solution, how, plays, data, faq and demo sections, in order.");
+  "Root must contain only hero, problem, solution, how, faq and demo sections, in order.");
 check(count(home, /<h1\b/g) === 1 &&
   home.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]*>/g, "") === "AI GTM Agent for Earning Trust",
   "Root must use the approved H1 once.");
@@ -398,15 +397,14 @@ check(home.includes(`<title>${homeTitle}</title>`), "Root must use the approved 
 for (const [attribute, name] of [["property", "og:title"], ["name", "twitter:title"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeTitle}">`), `Root must use the approved ${name}.`);
 }
-const homeDescription = "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers.";
+const homeDescription = "Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust.";
 for (const [attribute, name] of [["name", "description"], ["property", "og:description"], ["name", "twitter:description"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeDescription}">`), `Root must use the approved ${name}.`);
 }
 const hero = homeSections[0]?.[2] || "";
-check(count(hero, /<p\b/g) === 2 && hero.includes('<p class="hero-intro">') &&
-  hero.includes('<p class="hero-note">Starts from your website. Nothing is sent until you approve it.</p>') &&
+check(count(hero, /<p\b/g) === 1 && hero.includes('<p class="hero-intro">') &&
   !/<img\b|<ul\b|class="(?:eyebrow|lede|waitnote|hero-badges)"/.test(hero),
-  "The hero must contain only the intro and tools note, without a status tag, badges or product image.");
+  "The hero must contain only the intro, without a note, a status tag, badges or product image.");
 check(hero.includes('href="#how">See how it works &rarr;</a>'), "The hero must link to the How it works section.");
 check(home.includes('<link rel="stylesheet" href="base.css">') &&
   home.includes('<link rel="stylesheet" href="theme-en.css">') &&
@@ -470,12 +468,6 @@ check(motionClient.includes('video.addEventListener("click", toggleVideo)') &&
   motionClient.includes("!visible || document.hidden || reduced.matches || manuallyPaused") &&
   motionClient.includes("video.controls = false") && !motionClient.includes("video.controls = true"),
   "Home video must toggle on click, Space and Enter without key repeats or scrolling, retain manual pause and keep native controls hidden.");
-check(motionClient.includes('home.querySelector(".play-tabs").hidden = false') &&
-  motionClient.includes('panel.setAttribute("role", "tabpanel")') &&
-  ["ArrowRight", "ArrowLeft", "Home", "End"].every(key => motionClient.includes(key)) &&
-  motionClient.includes('item.setAttribute("aria-selected", String(selected))') &&
-  motionClient.includes("item.tabIndex = selected ? 0 : -1"),
-  "Example request tabs must be a scripted enhancement with arrow, Home and End keys and one tab stop.");
 const reducedHomeCss = cssBlock(homeFigureCss, "@media (prefers-reduced-motion: reduce)");
 check(homeFigureCss.includes("position: sticky") && homeFigureCss.includes("transform: translateY(20px)") &&
   reducedHomeCss.includes("animation: none !important; transition: none !important") &&
@@ -689,74 +681,38 @@ const homeSteps = [
 const homeCopy = [
   ["English", home, [
     ["problem", "h2", "AI can send more emails. It can't earn trust."],
-    ["problem", "li", "Research, lead lists, CRM and email sit in different tools, and someone has to tie them together."],
-    ["problem", "li", "Finding the right person, and a good reason to write to them, still eats up the week."],
-    ["problem", "li", "Asking AI to write more emails is easy. Knowing who to write to, and why now, is not."],
-    ["solution", "h2", "Agents do the groundwork. People build trust with potential customers."],
-    ["solution", "p", "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. Your team meets potential customers and builds the relationship."],
+    ["problem", "h3", "Can you build a trust-first outreach workflow with Claude and Codex?"],
+    ["problem", "li", "Lists and drafts come quickly. Deciding who to contact, why now and how is still up to you."],
+    ["problem", "li", "Checking sources, limiting how much goes out, recording replies: you have to build all of that too."],
+    ["problem", "li", "How trust is earned differs by company, so someone on your team has to keep adjusting it."],
+    ["solution", "h2", "Every business earns trust in its own way."],
+    ["solution", "p", "Agents tailored to your company support your lead generation. They work out who to contact, when and what to say, and draft outreach with sources. Your team meets potential customers and builds the relationship."],
+    ["how", "h2", "Example agents"],
+    ["how", "agent", "Research agent"],
     ["how", "h3", "Find the right person"],
     ["how", "p", "Tell Jin who you want to reach. It finds the companies and people your offer fits."],
     ["how", "li", "The right company, department and person"],
     ["how", "li", "A timely reason to reach out"],
     ["how", "li", "A source for every lead"],
+    ["how", "agent", "Letter agent"],
     ["how", "h3", "Write to each person"],
     ["how", "p", "The letter agent reads what the person has said in public and writes about what they care about."],
     ["how", "li", "Checks the address and the recipient"],
     ["how", "li", "Cites the sources it read"],
     ["how", "li", "Printed and mailed only after you approve"],
+    ["how", "agent", "Gift agent"],
     ["how", "h3", "Follow up with a gift"],
     ["how", "p", "For people you have met, the gift agent suggests a thank-you gift that fits what they talk about at work."],
     ["how", "li", "Uses only public, professional sources"],
     ["how", "li", "Stays within your gift rules"],
     ["how", "li", "You place the order yourself"],
+    ["how", "agent", "Event agent"],
     ["how", "h3", "Meet them at the right event"],
     ["how", "p", "The event agent finds events where your buyers will be, so your team can meet them in person."],
     ["how", "li", "Finds events that fit your target"],
     ["how", "li", "Ranks who to talk to there"],
     ["how", "li", "Your team does the talking"],
     ["how", "a", "See how it works"],
-    ["plays", "h2", "What would you ask Jin first?"],
-    ["plays", "p", "Example requests, grouped by the reason to reach out."],
-    ["plays", "button", "New role"],
-    ["plays", "button", "Funding"],
-    ["plays", "button", "Hiring"],
-    ["plays", "button", "Event"],
-    ["plays", "h3", "Someone just took the job"],
-    ["plays", "p", "New leaders review how things are done. Reach them while they are still deciding."],
-    ["plays", "strong", "Find leads"],
-    ["plays", "span", "Find heads of marketing who recently joined a B2B SaaS company."],
-    ["plays", "strong", "Read up"],
-    ["plays", "span", "Summarize what this person has said in interviews about their plans, with sources."],
-    ["plays", "strong", "Write"],
-    ["plays", "span", "Write a one-page letter that congratulates them and speaks to what they care about."],
-    ["plays", "h3", "A company just raised money"],
-    ["plays", "p", "The announcement often says where the money will go. Start from there."],
-    ["plays", "strong", "Find leads"],
-    ["plays", "span", "Find B2B companies that recently announced a funding round."],
-    ["plays", "strong", "Read up"],
-    ["plays", "span", "Find what they said they will invest in, and link the announcement."],
-    ["plays", "strong", "Write"],
-    ["plays", "span", "Draft a short email that starts from that plan."],
-    ["plays", "h3", "A team is growing"],
-    ["plays", "p", "Job posts show what a team is trying to fix right now."],
-    ["plays", "strong", "Find leads"],
-    ["plays", "span", "Find companies hiring for inside sales."],
-    ["plays", "strong", "Read up"],
-    ["plays", "span", "Read the job post and list the problems it points to."],
-    ["plays", "strong", "Write"],
-    ["plays", "span", "Draft an email about the reason they are hiring."],
-    ["plays", "h3", "You will be in the same room"],
-    ["plays", "p", "A conversation in person is where trust starts. Go in knowing who to meet."],
-    ["plays", "strong", "Find events"],
-    ["plays", "span", "Find upcoming events where heads of marketing will be."],
-    ["plays", "strong", "Pick people"],
-    ["plays", "span", "Rank the speakers we should talk to, and say why."],
-    ["plays", "strong", "Follow up"],
-    ["plays", "span", "Suggest a thank-you gift for the person I met, within our budget."],
-    ["data", "h2", "Nothing goes out until you approve it."],
-    ["data", "p", "Jin uses only the sources and tools your company connects. Every email is approved by a person before it is sent, with a daily sending limit and an opt-out line in every message."],
-    ["data", "p", "It is never used to train AI models."],
-    ["data", "a", "Security and data &rarr;"],
     ["faq", "h2", "A few things people ask first"],
     ["faq", "summary", "Does Jin send anything on its own?"],
     ["faq", "p", "No. Every email is approved by a person before it is sent. Sending has a daily limit, and every message has an opt-out line."],
@@ -771,74 +727,38 @@ const homeCopy = [
   ]],
   ["Japanese", japanese, [
     ["problem", "h2", "AIでメールは増やせる。でも、信頼はつくれない"],
-    ["problem", "li", "調査、リスト作り、CRM、メールがばらばらのツールにあり、つなぐのは人の手作業"],
-    ["problem", "li", "正しい相手と、連絡する理由を探すだけで、毎週の時間が消えていく"],
-    ["problem", "li", "AIに文面を書かせるのは簡単。でも、誰に、なぜ今送るのかは分からない"],
-    ["solution", "h2", "調べるのはJin。見込み客との信頼を築くのは、人。"],
-    ["solution", "p", "誰に、いつ、何を伝えるべきかをJinが調べ、出典つきで文面を用意します。見込み客と会って話し、関係を築くのは、あなたのチームです。"],
+    ["problem", "h3", "ClaudeとCodexで、信頼を築くアウトリーチの仕組みは作れるのか？"],
+    ["problem", "li", "リストや文面はすぐ作れる。でも、誰に、なぜ今、どう連絡するかは、自分たちで決めることになる"],
+    ["problem", "li", "出典の確認、送信数の管理、返信の記録。その仕組みも、自分たちで作ることになる"],
+    ["problem", "li", "信頼の築き方は会社ごとに違う。合わせて直し続ける人が、社内に必要になる"],
+    ["solution", "h2", "信頼の築き方は、ビジネスごとに違う。"],
+    ["solution", "p", "それぞれの企業に最適化されたエージェントが、リード獲得をサポートします。誰に、いつ、何を伝えるべきかを調べ、出典つきで文面を用意します。見込み客と会って話し、関係を築くのは、あなたのチームです。"],
+    ["how", "h2", "エージェントの例"],
+    ["how", "agent", "リサーチエージェント"],
     ["how", "h3", "届けるべき相手を見つける"],
     ["how", "p", "届けたい相手を伝えると、提案が合う会社と担当者をJinが探します。"],
     ["how", "li", "会社、部署、担当者まで特定"],
     ["how", "li", "いま連絡する理由つき"],
     ["how", "li", "すべてのリードに出典"],
+    ["how", "agent", "手紙エージェント"],
     ["how", "h3", "一人ひとりに手紙を書く"],
-    ["how", "p", "手紙のエージェントが、本人が公開の場で話したことを読み、その人の関心に沿った手紙を書きます。"],
+    ["how", "p", "手紙エージェントが、本人が公開の場で話したことを読み、その人の関心に沿った手紙を書きます。"],
     ["how", "li", "宛先と担当者を確認"],
     ["how", "li", "読んだ情報の出典つき"],
     ["how", "li", "印刷と郵送は、承認してから"],
+    ["how", "agent", "ギフトエージェント"],
     ["how", "h3", "ギフトでフォローする"],
     ["how", "p", "会ったことのある相手に、仕事での関心に合ったお礼の品を提案します。"],
     ["how", "li", "公開された仕事上の情報だけを使用"],
     ["how", "li", "ギフトのルールの範囲で提案"],
     ["how", "li", "注文するのは、あなた自身"],
+    ["how", "agent", "イベントエージェント"],
     ["how", "h3", "イベントで会う"],
-    ["how", "p", "イベントのエージェントが、ターゲットが集まる場を見つけます。会いに行くのは、チームの人です。"],
+    ["how", "p", "イベントエージェントが、ターゲットが集まる場を見つけます。会いに行くのは、チームの人です。"],
     ["how", "li", "ターゲットに合うイベントを調査"],
     ["how", "li", "話すべき相手に優先順位"],
     ["how", "li", "会って話すのは、チームの人"],
     ["how", "a", "仕組みを見る"],
-    ["plays", "h2", "最初に、何を頼みますか？"],
-    ["plays", "p", "連絡するきっかけごとの、頼み方の例です。"],
-    ["plays", "button", "新しい役職"],
-    ["plays", "button", "資金調達"],
-    ["plays", "button", "採用"],
-    ["plays", "button", "イベント"],
-    ["plays", "h3", "着任したばかりの責任者へ"],
-    ["plays", "p", "新しい責任者は、やり方を見直しているところです。決まる前に、最初の連絡を届けます。"],
-    ["plays", "strong", "リードを探す"],
-    ["plays", "span", "最近着任した、B2B SaaS企業のマーケティング責任者を探して。"],
-    ["plays", "strong", "下調べをする"],
-    ["plays", "span", "この人がインタビューで話した計画を、出典つきでまとめて。"],
-    ["plays", "strong", "手紙を書く"],
-    ["plays", "span", "着任のお祝いと、関心に沿った話を1枚の手紙にして。"],
-    ["plays", "h3", "資金調達を発表した会社へ"],
-    ["plays", "p", "発表文には、これから何に投資するかが書かれていることがあります。そこから話を始めます。"],
-    ["plays", "strong", "リードを探す"],
-    ["plays", "span", "最近、資金調達を発表したB2B企業を探して。"],
-    ["plays", "strong", "下調べをする"],
-    ["plays", "span", "何に投資すると言っているか、発表文のリンクつきで調べて。"],
-    ["plays", "strong", "メールを書く"],
-    ["plays", "span", "その計画から始まる、短いメールを下書きして。"],
-    ["plays", "h3", "人を増やしている会社へ"],
-    ["plays", "p", "求人票を読むと、そのチームがいま何を解決したいのかが見えてきます。"],
-    ["plays", "strong", "リードを探す"],
-    ["plays", "span", "インサイドセールスを募集している会社を探して。"],
-    ["plays", "strong", "下調べをする"],
-    ["plays", "span", "求人票から、いま困っていそうなことを書き出して。"],
-    ["plays", "strong", "メールを書く"],
-    ["plays", "span", "募集の背景に触れたメールを下書きして。"],
-    ["plays", "h3", "同じ会場にいる人へ"],
-    ["plays", "p", "信頼は、会って話すところから始まります。誰に会うかを決めてから行けます。"],
-    ["plays", "strong", "イベントを探す"],
-    ["plays", "span", "マーケティング責任者が集まる、近日開催のイベントを探して。"],
-    ["plays", "strong", "相手を選ぶ"],
-    ["plays", "span", "登壇者の中から話すべき人に順位をつけて、理由も教えて。"],
-    ["plays", "strong", "お礼をする"],
-    ["plays", "span", "会った人へのお礼の品を、予算内で提案して。"],
-    ["data", "h2", "承認するまで、何も送られません"],
-    ["data", "p", "Jinが使うのは、会社が接続した情報源とツールだけです。メールは人が承認してから送信され、1日の送信数には上限があり、すべてのメッセージに配信停止の案内がつきます。"],
-    ["data", "p", "お客様のデータをAIモデルの学習に使うことはありません。"],
-    ["data", "a", "セキュリティを見る &rarr;"],
     ["faq", "h2", "はじめによく聞かれること"],
     ["faq", "summary", "Jinが勝手に送ることはありますか？"],
     ["faq", "p", "ありません。メールは、人が承認してから送信されます。1日の送信数には上限があり、すべてのメッセージに配信停止の案内がつきます。"],
@@ -854,35 +774,34 @@ const homeCopy = [
 ];
 for (const [language, source, entries] of homeCopy) {
   for (const [id, tag, value] of entries) {
+    if (tag === "agent") continue; // Checked with the section text and by agentNames below.
     const wanted = entries.filter(entry => entry[0] === id && entry[1] === tag && entry[2] === value).length;
     const found = [...withoutJapanesePhrases(homeSection(source, id)).matchAll(new RegExp(`<${tag}\\b[^>]*>([^<]*)</${tag}>`, "g"))]
       .filter(([, inner]) => inner === value).length;
     check(found === wanted, `${language} home ${id} must use the approved ${tag} exactly ${wanted} time(s): ${value}`);
   }
-  for (const id of ["problem", "solution", "how", "plays", "data", "faq"]) {
+  for (const id of ["problem", "solution", "how", "faq"]) {
     const section = homeSection(source, id);
     const plain = withoutJapanesePhrases(section).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     const expected = entries.filter(entry => entry[0] === id).map(entry => entry[2]);
     if (id === "how") {
       // The agent numbers are decorative and hidden from assistive technology.
-      check(section.match(/<span class="agent-number" aria-hidden="true">0[1-4]<\/span>/g)?.length === 4, `${language} agents must be numbered 01 to 04.`);
+      check(section.match(/<p class="agent-name"><span aria-hidden="true">0[1-4]<\/span>[^<]+<\/p>/g)?.length === 4, `${language} agents must each show a number and an agent name.`);
     }
     if (id === "faq") expected.unshift(language === "English" ? "Questions" : "よくある質問");
     check(plain.replace(id === "how" ? /\b0[1-4] /g : /$^/, "") === expected.join(" "),
       `${language} ${id} must contain only the complete approved text, in order, without extra paragraphs or labels.`);
   }
   check(count(homeSection(source, "how"), /<li class="agent-row"/g) === 4 && count(homeSection(source, "how"), /<li>/g) === 12 &&
-    ["problem", "solution", "data", "how"].every(id => !/<(?:svg|button|iframe)\b/.test(homeSection(source, id))) &&
+    ["problem", "solution", "how"].every(id => !/<(?:svg|button|iframe)\b/.test(homeSection(source, id))) &&
     !/problem\.js|data-problem|data-solution/.test(source),
     `${language} home sections must retain four agents with three points each and no retired interactive figures or controller.`);
-  check(!source.includes("control.webp") &&
-    !/<(?:img|picture|figure)\b|\bclass="[^"]*\bsection-figure\b/.test(homeSection(source, "data")),
-    `${language} home must not contain control.webp or an illustration frame in Trust and control.`);
+  check(!source.includes("control.webp") && !/\bid="(?:data|privacy)"/.test(source),
+    `${language} home must not restore the Trust and control section (Yu, 2026-12-22).`);
   check(!/\bid="(?:why|team)"|\b(?:compare|compare-before|compare-after|trust-list|hero-badges)\b|assets\/figures\/(?:today|with-jin|why-jin|team-learning)\.webp/.test(source) &&
     !/<(?:ul|ol|li|h3|img|picture|figure)\b/.test(homeSection(source, "solution")) &&
-    !/<(?:p|ol|h3|img|figure)\b/.test(homeSection(source, "problem")) &&
-    count(homeSection(source, "problem"), /<li\b/g) === 3 &&
-    !/<(?:ul|ol|li)\b/.test(homeSection(source, "data")),
+    !/<(?:p|ol|img|figure)\b/.test(homeSection(source, "problem")) &&
+    count(homeSection(source, "problem"), /<li\b/g) === 3,
     `${language} home must not restore comparisons, Why Jin, Team learning, four trust promises, badges or retired images.`);
   const heroSection = source.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1] || "";
   check(!/Secure|Company-owned|Shared|Up to date|>安全<|>会社のもの<|>共有<|>いつも最新</.test(heroSection),
@@ -895,12 +814,6 @@ for (const [language, page] of [["English", home], ["Japanese", japanese]]) {
       how.includes(`src="/assets/demo/how/how-${name}.webm"`) && how.includes(`src="/assets/demo/how/how-${name}.mp4"`)) &&
     count(how, /class="art-window" role="img" aria-label="[^"]+"/g) === 4,
     `${language} agents must keep leads, letter, gift, event order, each with its own named local clip.`);
-  const plays = homeSection(page, "plays");
-  const names = ["role", "funding", "hiring", "event"];
-  check(/<div class="play-tabs" role="tablist" aria-label="[^"]+" hidden>/.test(plays) &&
-    [...plays.matchAll(/id="play-tab-(\w+)" aria-controls="play-(\w+)"/g)].map(([, tab, panel]) => tab === panel && tab).join() === names.join() &&
-    [...plays.matchAll(/<div class="play-panel" id="play-(\w+)" aria-labelledby="play-tab-(\w+)">/g)].map(([, panel, tab]) => tab === panel && tab).join() === names.join(),
-    `${language} example requests need four paired tabs and panels, with every panel readable without JavaScript.`);
   check(count(homeSection(page, "faq"), /<details>\s*<summary>[^<]+<\/summary>\s*<p>[^<]+<\/p>\s*<\/details>/g) === 5,
     `${language} home must keep five native question disclosures, all closed at first.`);
   check(!/assets\/figures\//.test(page), `${language} home must not load the retired drawings.`);
@@ -1539,13 +1452,6 @@ for (const [route, source] of englishPages) {
 for (const [route, source] of [["privacy", privacy], ["accessibility", accessibility]]) {
   check(source.includes('<main class="legal-copy">'), `${route} must use the narrow article layout.`);
 }
-const dataSection = homeSections.find((match) => match[1].includes('id="data"'))?.[2] || "";
-check(exactElement(dataSection, "h2", content.data_principles.headline) &&
-  dataSection.includes(`<p class="trust-intro">${content.data_principles.introduction}</p>`) &&
-  dataSection.includes('<a class="text-link" href="/security/">') &&
-  count(dataSection, /<p\b/g) === 2 && !/<li\b/.test(dataSection) &&
-  exactElement(dataSection, "p", content.data_principles.model_training),
-  "Root must use only the approved control introduction and unchanged model-training promise.");
 const demoSection = homeSections.find((match) => match[1].includes('id="demo"'))?.[2] || "";
 check(exactElement(demoSection, "h2", homeClosingCopy) &&
   demoSection.includes('id="waitlistForm"'), "The demo section must contain the approved heading and form.");
@@ -1555,12 +1461,11 @@ check(gettingStarted.includes("<h3>Getting started</h3>") &&
   count(gettingStarted, /<ul>/g) === 1 &&
   JSON.stringify([...gettingStarted.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1])) === JSON.stringify([
     "We start with one target and one play, and measure together how many leads fit, how many people reply, how many meetings follow, and how much editing the drafts need.",
-    "We're working through our waitlist, so thank you for your patience. Join below. After signing up, you can also request a demo for your company.",
-    "The fastest way in is an introduction from someone already in the Jin AI private beta."
+    "We're working through our waitlist, so thank you for your patience. Join below. After signing up, you can also request a demo for your company."
   ]),
-  "The closing demo intro must contain the exact three-item Getting started list and H3.");
+  "The closing demo intro must contain the exact two-item Getting started list and H3.");
 const japaneseGettingStarted = japanese.match(/<div class="getting-started">([\s\S]*?)<\/ul>/)?.[1] || "";
-check(JSON.stringify([...japaneseGettingStarted.matchAll(/<li>([\s\S]*?)<\/li>/g)].slice(0, 2).map(match => match[1])) === JSON.stringify([
+check(JSON.stringify([...japaneseGettingStarted.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1])) === JSON.stringify([
   "まず一つのターゲットと一つの施策から始め、条件に合うリードの数、返信の数、商談につながった数、下書きの直しの量を一緒に測ります。",
   "ウェイトリストの方から順にご案内しています。下のフォームからご登録ください。登録後、ご希望の方は会社向けのデモもお申し込みいただけます。"
 ]),
@@ -1797,31 +1702,26 @@ check(llms.includes(`[Discord](${communityUrl})`) && count(llms, /https:\/\/disc
   "The LLM index must publish the single approved community invite.");
 
 const japaneseSections = [...japanese.matchAll(/<section\b([^>]*)>([\s\S]*?)<\/section>/g)];
-check(japaneseSections.length === 8 && japaneseSections[0]?.[1].includes('class="hero"') &&
+check(japaneseSections.length === 6 && japaneseSections[0]?.[1].includes('class="hero"') &&
   japaneseSections.slice(1).map((match) => match[1].match(/\bid="([^"]+)"/)?.[1]).join() === homeSectionOrder,
   "Japanese home must keep the English home sections in order.");
-for (const [language, source, introduction, note] of [
-  ["English", home, content.product.description, "Starts from your website. Nothing is sent until you approve it."],
-  ["Japanese", japanese, "届けるべき相手と、その人の関心、連絡するタイミングを調べます。見込み客との信頼を築くのは、あなたのチームです。",
-    "まずは自社のWebサイトから。承認するまで、何も送られません。"]
+for (const [language, source, introduction] of [
+  ["English", home, content.product.description],
+  ["Japanese", japanese, "つながりたいお客様を見つけ、その人の関心と、連絡するべきタイミングを調べます。あなたのチームが見込み客との信頼を築けるよう、どのようにコンタクトするべきかをエージェントがサポートします。"]
 ]) {
   const section = source.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1] || "";
-  const pill = language === "English" ? ["/phone/", "New", "Jin Phone: give your AI a phone number"] : ["/ja/phone/", "新着", "Jin Phone: AI に、電話番号を"];
-  check(count(source, /class="hero-pill"/g) === 1 &&
-    section.includes(`<a class="hero-pill" href="${pill[0]}"><span class="hero-pill-tag">${pill[1]}</span>${pill[2]}<span aria-hidden="true">&rarr;</span></a>`) &&
-    section.indexOf('class="hero-pill"') < section.indexOf("<h1"),
-    `${language} hero needs one Jin Phone announcement above the H1.`);
+  check(!/hero-pill|class="hero-note"|id="plays"/.test(source),
+    `${language} home must not restore the announcement pill, hero note or example requests (Yu, 2026-12-22).`);
   check(count(source, /class="hero-intro"/g) === 1 &&
     section.match(/<h1 class="hero-reveal"[^>]*>[\s\S]*?<\/h1>\s*<p class="hero-intro">([^<]*)<\/p>\s*<div class="hero-actions">/)?.[1] === introduction &&
-    section.match(/<div class="hero-actions">[\s\S]*?<\/div>\s*<p class="hero-note">([^<]*)<\/p>\s*<\/div>\s*$/)?.[1] === note &&
     !/hero-badges/.test(source),
-    `${language} hero must use the exact approved introduction after the H1 and the tools note after the actions, without badges.`);
+    `${language} hero must use the exact approved introduction after the H1 without a note or badges.`);
 }
 check(cssBlock(englishCss, ".hero-eyebrow {").includes("display: block") &&
   cssBlock(englishCss, ".hero-note {").includes("color: var(--text-3)"),
   "Hero label and muted tools note must use the shared theme.");
 check(content.product.headline === "AI GTM Agent for Earning Trust" &&
-  content.product.description === "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers." &&
+  content.product.description === "Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust." &&
   content.direct_answers.find(answer => answer.id === "what-is-jin-ai")?.answer === content.product.description &&
   content.product.availability === "Jin AI is in private beta. We are working through the waitlist." &&
   content.direct_answers.find(answer => answer.id === "is-jin-ai-available")?.answer === content.product.availability,
@@ -1904,7 +1804,7 @@ check(count(japaneseReveal, /<span style="--word:[0-2]">[^<]+<\/span>/g) === 3 &
   japanese.match(/<script id="jin-page-paint">([\s\S]*?)<\/script>/)?.[1] === paintScript,
   "Japanese hero must keep its three-phrase reveal, exact text, accessible name and motion opt-in.");
 for (const [page, source, phrases] of [
-  ["/ja/", japanese, ["AIでメールは", "増やせる。", "でも、信頼は", "つくれない", "調べるのはJin。", "見込み客との", "信頼を築くのは、", "人。", "最初に、", "何を頼みますか？", "承認するまで、", "何も送られません", "はじめに", "よく聞かれること", "届けるべき相手を、", "一緒に見つけましょう。"]],
+  ["/ja/", japanese, ["AIでメールは", "増やせる。", "でも、信頼は", "つくれない", "信頼の築き方は、", "ビジネスごとに違う。", "はじめに", "よく聞かれること", "届けるべき相手を、", "一緒に見つけましょう。"]],
   ["/ja/how-it-works/", japaneseHow, ["承認するまで、","何も送られません","調べる時間を、", "人と会う時間に。"]],
   ["/ja/security/", japaneseSecurity, ["送るものは、","あなたが決める。"]],
   ["/ja/privacy/", japanesePrivacy, ["プライバシー", "ポリシー", "取り扱いを", "委託している", "事業者"]]

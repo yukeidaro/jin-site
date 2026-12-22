@@ -11,8 +11,7 @@ Headline **AI GTM Agent for Earning Trust** / **信頼を築くGTMを、AIで支
 Jin finds who to reach, what they care about and when, and drafts outreach
 for a person to approve. The home order is hero, the product demo video
 (`assets/demo/video/jin-gtm-demo.*`), Problem, Solution, How it works (four
-agent rows with clips), Example requests (`#plays`), Trust and control,
-Questions (`#faq`) and the waitlist.
+example agent rows with clips), Questions (`#faq`) and the waitlist.
 The exact bilingual copy is pinned in `scripts/validate-site.mjs` and the
 facts live in `agent/content.json`.
 
@@ -34,13 +33,11 @@ The backdrops `assets/art/dawn.webp` and `dusk.webp` are original images made by
 `python3 assets/art/src/paint.py <dawn|dusk> out.png` (Pillow), then converted
 to WebP. The script is not deployed.
 
-`scroll-motion.js` handles one-time section reveals (20px over 650ms), the demo
-video and the example request tabs. The agent clips use `workflow.js`. Agent
+`scroll-motion.js` handles one-time section reveals (20px over 650ms) and the demo
+video. The agent clips use `workflow.js`. Agent
 stages stay in view with CSS `position: sticky` above 960px, and sit in normal
-flow on smaller windows and under reduced motion. Without JavaScript, all four
-example panels are shown and the questions still open.
-Trust and control retains the `#data` / `#privacy` anchors without an
-illustration. The drawings in `assets/figures/` remain in the repository but
+flow on smaller windows and under reduced motion. The questions open without
+JavaScript. The drawings in `assets/figures/` remain in the repository but
 are no longer deployed.
 
 Motion verification, screenshots and measurements are in
@@ -48,8 +45,7 @@ Motion verification, screenshots and measurements are in
 `.copilot-runs/notes/site-motion-r1.md`.
 
 Jin reads connected email, calendar, chat and files, including bodies and
-attachments (Yu, 2026-10-26). Trust and control retains only the approved
-access/review paragraph and "It is never used to train AI models."
+attachments (Yu, 2026-10-26).
 The former four trust promises are removed, not approved by this rewrite.
 Today/With Jin, Why Jin, Team learning and hero badges are removed.
 Their four images (`today.webp`, `with-jin.webp`, `why-jin.webp`,
@@ -412,7 +408,7 @@ recorded in `.copilot-runs/notes/j1.md`.
 - Headline: **AI GTM Agent for Earning Trust**
 - Japanese home headline: **信頼を築くGTMを、AIで支える**
   Its page and social titles use `Jin AI | 信頼を築くGTMを、AIで支える`.
-  Hero line: **届けるべき相手と、その人の関心、連絡するタイミングを調べます。見込み客との信頼を築くのは、あなたのチームです。**
+  Hero line: **つながりたいお客様を見つけ、その人の関心と、連絡するべきタイミングを調べます。あなたのチームが見込み客との信頼を築けるよう、どのようにコンタクトするべきかをエージェントがサポートします。**
 - English headings and heading-like titles have no final period, including each
   line separated by a `br`, except Yu's exact 2026-10-27 home sentence headings
   and their generated Agent equivalents. Preserve every approved final period.
@@ -424,7 +420,7 @@ recorded in `.copilot-runs/notes/j1.md`.
   An AI harness is the instructions, skills, memory and connected tools around
   an AI agent that make it work for a role.
 - The home page contains only the hero, demo video, problem, solution,
-  how it works, example requests, trust and control, questions and the waitlist.
+  how it works, questions and the waitlist.
   Do not show pricing or founders on the home page. Founders belong in the Agent reference.
 - Problem: **AI is there. Using it is still their job.** / **AIを導入しても残る手作業**.
   Only the three approved image/caption pairs, in tools, busy, how order;

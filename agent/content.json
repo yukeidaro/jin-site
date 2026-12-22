@@ -21,7 +21,7 @@
     "name": "Jin AI",
     "headline": "AI GTM Agent for Earning Trust",
     "category": "AI GTM agent for marketing teams",
-    "description": "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers.",
+    "description": "Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust.",
     "harness_definition": "An AI harness is the instructions, skills, memory and connected tools around an AI agent that make it work for a role.",
     "status": "building",
     "availability": "Jin AI is in private beta. We are working through the waitlist.",
@@ -36,8 +36,8 @@
   "evidence": [],
   "solution": {
     "status": "building",
-    "headline": "Agents do the groundwork. People build trust with potential customers.",
-    "description": "Jin works out who to contact, when, and what they care about, then drafts outreach that cites its sources. Your team meets potential customers and builds the relationship."
+    "headline": "Every business earns trust in its own way.",
+    "description": "Agents tailored to your company support your lead generation. They work out who to contact, when and what to say, and draft outreach with sources. Your team meets potential customers and builds the relationship."
   },
   "how_it_works": {
     "headline": "From the right person to a real conversation.",
@@ -133,7 +133,7 @@
     {
       "id": "what-is-jin-ai",
       "question": "What is Jin AI?",
-      "answer": "Jin finds who to reach, what they care about and when, so your team can build trust with potential customers."
+      "answer": "Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust."
     },
     {
       "id": "is-jin-ai-available",
