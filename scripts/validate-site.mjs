@@ -714,10 +714,8 @@ const homeCopy = [
     ["how", "li", "Your team does the talking"],
     ["how", "a", "See how it works"],
     ["faq", "h2", "A few things people ask first"],
-    ["faq", "summary", "Does Jin send anything on its own?"],
-    ["faq", "p", "No. Every email is approved by a person before it is sent. Sending has a daily limit, and every message has an opt-out line."],
     ["faq", "summary", "What does Jin connect to?"],
-    ["faq", "p", "Your work email for sending approved messages, your calendar and contacts, documents you share, and your CRM. Jin does not sign in to LinkedIn or post on social networks."],
+    ["faq", "p", "Your work email for sending approved messages, your calendar and contacts, documents you share, and your CRM."],
     ["faq", "summary", "Where do leads come from?"],
     ["faq", "p", "Public company pages, job posts, news, event speaker lists and people you already know. Every lead keeps the source for each fact."],
     ["faq", "summary", "Where does the data live?"],
@@ -759,10 +757,8 @@ const homeCopy = [
     ["how", "li", "会って話すのは、チームの人"],
     ["how", "a", "仕組みを見る"],
     ["faq", "h2", "はじめによく聞かれること"],
-    ["faq", "summary", "Jinが勝手に送ることはありますか？"],
-    ["faq", "p", "ありません。メールは、人が承認してから送信されます。1日の送信数には上限があり、すべてのメッセージに配信停止の案内がつきます。"],
     ["faq", "summary", "何とつながりますか？"],
-    ["faq", "p", "承認したメールを送るための会社のメール、カレンダーと連絡先、共有した文書、CRMです。LinkedInへのログインや、SNSへの投稿はしません。"],
+    ["faq", "p", "承認したメールを送るための会社のメール、カレンダーと連絡先、共有した文書、CRMです。"],
     ["faq", "summary", "リードはどこから見つけますか？"],
     ["faq", "p", "会社の公開ページ、求人、ニュース、イベントの登壇者一覧、すでに知っている人です。どのリードにも、事実ごとの出典が残ります。"],
     ["faq", "summary", "データはどう扱われますか？"],
@@ -812,11 +808,11 @@ for (const [language, page] of [["English", home], ["Japanese", japanese]]) {
       how.includes(`src="/assets/demo/how/how-${name}.webm"`) && how.includes(`src="/assets/demo/how/how-${name}.mp4"`)) &&
     count(how, /class="art-window" role="img" aria-label="[^"]+"/g) === 4,
     `${language} agents must keep leads, letter, gift, event order, each with its own named local clip.`);
-  check(count(homeSection(page, "faq"), /<details>\s*<summary>[^<]+<\/summary>\s*<p>[^<]+<\/p>\s*<\/details>/g) === 5,
-    `${language} home must keep five native question disclosures, all closed at first.`);
+  check(count(homeSection(page, "faq"), /<details>\s*<summary>[^<]+<\/summary>\s*<p>[^<]+<\/p>\s*<\/details>/g) === 4,
+    `${language} home must keep four native question disclosures, all closed at first.`);
   check(!/assets\/figures\//.test(page), `${language} home must not load the retired drawings.`);
 }
-for (const id of ["does-jin-send-without-approval", "what-does-jin-connect-to", "where-do-leads-come-from", "where-does-the-data-live", "is-jin-ai-available"]) {
+for (const id of ["what-does-jin-connect-to", "where-do-leads-come-from", "where-does-the-data-live", "is-jin-ai-available"]) {
   const { question, answer } = content.direct_answers.find(item => item.id === id);
   check(exactElement(homeSection(home, "faq"), "summary", question) && exactElement(homeSection(home, "faq"), "p", answer),
     `Home question ${id} must match the published direct answer.`);
