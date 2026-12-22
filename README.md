@@ -2,7 +2,7 @@
 
 Public product site for **Jin AI** at <https://jinai.md/>.
 
-## Current home positioning (2026-12-16)
+## Current home positioning (copy 2026-12-16, light redesign 2026-12-22)
 
 Jin AI is an AI GTM agent for B2B marketing teams ("Devin for Marketers").
 It helps people earn trust and does not replace the human part of outreach:
@@ -11,7 +11,8 @@ Headline **AI GTM Agent for Earning Trust** / **信頼を築くGTMを、AIで支
 Jin finds who to reach, what they care about and when, and drafts outreach
 for a person to approve. The home order is hero, the product demo video
 (`assets/demo/video/jin-gtm-demo.*`), Problem, Solution, How it works (four
-steps), Trust and control, and the waitlist.
+agent rows with clips), Example requests (`#plays`), Trust and control,
+Questions (`#faq`) and the waitlist.
 The exact bilingual copy is pinned in `scripts/validate-site.mjs` and the
 facts live in `agent/content.json`.
 
@@ -23,21 +24,24 @@ browser's normal muted autoplay applies. Native controls let visitors pause.
 Recording sources and PNG posters are not deployed. No external requests or
 dependencies are added.
 
-Home-only `site-page.css` uses 260px illustration boxes, reduced to 180px at
-760px and below, with `object-fit: contain`. The three Problem figures each
-have one exact bilingual caption below the image, with shared typography.
-Image/caption pairs reveal together, share equal tracks on desktop and stack
-at 760px and below. The Japanese heading is **AIを導入しても残る手作業**. The individual
-How it works drawings are capped at 520px wide (360px on phones).
-The original four Yu PNGs are only format-converted to lossless WebP, not redrawn.
-All four exact HTML steps remain visible. On sufficiently tall desktops,
-How it works sticks while scrolling advances the highlighted step and drawing.
-Phones, short windows, reduced motion and no JavaScript keep all four drawings
-and steps in normal flow. One-time section reveals move 20px over 650ms;
-only opacity and transform transition. The header switches to a centered capsule
-after 48px of scroll, including without transition under reduced motion.
-Trust and control retains the `#data` / `#privacy` anchors without an illustration.
-`control.webp` remains in the repository but is not used on the home pages or deployed.
+The Jin AI pages are light: white background, near-black text and buttons,
+hairline cards and painted backdrops. `theme-light.css` overrides the shared
+dark theme and loads on the home, How it works, Security, Company, Privacy and
+Accessibility pages in both languages. Jin Phone pages do not load it and stay
+dark. `site-page.css` holds the home-only layout.
+
+The backdrops `assets/art/dawn.webp` and `dusk.webp` are original images made by
+`python3 assets/art/src/paint.py <dawn|dusk> out.png` (Pillow), then converted
+to WebP. The script is not deployed.
+
+`scroll-motion.js` handles one-time section reveals (20px over 650ms), the demo
+video and the example request tabs. The agent clips use `workflow.js`. Agent
+stages stay in view with CSS `position: sticky` above 960px, and sit in normal
+flow on smaller windows and under reduced motion. Without JavaScript, all four
+example panels are shown and the questions still open.
+Trust and control retains the `#data` / `#privacy` anchors without an
+illustration. The drawings in `assets/figures/` remain in the repository but
+are no longer deployed.
 
 Motion verification, screenshots and measurements are in
 `.copilot-runs/site-motion/`; decisions and commands are recorded in
@@ -419,9 +423,9 @@ recorded in `.copilot-runs/notes/j1.md`.
 - Use **agent harness**, **AI harness** or **harnesses** for this concept.
   An AI harness is the instructions, skills, memory and connected tools around
   an AI agent that make it work for a role.
-- The home page contains only the hero, inbox demo, problem, solution,
-  how it works, trust and control, and the waitlist. Do not show pricing or founders on the home page.
-  Founders and direct answers belong in the Agent reference.
+- The home page contains only the hero, demo video, problem, solution,
+  how it works, example requests, trust and control, questions and the waitlist.
+  Do not show pricing or founders on the home page. Founders belong in the Agent reference.
 - Problem: **AI is there. Using it is still their job.** / **AIを導入しても残る手作業**.
   Only the three approved image/caption pairs, in tools, busy, how order;
   their six exact English/Japanese captions are pinned in `scripts/validate-site.mjs`.
@@ -470,7 +474,8 @@ recorded in `.copilot-runs/notes/j1.md`.
 - Avoid supercharge, unlock, seamless, effortless, revolutionize, game-changer,
   empower, leverage, cutting-edge and next-level. Do not repeat "No more X"
   headlines or claim nobody else does this.
-- Keep the dark `#08090A` background, Inter headings, body and labels,
+- Superseded for the Jin AI pages by the light theme (2026-12-22, see the top of
+  this file); still applies to Jin Phone: keep the dark `#08090A` background, Inter headings, body and labels,
   JetBrains Mono code, existing radii and spacing. The only accent color is `#a84a1c`.
   No gradients, glows, new blurs or shadows, emoji, rows of identical icon
   cards, numbered circles, positioning grids or letter-spaced all-caps labels.

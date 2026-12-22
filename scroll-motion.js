@@ -2,72 +2,45 @@
   const home = document.querySelector(".home-page");
   if (!home) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const desktop = matchMedia("(min-width: 761px)");
-  const header = home.querySelector("header");
-  const how = home.querySelector(".how-scroll");
-  const stage = home.querySelector(".how-sticky");
-  const steps = [...how.querySelectorAll(".steps > li")];
+  const tabs = [...home.querySelectorAll('.play-tabs [role="tab"]')];
   const video = home.querySelector(".demo-video video");
   const sources = [...video.querySelectorAll("source")].map(element => ({
     element, src: element.getAttribute("src")
   }));
   const revealItems = [...home.querySelectorAll(
-    ".section-head, #solution .h2, #solution p, .problem-images figure, .steps > li, #data .h2, #data p, .section-figure, .demo-intro, .demo-form"
+    ".demo-video, .split-card, #solution .h2, #solution p, .section-head, .play-panel, #data .h2, #data p, .faq-card, .demo .home-columns"
   )];
   const seen = new WeakSet();
   let revealObserver;
-  let geometry;
-  let scrollFrame;
-  let measureFrame;
-  let activeStep = -1;
   let visible = false;
   let manuallyPaused = false;
 
   home.classList.add("has-scroll-motion");
 
-  function updateScroll() {
-    scrollFrame = undefined;
-    header.classList.toggle("is-scrolled", scrollY > 48);
-    if (!geometry) return;
-    const progress = Math.max(0, Math.min(1, (scrollY - geometry.start) / geometry.travel));
-    const index = Math.min(3, Math.floor(progress * 4));
-    if (index === activeStep) return;
-    activeStep = index;
-    steps.forEach((step, number) => {
-      if (number === index) step.setAttribute("aria-current", "step");
-      else step.removeAttribute("aria-current");
+  function selectTab(tab, focus = false) {
+    for (const item of tabs) {
+      const selected = item === tab;
+      item.setAttribute("aria-selected", String(selected));
+      item.tabIndex = selected ? 0 : -1;
+      document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
+    }
+    if (focus) tab.focus();
+  }
+
+  function setupTabs() {
+    home.querySelector(".play-tabs").hidden = false;
+    tabs.forEach((tab, index) => {
+      const panel = document.getElementById(tab.getAttribute("aria-controls"));
+      panel.setAttribute("role", "tabpanel");
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", event => {
+        const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        selectTab(tabs[(next + tabs.length) % tabs.length], true);
+      });
     });
-  }
-
-  function scheduleScroll() {
-    if (scrollFrame === undefined) scrollFrame = requestAnimationFrame(updateScroll);
-  }
-
-  function measure() {
-    measureFrame = undefined;
-    const enhance = desktop.matches && !reduced.matches;
-    home.classList.toggle("how-motion", enhance);
-    geometry = undefined;
-    if (enhance) {
-      const height = stage.offsetHeight;
-      // Short windows keep every step in normal flow rather than clipping the sticky stage.
-      if (height <= innerHeight - 124) {
-        how.style.setProperty("--how-height", `${height}px`);
-        geometry = {
-          start: how.getBoundingClientRect().top + scrollY - 100,
-          travel: how.offsetHeight - height
-        };
-      } else home.classList.remove("how-motion");
-    }
-    if (!geometry) {
-      activeStep = -1;
-      steps.forEach(step => step.removeAttribute("aria-current"));
-    }
-    updateScroll();
-  }
-
-  function scheduleMeasure() {
-    if (measureFrame === undefined) measureFrame = requestAnimationFrame(measure);
+    selectTab(tabs[0]);
   }
 
   function setupReveals() {
@@ -127,7 +100,6 @@
       video.controls = false;
     }
     setupReveals();
-    measure();
     syncVideo();
   }
 
@@ -151,12 +123,7 @@
     }, { threshold: [0, .15] }).observe(video);
   } else visible = true;
   document.addEventListener("visibilitychange", syncVideo);
-  window.addEventListener("scroll", scheduleScroll, { passive: true });
-  window.addEventListener("resize", scheduleMeasure);
-  window.addEventListener("pageshow", scheduleMeasure);
   reduced.addEventListener("change", updateMotion);
-  desktop.addEventListener("change", scheduleMeasure);
-  new ResizeObserver(scheduleMeasure).observe(stage);
-  document.fonts.ready.then(scheduleMeasure);
+  setupTabs();
   updateMotion();
 })();

@@ -1,0 +1,73 @@
+/* Light theme for the Jin AI pages (2026-12-22). Loaded after theme-en.css and
+   theme-ja.css, which stay dark because the Jin Phone pages share them. */
+:root {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --surface-1: #F6F6F4;
+  --surface-2: #FFFFFF;
+  --surface-3: #FFFFFF;
+  --overlay-2: rgba(0, 0, 0, .02);
+  --overlay-5: rgba(0, 0, 0, .04);
+  --overlay-8: rgba(0, 0, 0, .06);
+  --overlay-16: rgba(0, 0, 0, .12);
+  --text-1: #171717;
+  --text-2: #454545;
+  --text-3: #6B6B6B;
+  --text-4: #8C8C8C;
+  --line: rgba(0, 0, 0, .08);
+  --line-strong: rgba(0, 0, 0, .2);
+  --accent: #171717;
+  --accent-strong: #3A3A3A;
+  --accent-light: #A84A1C;
+  --accent-tint: rgba(168, 74, 28, .1);
+  --footer-bg: #FFFFFF;
+  --container: 1200px;
+  --t-display: 60px;
+  --t-display-xl: 56px;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, .05), 0 20px 50px rgba(0, 0, 0, .1);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, .05), 0 16px 40px rgba(0, 0, 0, .04);
+}
+:root:lang(ja) { --font-sans: "Inter", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "YuGothic", sans-serif; --t-display: 56px; --t-h2: 40px; }
+
+:lang(ja) body { font-weight: 400; }
+h1, h2, h3, h4 { font-weight: 550; letter-spacing: -.03em; line-height: 1.08; }
+:lang(ja) :is(h1, h2, h3, h4) { font-weight: 600; letter-spacing: -.01em; line-height: 1.35; font-feature-settings: "palt"; }
+.brand { font-weight: 600; }
+.brand img { width: 20px; height: 20px; }
+
+header, .home-page header { position: sticky; top: 0; z-index: 10; border-bottom: 0; background: var(--bg); }
+.header-menu { margin-inline: auto; }
+.navlinks > li > a, .nav-trigger { font-size: 14px; font-weight: 500; }
+.nav-panel { background: var(--bg); border-radius: 16px; box-shadow: var(--shadow-float); }
+.nav-panel a { border-radius: 10px; }
+.nav-item-title { color: var(--text-1); font-weight: 500; }
+.btn { font-size: 15px; font-weight: 500; }
+header .btn { font-size: 13px; }
+.btn-secondary { border-color: var(--line); box-shadow: var(--shadow-card); }
+.btn-secondary:hover { background: var(--surface-1); }
+
+.section + .section > .wrap, .demo, .closing-cta, .security-contact { border-top: 0; }
+.demo-stage { border: 0; background: url("/assets/art/dawn.webp") center / cover; }
+.how-hero { padding-top: 128px; padding-bottom: 48px; }
+.signup input, .signup select { border-radius: 10px; }
+.signup button { min-height: 48px; }
+
+footer { border-top: 1px solid var(--line); }
+.footer-column h2 { color: var(--text-3); font-weight: 500; }
+.footer-column a, .footer-column .email-address { color: var(--text-1); }
+
+@media (min-width: 960px) {
+  .js-nav .nav-panel, .has-menu .nav-panel { top: calc(100% + 12px); }
+}
+@media (max-width: 959px) {
+  /* nav.js locks html and body. A clipped body would become the sticky header's
+     scroll box and drop it off screen; the lock on html is enough. */
+  body { overflow: visible !important; }
+  .nav-panel { box-shadow: none; }
+}
+@media (max-width: 767px) {
+  :root, :root:lang(ja) { --t-display: 40px; --t-display-xl: 38px; --t-h2: 30px; }
+  :root:lang(ja) { --t-display: 36px; --t-h2: 27px; }
+  :lang(ja) :is(h1, h2, h3, h4) { line-height: 1.35; }
+  .how-hero { padding-top: 72px; }
+}
