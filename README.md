@@ -865,7 +865,8 @@ The production artifact includes the compatibility redirects, shared page assets
 and `shots/og-b2b.png`, the shared 1200 x 630 social image below 60 KB.
 The image contains only the centered white Jin AI mark and Inter wordmark on
 the site's black (`#08090A`); all social image alt text is `Jin AI`.
-The English home page and social descriptions use the current hero line.
+The home and social descriptions are short search summaries of their own; the English one
+is also `product.meta_description` in `agent/content.json`. The hero keeps its longer line.
 Its source, `shots/og-b2b-src.html`, is not deployed. Retired screenshots and
 illustrations remain in the repository but are not in the allowlist.
 Historical source directories such as `archive/` and

@@ -103,6 +103,8 @@ Remove the two stock photos, CREDITS.txt, preload and photo slideshow.
 `heroRecordings: []` in `config.js` is the recording source. Entry shape:
 `{ name: "Grok Bot", src: "/ja/phone/img/rec-grok-bot.mp4", poster: "/ja/phone/img/rec-grok-bot.webp", width: 720, height: 1296, label: "Grok Bot の実際の画面" }`.
 Only same-origin /ja/phone/img/ mp4/webm and local image posters are allowed.
+Both languages ship three clips, each in its page's own language: `rec-*-mock` (JA) and
+`rec-*-mock-en` (EN, from `shots/phone-clips-en-src.html`). Never leave one language on the chat mock.
 Build derives its recording allowlist from config; validation must fail on drift,
 invalid paths or extra/missing deployed files. Render muted, playsinline,
 autoplay video with preload="metadata", poster, no controls, upright cover fit.

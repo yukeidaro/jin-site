@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jin Phone chat screen</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 360px; height: 648px; overflow: hidden; background: #0d0d0e; }
+  body {
+    font-family: -apple-system, sans-serif;
+    color: #f2f2f3; -webkit-font-smoothing: antialiased;
+  }
+  .screen { position: relative; width: 360px; height: 648px; background: #0d0d0e; overflow: hidden; }
+
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 40px; display: flex; align-items: center;
+    justify-content: space-between; padding: 6px 26px 0; font-size: 14px; font-weight: 600; z-index: 3; }
+  .status .island { position: absolute; left: 50%; top: 9px; width: 104px; height: 28px; margin-left: -52px;
+    border-radius: 16px; background: #000; }
+  .status .right { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+  .bars i { width: 3px; background: #f2f2f3; border-radius: 1px; }
+  .batt { width: 23px; height: 11px; border: 1px solid rgba(255,255,255,.5); border-radius: 3px; padding: 1px; }
+  .batt i { display: block; width: 70%; height: 100%; background: #f2f2f3; border-radius: 1px; }
+
+  .head { position: absolute; top: 40px; left: 0; right: 0; height: 78px; z-index: 2;
+    background: linear-gradient(#0d0d0e 62%, rgba(13,13,14,0)); }
+  .round { position: absolute; top: 8px; width: 38px; height: 38px; border-radius: 50%;
+    background: #1c1c1f; border: 1px solid #2a2a2e; display: grid; place-items: center; color: #e6e6e8; }
+  .round.l { left: 14px; } .round.r { right: 14px; }
+  .avatar { position: absolute; left: 50%; top: 2px; width: 40px; height: 40px; margin-left: -20px;
+    border-radius: 50%; background: #f4f4f5; }
+  .avatar::before, .avatar::after { content: ""; position: absolute; top: 12px; width: 5px; height: 11px;
+    border-radius: 3px; background: #0d0d0e; }
+  .avatar::before { left: 13px; } .avatar::after { right: 13px; }
+  .name { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); padding: 4px 12px;
+    font-size: 13px; font-weight: 500; border-radius: 12px; background: #1c1c1f; border: 1px solid #2a2a2e; }
+
+  .chat { position: absolute; top: 112px; left: 0; right: 0; bottom: 78px; padding: 0 14px 6px;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+  .row { display: flex; will-change: transform, opacity; }
+  .row.me { justify-content: flex-end; }
+  .bubble { max-width: 282px; padding: 9px 13px; border-radius: 18px; font-size: 14.5px; line-height: 1.5; }
+  .me .bubble { background: #3a3a3f; }
+  .bot .bubble { background: #1b1b1e; }
+  .hide { display: none !important; }
+
+  .dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: #8e8e93; }
+
+  .card { width: 304px; flex: none; border-radius: 16px; background: #17171a; border: 1px solid #2b2b30; overflow: hidden; }
+  .card .top { display: flex; align-items: center; gap: 10px; padding: 11px 13px 10px; }
+  .ring { position: relative; width: 34px; height: 34px; flex: none; }
+  .ring .pulse { position: absolute; inset: 0; border-radius: 50%; background: #ff7a1a; opacity: .0; }
+  .ring .core { position: absolute; inset: 4px; border-radius: 50%; background: #ff7a1a; display: grid; place-items: center; }
+  .ring.done .core { background: #2fbf71; }
+  .card .ttl { font-size: 11px; letter-spacing: .04em; color: #ff9a4d; font-weight: 600; }
+  .card .who { font-size: 14px; font-weight: 600; margin-top: 1px; white-space: nowrap; }
+  .card .state { margin-left: auto; text-align: right; font-size: 12px; color: #a1a1a8; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .card .state b { display: block; font-size: 14px; color: #f2f2f3; font-weight: 600; }
+  .live { border-top: 1px solid #2b2b30; padding: 8px 13px 10px; font-size: 12.5px; line-height: 1.5; color: #c9c9cf; height: 62px; position: relative; }
+  .live span { position: absolute; left: 13px; right: 13px; top: 8px; }
+  .live em { font-style: normal; color: #7d7d85; font-size: 11px; display: block; }
+
+  .sum { width: 304px; flex: none; border-radius: 16px; background: #17171a; border: 1px solid #2b2b30; padding: 11px 13px; }
+  .sum .k { font-size: 11px; color: #8e8e93; }
+  .sum .v { font-size: 15px; font-weight: 600; margin-top: 1px; }
+  .sum .line { display: flex; gap: 18px; margin-top: 8px; }
+  .sum .link { margin-top: 9px; padding-top: 8px; border-top: 1px solid #2b2b30; font-size: 12.5px; color: #ff9a4d; }
+
+  .inputbar { position: absolute; left: 14px; right: 14px; bottom: 16px; min-height: 48px; border-radius: 24px;
+    background: #1b1b1e; border: 1px solid #2a2a2e; display: flex; align-items: flex-end; padding: 7px 7px 7px 8px; gap: 8px; }
+  .plus, .send { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; }
+  .plus { background: #2a2a2e; color: #d5d5da; }
+  .send { background: #f4f4f5; color: #0d0d0e; }
+  .field { flex: 1; align-self: center; font-size: 14.5px; line-height: 1.45; padding: 2px 0; min-height: 22px; }
+  .field .ph { color: #6e6e76; }
+  .caret { display: inline-block; width: 2px; height: 17px; background: #5b8cff; vertical-align: -3px; margin-left: 1px; }
+
+  /* ---- 見た目の切り替え（?theme=grokbot | muse | dots） ---- */
+  .bars i { background: currentColor; }
+  .tabbar { display: none; }
+
+  /* Muse 風：黒地、無地の白い丸、下にタブ */
+  .t-muse, .t-muse .screen { background: #050505; }
+  .t-muse .head { background: linear-gradient(#050505 62%, rgba(5,5,5,0)); }
+  .t-muse .avatar { width: 46px; height: 46px; margin-left: -23px; top: 0; background: #fff; }
+  .t-muse .avatar::before, .t-muse .avatar::after { top: 19px; width: 5px; height: 6px; border-radius: 50%; background: #1a1a1c; }
+  .t-muse .avatar::before { left: 15px; } .t-muse .avatar::after { right: 15px; }
+  .t-muse .name { top: 50px; }
+  .t-muse .bubble { border-radius: 20px; }
+  .t-muse .bot .bubble { background: #1a1a1a; }
+  .t-muse .me .bubble { background: #2c2c2e; }
+  .t-muse .card, .t-muse .sum { background: #141414; border-color: #2a2a2a; }
+  .t-muse .chat { bottom: 130px; gap: 6px; }
+  .t-muse .sum .link { display: none; }
+  .t-muse .inputbar { bottom: 74px; min-height: 44px; background: #161616; }
+  .t-muse .send { background: transparent; color: #d5d5da; }
+  .t-muse .tabbar { display: flex; position: absolute; left: 22px; right: 22px; bottom: 14px; height: 50px;
+    border-radius: 25px; background: #161616; border: 1px solid #262626; align-items: center; justify-content: space-around; padding: 0 6px; color: #d5d5da; }
+  .t-muse .tabbar span { width: 56px; height: 40px; border-radius: 20px; display: grid; place-items: center; }
+  .t-muse .tabbar span.on { background: #2c2c2e; }
+
+  /* Dots 風（実機の画面に合わせる）：黒地、左にメニュー、右に電話、下に 3 つのタブ */
+  .t-dots, .t-dots .screen { background: #000; }
+  .t-dots .head { background: linear-gradient(#000 62%, rgba(0,0,0,0)); }
+  .t-dots .round { width: 40px; height: 40px; background: #1c1c1e; border-color: #2c2c2e; }
+  .t-dots .avatar { width: 46px; height: 46px; margin-left: -23px; top: 0; background: #fff; }
+  .t-dots .avatar::before, .t-dots .avatar::after { top: 19px; width: 5px; height: 6px; border-radius: 50%; background: #1a1a1c; }
+  .t-dots .avatar::before { left: 15px; } .t-dots .avatar::after { right: 15px; }
+  .t-dots .name { top: 44px; background: rgba(28,28,30,.9); border-color: transparent; font-weight: 700; font-size: 13.5px; }
+  .t-dots .bubble { border-radius: 22px; padding: 11px 15px; }
+  .t-dots .bot .bubble { background: #1f1f1f; }
+  .t-dots .me .bubble { background: #2f2f31; }
+  .t-dots .card, .t-dots .sum { background: #171717; border-color: #2a2a2a; border-radius: 20px; }
+  .t-dots .chat { bottom: 132px; gap: 6px; }
+  .t-dots .sum .link { display: none; }
+  .t-dots .inputbar { bottom: 76px; min-height: 44px; background: #0c0c0c; border-color: #2e2e30; }
+  .t-dots .plus { background: transparent; color: #f2f2f3; }
+  .t-dots .send { background: transparent; color: #f2f2f3; }
+  .t-dots .field .ph { color: #6a6a70; }
+  .t-dots .tabbar { display: flex; position: absolute; left: 70px; right: 70px; bottom: 16px; height: 46px;
+    align-items: center; justify-content: space-between; color: #a9a9af; }
+  .t-dots .tabbar span { width: 62px; height: 44px; border-radius: 22px; display: grid; place-items: center; }
+  .t-dots .tabbar span.on { background: #2c2c2e; }
+  .t-dots .tabbar span.on i { width: 22px; height: 22px; border-radius: 50%; background: #fff; display: block; }
+
+  /* Muse 風（実機の画面に合わせる）：左にメニュー、右に Invite */
+  .t-muse .round.r { width: auto; padding: 0 13px; border-radius: 20px; font-size: 13.5px; font-weight: 500; }
+  .t-muse .avatar { background: #efe6da; }
+  .t-muse .plus { background: transparent; color: #f2f2f3; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="status">
+    <span>19:02</span>
+    <span class="island"></span>
+    <span class="right">
+      <span class="bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span>
+      <span>5G</span>
+      <span class="batt"><i></i></span>
+    </span>
+  </div>
+
+  <div class="head">
+    <div class="round l"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+    <div class="avatar"></div>
+    <div class="name">Assistant</div>
+    <div class="round r"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></div>
+  </div>
+
+  <div class="chat">
+    <div class="row me" id="m-user"><div class="bubble">Call Bistro La Luce and book a table for two at 7 pm tomorrow</div></div>
+    <div class="row bot" id="m-think"><div class="bubble"><span class="dots"><i></i><i></i><i></i></span></div></div>
+    <div class="row bot" id="m-ok"><div class="bubble">Got it. I'll call through Jin Phone.</div></div>
+    <div class="row bot" id="m-call">
+      <div class="card">
+        <div class="top">
+          <div class="ring" id="ring"><div class="pulse" id="pulse"></div><div class="core" id="core"></div></div>
+          <div><div class="ttl">Jin Phone</div><div class="who">Bistro La Luce</div></div>
+          <div class="state"><b id="st-main">Calling</b><span id="st-sub">050 number</span></div>
+        </div>
+        <div class="live" id="live">
+          <span id="l1"><em>Restaurant</em>Hello, Bistro La Luce.</span>
+          <span id="l2"><em>Jin Phone</em>A table for two at 7 pm tomorrow, please.</span>
+          <span id="l3"><em>Restaurant</em>7 pm is full. We have a table at 8 pm.</span>
+          <span id="l4"><em>Jin Phone</em>Then 8 pm for two, please.</span>
+        </div>
+      </div>
+    </div>
+    <div class="row bot" id="m-done"><div class="bubble">Booked. 7 pm was full, so your table is at 8 pm.</div></div>
+    <div class="row bot" id="m-sum">
+      <div class="sum">
+        <div class="k">Booking</div><div class="v">Bistro La Luce</div>
+        <div class="line"><div><div class="k">Date and time</div><div class="v">Tomorrow, 8 pm</div></div><div><div class="k">Guests</div><div class="v">2</div></div></div>
+        <div class="link">View the call transcript ›</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="inputbar">
+    <div class="plus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+    <div class="field" id="field"></div>
+    <div class="send" id="send"></div>
+  </div>
+  <div class="tabbar">
+    <span class="on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-12.6 7.4L4 20l1.2-4.1A8.5 8.5 0 1121 11.5z"/></svg></span>
+    <span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 4v16M13 9h4M13 13h4"/></svg></span>
+    <span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.6.5 1 1.300 1 2.200h5.200c0-.9.4-1.700 1-2.200A6 6 0 0012 3z"/></svg></span>
+    <span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.500 12.500l2.500 2.500 4.500-5"/></svg></span>
+    <span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/><circle cx="16.750" cy="7.250" r="3.250"/><path d="M7.250 13.500l3.250 6.500H4z"/></svg></span>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DURATION = 15;            // 1 周の長さ（秒）
+  var MSG = "Call Bistro La Luce and book a table for two at 7 pm tomorrow";
+  var ICON_PHONE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25c1.1.37 2.3.57 3.6.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>';
+  var ICON_UP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  var ICON_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ICON_WHITE_PHONE = ICON_PHONE.replace('fill="currentColor"', 'fill="#fff"');
+
+  // 時刻表（秒）
+  var T = { typeStart: 0.8, typeEnd: 3.0, send: 3.4, think: 3.9, ok: 4.8, call: 5.6,
+            connect: 6.8, hang: 10.6, done: 11.3, sum: 12.0 };
+  var LINES = [["l1", 6.9], ["l2", 7.8], ["l3", 8.7], ["l4", 9.7]];
+  var CALL_SECONDS = 84;       // 表示上の通話時間 1分24秒
+
+  var THEMES = { grokbot: { name: "Assistant", ph: "Ask Assistant" },
+                 muse:    { name: "Assistant",      ph: "Message" },
+                 dots:    { name: "Assistant",       ph: "Message" } };
+  var themeKey = new URLSearchParams(location.search).get("theme");
+  if (!THEMES[themeKey]) themeKey = "grokbot";
+  var THEME = THEMES[themeKey];
+  document.body.className = "t-" + themeKey;
+  document.querySelector(".name").textContent = THEME.name;
+  var PH = '<span class="ph">' + THEME.ph + '</span>';
+  // 実機の画面に合わせた上部のボタンと下のタブ
+  var MENU = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>';
+  if (themeKey !== "grokbot") document.querySelector(".round.l").innerHTML = MENU;
+  if (themeKey === "muse") document.querySelector(".round.r").textContent = "Invite";
+  if (themeKey === "dots") {
+    document.querySelector(".round.r").innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25c1.1.37 2.3.57 3.6.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>';
+    document.querySelector(".tabbar").innerHTML =
+      '<span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6h-6v6H5a1 1 0 01-1-1z"/></svg></span>' +
+      '<span class="on"><i></i></span>' +
+      '<span><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg></span>';
+  }
+  var MIC = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/></svg>';
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+  var ease = function (x) { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+
+  function appear(el, t, at) {
+    if (t < at) { el.classList.add("hide"); return; }
+    el.classList.remove("hide");
+    var p = ease((t - at) / 0.35);
+    el.style.opacity = p;
+    el.style.transform = "translateY(" + ((1 - p) * 10).toFixed(2) + "px)";
+  }
+  function mmss(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+
+  function render(t) {
+    // 入力欄
+    var field = $("field"), send = $("send");
+    if (t < T.typeStart) {
+      field.innerHTML = PH; send.innerHTML = themeKey === "grokbot" ? ICON_PHONE : MIC;
+    } else if (t < T.send) {
+      var n = Math.round(clamp((t - T.typeStart) / (T.typeEnd - T.typeStart)) * MSG.length);
+      var blink = Math.floor(t * 2) % 2 === 0 || t < T.typeEnd;
+      field.innerHTML = MSG.slice(0, n) + (blink ? '<span class="caret"></span>' : "");
+      send.innerHTML = ICON_UP;
+    } else {
+      field.innerHTML = PH; send.innerHTML = themeKey === "grokbot" ? ICON_PHONE : MIC;
+    }
+
+    appear($("m-user"), t, T.send);
+
+    // 考え中の点
+    var think = $("m-think");
+    if (t >= T.think && t < T.ok) {
+      appear(think, t, T.think);
+      [].forEach.call(think.querySelectorAll("i"), function (d, i) {
+        d.style.opacity = (0.35 + 0.65 * Math.max(0, Math.sin((t - T.think) * 6 - i * 0.9))).toFixed(2);
+      });
+    } else think.classList.add("hide");
+
+    appear($("m-ok"), t, T.ok);
+    appear($("m-call"), t, T.call);
+
+    // 通話カード
+    var ring = $("ring"), pulse = $("pulse"), core = $("core");
+    if (t >= T.hang) {
+      ring.classList.add("done"); pulse.style.opacity = 0; core.innerHTML = ICON_CHECK;
+      $("st-main").textContent = "Call ended"; $("st-sub").textContent = "1 min 24 s";
+    } else {
+      ring.classList.remove("done"); core.innerHTML = ICON_WHITE_PHONE;
+      var ph = ((t - T.call) % 1.1) / 1.1; if (ph < 0) ph = 0;
+      pulse.style.opacity = (0.45 * (1 - ph)).toFixed(2);
+      pulse.style.transform = "scale(" + (1 + ph * 0.55).toFixed(3) + ")";
+      if (t < T.connect) { $("st-main").textContent = "Calling"; $("st-sub").textContent = "050 number"; }
+      else {
+        $("st-main").textContent = mmss(clamp((t - T.connect) / (T.hang - T.connect)) * CALL_SECONDS);
+        $("st-sub").textContent = "On call";
+      }
+    }
+    // 文字起こし（1 行ずつ入れ替え）
+    var live = $("live");
+    if (t < T.connect || t >= T.hang + 0.35) live.classList.add("hide"); else live.classList.remove("hide");
+    LINES.forEach(function (pair, i) {
+      var el = $(pair[0]), start = pair[1], end = i + 1 < LINES.length ? LINES[i + 1][1] : Infinity;
+      var a = ease((t - start) / 0.3) * (1 - ease((t - end) / 0.25));
+      el.style.opacity = t < start ? 0 : a;
+      el.style.transform = "translateY(" + (t < start ? 6 : (1 - ease((t - start) / 0.3)) * 6).toFixed(2) + "px)";
+    });
+
+    appear($("m-done"), t, T.done);
+    appear($("m-sum"), t, T.sum);
+  }
+
+  var q = new URLSearchParams(location.search);
+  if (q.has("t")) { render(parseFloat(q.get("t"))); return; }   // 静止フレーム（動画書き出し用）
+
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) { render(DURATION); return; }
+  var t0 = performance.now();
+  (function loop(now) {
+    render(((now - t0) / 1000) % (DURATION + 1.5));
+    requestAnimationFrame(loop);
+  })(t0);
+})();
+</script>
+</body>
+</html>

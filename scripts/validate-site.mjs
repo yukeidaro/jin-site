@@ -246,7 +246,7 @@ check([...demoClient.matchAll(/\bheading:\s*(?:[^?\n]+\?\s*)?"([^"]+)"/g)]
 
 const pagePairs = [
   ["", home, japanese, "信頼を築くGTMを、AIで支える", "Jin AI | 信頼を築くGTMを、AIで支える",
-    "つながりたいお客様を見つけ、その人の関心と、連絡するべきタイミングを調べます。あなたのチームが見込み客との信頼を築けるよう、どのようにコンタクトするべきかをエージェントがサポートします。"],
+    "会社に合わせたAIエージェントが、届けるべき相手とその関心、連絡するべきタイミングを調べ、文面を用意します。会って信頼を築くのは、あなたのチームです。"],
   ["how-it-works/", howPage, japaneseHow, "仕組み", "仕組み | Jin AI",
     "Jin AI のエージェントが届けるべき相手を調べて一つひとつの連絡を準備し、見込み客との信頼づくりをチームが担う仕組みです。"],
   ["security/", security, japaneseSecurity, "送るものは、あなたが決める。", "セキュリティ | Jin AI",
@@ -397,7 +397,7 @@ check(home.includes(`<title>${homeTitle}</title>`), "Root must use the approved 
 for (const [attribute, name] of [["property", "og:title"], ["name", "twitter:title"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeTitle}">`), `Root must use the approved ${name}.`);
 }
-const homeDescription = "Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust.";
+const homeDescription = "AI agents tailored to your company find the right people, learn what they care about and when to reach out, and draft outreach. Your team builds the trust.";
 for (const [attribute, name] of [["name", "description"], ["property", "og:description"], ["name", "twitter:description"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeDescription}">`), `Root must use the approved ${name}.`);
 }
@@ -1667,7 +1667,7 @@ check(access.note === waitlistNote && access.hero_note === waitlistNote &&
   access.form.privacy_note === "We use these details for waitlist updates and, if you request one, to arrange your demo." &&
   agent.includes(`<p>${waitlistNote}</p>`) &&
   llms.includes(`[Join the waitlist](https://jinai.md/#waitlist). ${waitlistNote}`) &&
-  llms.includes("- [Canonical Human page](https://jinai.md/): Company and employee value, how it works, data and waitlist signup, with an optional demo request."),
+  llms.includes("- [Canonical Human page](https://jinai.md/): What Jin AI's agents do, what your team does, common questions and waitlist signup, with an optional demo request."),
   "The fact source, Agent reference and LLM index must use the exact R13e waitlist copy.");
 for (const [page, initial, demo, fallback, ja] of [
   [home, waitlistNote, "Then you'll pick a time for your demo.",
@@ -1726,7 +1726,9 @@ check(cssBlock(englishCss, ".hero-eyebrow {").includes("display: block") &&
   "Hero label and muted tools note must use the shared theme.");
 check(content.product.headline === "AI GTM Agent for Earning Trust" &&
   content.product.description === "Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust." &&
-  content.direct_answers.find(answer => answer.id === "what-is-jin-ai")?.answer === content.product.description &&
+  content.direct_answers.find(answer => answer.id === "what-is-jin-ai")?.answer ===
+    content.product.description.replace("Jin finds", "Jin AI is an AI GTM agent for B2B marketing teams. It finds") &&
+  content.product.meta_description === homeDescription &&
   content.product.availability === "Jin AI is in private beta. We are working through the waitlist." &&
   content.direct_answers.find(answer => answer.id === "is-jin-ai-available")?.answer === content.product.availability,
   "Product facts must use the GTM agent headline, description and private-beta availability.");

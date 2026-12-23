@@ -1705,6 +1705,22 @@ test("English welcome localizes every payment state without changing the status 
   }
 });
 
+test("the English hero ships its own English clips, without product names", async () => {
+  const f = fixture({ html: englishPhoneHtml });
+  f.run(phoneSource);
+  const shipped = Array.from(f.window.JIN_PHONE.heroRecordings);
+  assert.equal(shipped.length, 3);
+  for (const entry of shipped) {
+    assert.match(entry.src, /^\/ja\/phone\/img\/rec-[a-z-]+-mock-en\.mp4$/);
+    assert.match(entry.poster, /^\/ja\/phone\/img\/rec-[a-z-]+-mock-en\.webp$/);
+    assert.equal(entry.notes, false);
+    assert.doesNotMatch(entry.name + entry.label, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|Muse|Grok|Dot|Claude|ChatGPT|Gemini|OpenClaw/u);
+  }
+  await f.document.querySelector("video").dispatch("loadeddata");
+  assert.equal(f.document.querySelector("[data-hero-mock]").hidden, true);
+  assert.equal(f.document.querySelector("[data-hero-caption]").hidden, true);
+});
+
 test("English recordings localize the caption and restore the English mock on failure", async () => {
   const f = fixture({ html: englishPhoneHtml, recordings: heroRecordings.map(entry => ({ ...entry, label: `${entry.name} recording` })) });
   f.run(phoneSource);

@@ -369,7 +369,7 @@ function renderJsonLd(source) {
       "@id": `${source.canonical_url}#webpage`,
       url: source.canonical_url,
       name: `${source.product.name} | ${source.product.headline}`,
-      description: source.product.description,
+      description: source.product.meta_description,
       dateModified: source.last_updated,
       inLanguage: source.language,
       isPartOf: { "@id": `${source.canonical_url}#website` },
@@ -570,7 +570,7 @@ ${source.product.harness_definition}
 
 ## Primary resources
 
-- [Canonical Human page](${source.resources.human_page}): Company and employee value, how it works, data and waitlist signup, with an optional demo request.
+- [Canonical Human page](${source.resources.human_page}): What Jin AI's agents do, what your team does, common questions and waitlist signup, with an optional demo request.
 - [Agent reference](${source.resources.agent_page}): Status-aware HTML with direct answers, capabilities, data principles and founders.
 - [Structured fact source](${source.resources.structured_data}): Public JSON used to generate agent-facing derivatives.
 - [Sitemap](${source.resources.sitemap}): Canonical indexable URLs.
