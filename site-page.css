@@ -54,10 +54,9 @@
 .home-page .agent-row:nth-child(2) .art-stage { background-position: 12% 90%; background-size: 190%; }
 .home-page .agent-row:nth-child(3) .art-stage { background-image: url("/assets/art/dusk.webp"); }
 .home-page .agent-row:nth-child(4) .art-stage { background-position: 88% 55%; background-size: 170%; }
-.home-page .art-window { position: absolute; top: 56px; bottom: 56px; left: 56px; right: 0; overflow: hidden; border-radius: 14px 0 0 14px; box-shadow: 0 24px 64px rgba(0, 0, 0, .28); }
-.home-page .art-window video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 100% 0; }
-.home-page [data-demo-scene="letter"] video, .home-page [data-demo-scene="event"] video { object-position: 42% 0; }
-.home-page [data-demo-scene="gift"] video { object-position: 30% 0; }
+/* Each clip shows its whole 16:9 frame: never crop the app screen. */
+.home-page .art-window { position: absolute; top: 50%; left: 16px; right: 16px; aspect-ratio: 16 / 9; transform: translateY(-50%); overflow: hidden; border-radius: 12px; box-shadow: 0 24px 64px rgba(0, 0, 0, .28); }
+.home-page .art-window video { display: block; width: 100%; height: 100%; object-fit: contain; }
 .home-page .how-more { display: flex; width: fit-content; min-height: 48px; margin: 56px auto 0; }
 
 /* FAQ */
@@ -125,7 +124,7 @@
   .home-page #solution .h2, .home-page:lang(ja) #solution .h2 { font-size: 29px; }
   .home-page .how-title { margin-bottom: 48px; }
   .home-page .agent-copy h3 { font-size: 23px; }
-  .home-page .art-window { top: 28px; bottom: 28px; left: 24px; border-radius: 10px 0 0 10px; }
+  .home-page .art-window { left: 12px; right: 12px; border-radius: 8px; }
   .home-page .faq-head { padding: 32px 24px; }
   .home-page .faq-list { width: 100%; padding: 12px 24px; }
   .home-page .faq-list details p { padding-right: 0; }

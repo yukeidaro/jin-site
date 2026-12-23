@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "content_version": "2.0",
-  "last_updated": "2026-12-15",
+  "last_updated": "2026-12-23",
   "language": "en",
   "canonical_url": "https://jinai.md/",
   "resources": {
@@ -22,6 +22,7 @@
     "headline": "AI GTM Agent for Earning Trust",
     "category": "AI GTM agent for marketing teams",
     "description": "Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust.",
+    "meta_description": "AI agents tailored to your company find the right people, learn what they care about and when to reach out, and draft outreach. Your team builds the trust.",
     "harness_definition": "An AI harness is the instructions, skills, memory and connected tools around an AI agent that make it work for a role.",
     "status": "building",
     "availability": "Jin AI is in private beta. We are working through the waitlist.",
@@ -133,7 +134,22 @@
     {
       "id": "what-is-jin-ai",
       "question": "What is Jin AI?",
-      "answer": "Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust."
+      "answer": "Jin AI is an AI GTM agent for B2B marketing teams. It finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust."
+    },
+    {
+      "id": "can-claude-or-codex-do-this",
+      "question": "Can't I do this with Claude or Codex?",
+      "answer": "They can write the email. You still have to find the right person, learn what they care about and pick the right time. Jin's agents separate what people should do from what AI should do, and take on the AI's part."
+    },
+    {
+      "id": "what-do-people-and-ai-do",
+      "question": "What does the AI do, and what does your team do?",
+      "answer": "Jin's agents work out who to contact, when and what to say, and draft outreach with sources. Your team approves what goes out, meets potential customers and builds the relationship."
+    },
+    {
+      "id": "which-agents-does-jin-have",
+      "question": "What agents does Jin AI have?",
+      "answer": "Examples are a research agent that finds the right companies and people, a letter agent that writes to each person, a gift agent that suggests a thank-you gift for people you have met, and an event agent that finds events where your buyers will be."
     },
     {
       "id": "is-jin-ai-available",

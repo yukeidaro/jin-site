@@ -10,7 +10,11 @@ window.JIN_PHONE_CONFIG = {
     "ChatGPT",
     "Gemini"
   ],
-  "heroRecordings": [],
+  "heroRecordings": [
+    { "name": "Assistant 1", "src": "/ja/phone/img/rec-muse-mock-en.mp4", "poster": "/ja/phone/img/rec-muse-mock-en.webp", "width": 720, "height": 1296, "label": "AI assistant screen 1", "notes": false },
+    { "name": "Assistant 2", "src": "/ja/phone/img/rec-grok-bot-mock-en.mp4", "poster": "/ja/phone/img/rec-grok-bot-mock-en.webp", "width": 720, "height": 1296, "label": "AI assistant screen 2", "notes": false },
+    { "name": "Assistant 3", "src": "/ja/phone/img/rec-dots-mock-en.mp4", "poster": "/ja/phone/img/rec-dots-mock-en.webp", "width": 720, "height": 1296, "label": "AI assistant screen 3", "notes": false }
+  ],
   "plans": [
     {
       "id": "standard",
