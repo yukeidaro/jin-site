@@ -61,6 +61,15 @@ R13e approved CTA flow (Yu, 2026-10-21): **Join the waitlist** / **ウェイト�
 - Vary weight: one dominant visual per section.
 - Must work at 375px wide with no horizontal scroll.
 
+## Security and personal data
+
+- This repository is public, and every file listed in `scripts/build-pages.mjs` is served to anyone. Never commit keys, sign-up data or customer names.
+- The forms collect names, emails, phone numbers and other details. Jin AI's waitlist and demo forms go to Apps Script; the Jin Phone form goes to Supabase (`phone/config.js`). Send the details nowhere else, and never put them in a log or an analytics event. The one URL that carries them is the Cal.com booking link, which opens with the visitor's name and email filled in.
+- Show success only after the server confirms that the request was saved. Show an email as sent only after the server confirms it.
+- Keys and sheet IDs for the Apps Script files in `scripts/` live in Script Properties, not in the code.
+- Do not add a new outside script, tracker or form backend without Yu's OK, and update both privacy pages when what we collect changes.
+- Ask Yu before creating a PR, publishing or sending email (Yu, 2026-12-24).
+
 ## Parallel work
 
 Several agent sessions (Claude Code, Copilot CLI) work on this repo at the same time. Never switch branches in a checkout another session may be using, and never commit another session's changes.
