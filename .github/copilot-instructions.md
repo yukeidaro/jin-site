@@ -29,6 +29,7 @@ R13e approved CTA flow (Yu, 2026-10-21): **Join the waitlist** / **ウェイト�
 ## Facts and status
 
 - `agent/content.json` is the single fact source. Change facts there, then run `node scripts/generate-aeo.mjs`. Never edit inside `GENERATED:*` markers by hand.
+- Names (2026-12-24): other companies and people are called Jin AI or Jin, so `identity` (registered name, corporate number, address) and `phone` in `agent/content.json` tell search engines and AI assistants which one this is. The pages about the company and Jin Phone define those entities in JSON-LD, their meta descriptions start with the name, and Company shows the corporate number and both products. Japanese registered names live in `scripts/generate-aeo.mjs`. Never name the other companies. Each deploy reports the sitemap URLs to IndexNow (`scripts/indexnow.mjs`).
 - AEO: Generate `llms.txt`, JSON-LD and `/agent/` from `agent/content.json` with `node scripts/generate-aeo.mjs`; never edit these derivatives by hand.
 - Human pages (`/`, `/how-it-works/` and their Japanese twins) do not show status labels (Yu, 2026-10-19). `/agent/` and `llms.txt` keep the Live/Building/Next facts from `agent/content.json`. Never claim a Building or Next item is available today in any copy.
 - No prices anywhere on the site, including machine-readable formats, with one exception (Yu, 2026-12-22): the waitlist form says **After the free trial, Jin AI starts at $2,000 per month or more.** and asks whether that fits the budget. Its source is `early_access.form.waitlist.budget`.

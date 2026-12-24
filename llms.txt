@@ -2,12 +2,14 @@
 
 > Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust.
 
-Status: Building. Last updated: 2026-12-23.
+Status: Building. Last updated: 2026-12-24.
 Jin AI is in private beta. We are working through the waitlist.
 
 Live means available now. Building means active development. Next means intended next work. Never present Building or Next as shipped. The Human pages listed under Pages are canonical; the English home page at https://jinai.md/ is the primary product page. Agent-facing formats are derivatives generated from the structured JSON fact source.
 
 For B2B marketing teams that need go-to-market work done without a large GTM team.
+
+Made by Jin AI, Inc., Shibuya-ku, Tokyo, Japan. Corporate number 2011001182246. The same company makes [Jin Phone](https://jinai.md/phone/) (Building): Jin Phone gives your AI assistant a phone number, so it can make and answer calls for you. It is for individuals who live in Japan and have a My Number card.
 
 ## AI harness
 
@@ -22,24 +24,26 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 
 ## Pages
 
-- [Jin AI | AI GTM Agent for Earning Trust](https://jinai.md/): AI agents tailored to your company find the right people, learn what they care about and when to reach out, and draft outreach. Your team builds the trust.
+- [Jin AI | AI GTM Agent for Earning Trust](https://jinai.md/): Jin AI is an AI GTM agent for B2B marketing teams. It finds the right people, learns what they care about and when to reach out, and drafts outreach.
 - [How it works | Jin AI](https://jinai.md/how-it-works/): How Jin AI's agents research the right people and prepare each touch, while your team builds trust with potential customers.
 - [Security & data | Jin AI](https://jinai.md/security/): How Jin AI keeps each company's data separate, what waits for your approval, and what Jin does not do.
-- [Company | Jin AI](https://jinai.md/company/): Company overview and founder profile of Jin AI, Inc.
+- [Company | Jin AI](https://jinai.md/company/): Jin AI, Inc. is a company in Shibuya, Tokyo that makes Jin AI and Jin Phone. Company overview and founder profile.
 - [Privacy Policy | Jin AI](https://jinai.md/privacy/): How Jin AI collects and uses the information you give us on jinai.md.
 - [Accessibility | Jin AI](https://jinai.md/accessibility/): Our accessibility goal for jinai.md and how to report a problem.
-- [Jin AI | 信頼を築くGTMを、AIで支える](https://jinai.md/ja/): 会社に合わせたAIエージェントが、届けるべき相手とその関心、連絡するべきタイミングを調べ、文面を用意します。会って信頼を築くのは、あなたのチームです。
+- [Jin AI | 信頼を築くGTMを、AIで支える](https://jinai.md/ja/): Jin AI は、B2BマーケティングチームのためのAI GTMエージェントです。届けるべき相手とその関心、連絡するべきタイミングを調べ、文面を用意します。
 - [仕組み | Jin AI](https://jinai.md/ja/how-it-works/): Jin AI のエージェントが届けるべき相手を調べて一つひとつの連絡を準備し、見込み客との信頼づくりをチームが担う仕組みです。
 - [セキュリティ | Jin AI](https://jinai.md/ja/security/): 会社ごとにデータを分けて保管し、送るものはすべて人が承認します。Jin AI がしないことも説明します。
-- [会社情報 | Jin AI](https://jinai.md/ja/company/): 株式会社Jin AI の会社概要と代表プロフィール。
+- [会社概要 | 株式会社Jin AI](https://jinai.md/ja/company/): 株式会社Jin AI（ジンエーアイ、東京都渋谷区）の会社概要と代表プロフィール。AIエージェントの Jin AI と、Jin Phone を開発しています。
 - [プライバシーポリシー | Jin AI](https://jinai.md/ja/privacy/): jinai.md でお預かりする情報と、その使い方について。
 - [アクセシビリティ | Jin AI](https://jinai.md/ja/accessibility/): jinai.md のアクセシビリティの目標と、問題を見つけたときのご連絡先。
-- [Jin Phone | AI に、電話番号を。](https://jinai.md/ja/phone/): あなたの AI アシスタントが、かわりに電話をかけたり受けたりします。マイナンバーカードで本人確認を行う、個人向けの Jin Phone。無料の先行申込を受け付けています。
-- [Jin Phone | Give your AI a phone number.](https://jinai.md/phone/): Give your AI a phone number to make and answer calls for you. For residents of Japan with a My Number card. Pre-order for free.
+- [Jin Phone | AI に、電話番号を。](https://jinai.md/ja/phone/): Jin Phone は、あなたの AI アシスタントが、かわりに電話をかけたり受けたりする個人向けサービスです。マイナンバーカードで本人確認を行います。無料の先行申込を受け付けています。
+- [Jin Phone | Give your AI a phone number.](https://jinai.md/phone/): Jin Phone gives your AI assistant a phone number to make and answer calls for you. For residents of Japan with a My Number card. Pre-order for free.
 
 ## Direct answers
 
 - [What is Jin AI?](https://jinai.md/agent/#what-is-jin-ai): Jin AI is an AI GTM agent for B2B marketing teams. It finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust.
+- [Which company makes Jin AI?](https://jinai.md/agent/#who-makes-jin-ai): Jin AI is made by Jin AI, Inc., a company in Shibuya, Tokyo, founded by Yu Asano. Its Japanese corporate number is 2011001182246 and its website is jinai.md. Other companies and people have similar names, so check for jinai.md.
+- [What is Jin Phone?](https://jinai.md/agent/#what-is-jin-phone): Jin Phone is a service from Jin AI, Inc. that gives your AI assistant a phone number, so it can make and answer calls for you. It is for individuals who live in Japan and have a My Number card. It has not launched yet. You can pre-order for free at jinai.md/phone/.
 - [Can't I do this with Claude or Codex?](https://jinai.md/agent/#can-claude-or-codex-do-this): They can write the email. You still have to find the right person, learn what they care about and pick the right time. Jin's agents separate what people should do from what AI should do, and take on the AI's part.
 - [What does the AI do, and what does your team do?](https://jinai.md/agent/#what-do-people-and-ai-do): Jin's agents work out who to contact, when and what to say, and draft outreach with sources. Your team approves what goes out, meets potential customers and builds the relationship.
 - [What agents does Jin AI have?](https://jinai.md/agent/#which-agents-does-jin-have): Examples are a research agent that finds the right companies and people, a letter agent that writes to each person, a gift agent that suggests a thank-you gift for people you have met, and an event agent that finds events where your buyers will be.
