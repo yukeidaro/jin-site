@@ -246,13 +246,13 @@ check([...demoClient.matchAll(/\bheading:\s*(?:[^?\n]+\?\s*)?"([^"]+)"/g)]
 
 const pagePairs = [
   ["", home, japanese, "信頼を築くGTMを、AIで支える", "Jin AI | 信頼を築くGTMを、AIで支える",
-    "会社に合わせたAIエージェントが、届けるべき相手とその関心、連絡するべきタイミングを調べ、文面を用意します。会って信頼を築くのは、あなたのチームです。"],
+    "Jin AI は、B2BマーケティングチームのためのAI GTMエージェントです。届けるべき相手とその関心、連絡するべきタイミングを調べ、文面を用意します。"],
   ["how-it-works/", howPage, japaneseHow, "仕組み", "仕組み | Jin AI",
     "Jin AI のエージェントが届けるべき相手を調べて一つひとつの連絡を準備し、見込み客との信頼づくりをチームが担う仕組みです。"],
   ["security/", security, japaneseSecurity, "送るものは、あなたが決める。", "セキュリティ | Jin AI",
     "会社ごとにデータを分けて保管し、送るものはすべて人が承認します。Jin AI がしないことも説明します。"],
-  ["company/", company, japaneseCompany, "会社概要", "会社情報 | Jin AI",
-    "株式会社Jin AI の会社概要と代表プロフィール。"],
+  ["company/", company, japaneseCompany, "会社概要", "会社概要 | 株式会社Jin AI",
+    "株式会社Jin AI（ジンエーアイ、東京都渋谷区）の会社概要と代表プロフィール。AIエージェントの Jin AI と、Jin Phone を開発しています。"],
   ["privacy/", privacy, japanesePrivacy, "プライバシーポリシー", "プライバシーポリシー | Jin AI",
     "jinai.md でお預かりする情報と、その使い方について。"],
   ["accessibility/", accessibility, japaneseAccessibility, "アクセシビリティ", "アクセシビリティ | Jin AI",
@@ -397,7 +397,7 @@ check(home.includes(`<title>${homeTitle}</title>`), "Root must use the approved 
 for (const [attribute, name] of [["property", "og:title"], ["name", "twitter:title"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeTitle}">`), `Root must use the approved ${name}.`);
 }
-const homeDescription = "AI agents tailored to your company find the right people, learn what they care about and when to reach out, and draft outreach. Your team builds the trust.";
+const homeDescription = "Jin AI is an AI GTM agent for B2B marketing teams. It finds the right people, learns what they care about and when to reach out, and drafts outreach.";
 for (const [attribute, name] of [["name", "description"], ["property", "og:description"], ["name", "twitter:description"]]) {
   check(home.includes(`<meta ${attribute}="${name}" content="${homeDescription}">`), `Root must use the approved ${name}.`);
 }
@@ -1235,8 +1235,8 @@ for (const [relativePath, source] of [
 
 const draftPages = [
   ["company/", company, "Company", "Company overview",
-    "Company overview and founder profile of Jin AI, Inc.",
-    "Company overview Company nameJin AI, Inc. RepresentativeYu Asano, Representative Director BusinessDevelopment and provision of AI agents AddressEX Ebisu-Nishi Building 5F, 2-8-4 Ebisu-Nishi, Shibuya-ku, Tokyo 150-0021, Japan CapitalJPY 990,000 Contacthello@jinai.md Websitehttps://jinai.md/ Founder Yu AsanoRepresentative Director After graduating from Keio University in economics, joined Microsoft. Led marketing for Microsoft products including Teams Rooms, and go-to-market for Azure. Most recently automated marketing work with AI agents, then founded Jin AI, Inc. LinkedIn"]
+    "Jin AI, Inc. is a company in Shibuya, Tokyo that makes Jin AI and Jin Phone. Company overview and founder profile.",
+    "Company overview Company nameJin AI, Inc. RepresentativeYu Asano, Representative Director BusinessDevelopment and provision of AI agents ProductsJin AI (AI GTM agent for B2B marketing teams)Jin Phone (a phone number for your AI assistant, open for pre-order) AddressEX Ebisu-Nishi Building 5F, 2-8-4 Ebisu-Nishi, Shibuya-ku, Tokyo 150-0021, Japan Corporate number2011001182246 CapitalJPY 990,000 Contacthello@jinai.md Websitehttps://jinai.md/ Founder Yu AsanoRepresentative Director After graduating from Keio University in economics, joined Microsoft. Led marketing for Microsoft products including Teams Rooms, and go-to-market for Azure. Most recently automated marketing work with AI agents, then founded Jin AI, Inc. LinkedIn"]
 ];
 for (const [route, source, title, heading, description, expectedCopy] of draftPages) {
   const main = source.match(/<main\b([^>]*)>([\s\S]*?)<\/main>/);
@@ -1247,7 +1247,7 @@ for (const [route, source, title, heading, description, expectedCopy] of draftPa
     main?.[1].includes("draft-article") &&
     !(main?.[2] || "").includes('class="mono-label"'),
     `/${route} needs its English title, exact H1 and article layout.`);
-  // Company overview and founder profile approved by Yu, 2026-12-11.
+  // Company overview and founder profile approved by Yu, 2026-12-11. Products and corporate number added 2026-12-24.
   check(visible === expectedCopy && !/\b(?:investor|team photos)\b/i.test(visible) &&
     !/<img\b/.test(main?.[2] || ""),
     `/${route} must contain only the supplied copy (Yu-approved company overview and founder), with no photos.`);
@@ -2026,6 +2026,30 @@ const citedSources = content.evidence.filter(item => item.source_url).map(item =
 check(homeWebPage && (citedSources.length ?
   JSON.stringify(homeWebPage.citation) === JSON.stringify(citedSources) : !Object.hasOwn(homeWebPage, "citation")),
   "The home WebPage must cite its evidence URLs only when they are non-empty.");
+
+// Search engines and AI assistants confuse Jin AI with similar names, so the pages about the company and
+// Jin Phone must spell out who they are. A bare @id pointing at a node nobody defines is not enough.
+for (const [filename, ja] of [["index.html", false], ["ja/index.html", true], ["company/index.html", false],
+  ["ja/company/index.html", true], ["phone/index.html", false], ["ja/phone/index.html", true]]) {
+  const nodes = jsonLdByFile.get(filename) || [];
+  const entities = [...nodes, ...nodes.flatMap(node => [node.about, node.publisher])].filter(node => node?.["@type"]);
+  const organization = entities.find(node => node["@id"] === "https://jinai.md/#organization");
+  check(organization?.["@type"] === "Organization" && organization.name === "Jin AI" &&
+    organization.legalName === (ja ? "株式会社Jin AI" : "Jin AI, Inc.") &&
+    organization.identifier?.value === content.identity.corporate_number &&
+    organization.address?.postalCode === content.identity.address.postal_code,
+    `${filename} JSON-LD must define the company with its registered name, corporate number and address.`);
+  if (!/^(?:index|phone\/index|ja\/phone\/index)\.html$/.test(filename)) continue;
+  const phone = entities.find(node => node["@id"] === "https://jinai.md/ja/phone/#service");
+  check(phone?.["@type"] === "Service" && phone.name === "Jin Phone" && !Object.hasOwn(phone, "offers") &&
+    phone.provider?.["@id"] === "https://jinai.md/#organization",
+    `${filename} JSON-LD must define Jin Phone as a service of the company, without prices.`);
+}
+for (const [ja, page] of [[false, company], [true, japaneseCompany]]) {
+  check(page.includes(`<dt>${ja ? "法人番号" : "Corporate number"}</dt><dd>${content.identity.corporate_number}</dd>`) &&
+    page.includes(`<a href="${ja ? "/ja" : ""}/phone/">Jin Phone</a>`),
+    "Company overview must show the corporate number from the fact source and link to Jin Phone.");
+}
 
 const faqPages = jsonLdByFile.get("agent/index.html").filter(node => node["@type"] === "FAQPage");
 check(faqPages.length === 1, "Agent must contain exactly one generated FAQPage.");

@@ -28,7 +28,13 @@ function validate(source) {
   assert(allowedStatuses.has(source.solution?.status), "Solution status is invalid.");
   assert(Array.isArray(source.direct_answers) && source.direct_answers.length >= 5,
     "At least five direct answers are required.");
-  assert(source.identity?.legal_name === "Jin AI", "Identity legal name must be Jin AI.");
+  assert(source.identity?.legal_name === "Jin AI, Inc.", "Identity legal name must be Jin AI, Inc.");
+  assert(/^\d{13}$/.test(source.identity.corporate_number), "Identity needs its 13-digit corporate number.");
+  assert(["street", "locality", "region", "postal_code", "country"].every(key => source.identity.address?.[key]?.trim()),
+    "Identity needs its registered address.");
+  assert(source.phone?.name === "Jin Phone" && allowedStatuses.has(source.phone.status) &&
+    source.phone.url === "https://jinai.md/phone/" && source.phone.category?.trim() && source.phone.description?.trim(),
+  "Jin Phone needs its name, status, URL, category and description.");
   assert(Array.isArray(source.identity.same_as) && source.identity.same_as.length >= 1, "Identity must declare a sameAs list for entity disambiguation.");
   assert(typeof source.product.harness_definition === "string" && source.product.harness_definition.trim(),
     "The product needs an AI harness definition.");
@@ -318,17 +324,62 @@ ${rows([fields.slice(5, 7), fields.slice(7, 9)])}
     <p class="waitalt">${ja ? "ご質問・ご意見: " : "Questions or feedback? "}${renderEmail(access.contact_email, ja)}</p>`;
 }
 
+// Registered Japanese names (National Tax Agency corporate number site, 2026-12-22). English pages must not contain Japanese.
+const japaneseIdentity = {
+  legalName: "株式会社Jin AI",
+  reading: "ジンエーアイ",
+  founder: "浅野 悠",
+  address: { street: "恵比寿西2丁目8-4 EX恵比寿西ビル5F", locality: "渋谷区", region: "東京都" },
+  phoneCategory: "AI アシスタント向けの電話サービス"
+};
+
+function organizationNode(source, language) {
+  const ja = language === "ja";
+  const { legal_name: legalName, corporate_number: corporateNumber, address, same_as: sameAs } = source.identity;
+  const place = ja ? japaneseIdentity.address : address;
+  return {
+    "@type": "Organization",
+    "@id": `${source.canonical_url}#organization`,
+    name: source.product.name,
+    legalName: ja ? japaneseIdentity.legalName : legalName,
+    alternateName: ja ? [japaneseIdentity.legalName, japaneseIdentity.reading, legalName] : [legalName, "jinai.md"],
+    url: source.canonical_url,
+    logo: "https://jinai.md/brand/jin-mark.svg",
+    email: source.early_access.contact_email,
+    identifier: { "@type": "PropertyValue", propertyID: ja ? "法人番号" : "Japan Corporate Number", value: corporateNumber },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: place.street,
+      addressLocality: place.locality,
+      addressRegion: place.region,
+      postalCode: address.postal_code,
+      addressCountry: address.country
+    },
+    sameAs
+  };
+}
+
+// One entity for both Phone pages. No offers or prices: the service is before launch.
+function phoneNode(source, { language, description, provider }) {
+  const ja = language === "ja";
+  return {
+    "@type": "Service",
+    "@id": "https://jinai.md/ja/phone/#service",
+    name: source.phone.name,
+    serviceType: ja ? japaneseIdentity.phoneCategory : source.phone.category,
+    url: ja ? "https://jinai.md/ja/phone/" : source.phone.url,
+    description,
+    areaServed: { "@type": "Country", name: ja ? "日本" : "Japan" },
+    provider
+  };
+}
+
 function renderJsonLd(source) {
   const citations = source.evidence.filter((item) => item.source_url).map((item) => item.source_url);
   const graph = [
     {
-      "@type": "Organization",
-      "@id": `${source.canonical_url}#organization`,
-      name: source.product.name,
-      legalName: source.identity.legal_name,      url: source.canonical_url,
-      logo: "https://jinai.md/brand/jin-mark.svg",
+      ...organizationNode(source, "en"),
       description: source.product.description,
-      sameAs: source.identity.same_as,
       founder: source.founders.map((founder) => ({ "@id": `${source.canonical_url}#${founder.name === "Yu Asano" ? "yu-asano" : "tomoya-kato"}` }))
     },
     ...source.founders.map((founder) => ({
@@ -364,6 +415,11 @@ function renderJsonLd(source) {
       },
       creator: { "@id": `${source.canonical_url}#organization` }
     },
+    phoneNode(source, {
+      language: "en",
+      description: source.phone.description,
+      provider: { "@id": `${source.canonical_url}#organization` }
+    }),
     {
       "@type": "WebPage",
       "@id": `${source.canonical_url}#webpage`,
@@ -403,7 +459,8 @@ ${JSON.stringify({
 </script>`;
 }
 
-function renderPageJsonLd(source, document, language, about = `${source.canonical_url}#software`) {
+// `entity` spells out the page's subject in the page language: the company, or Jin Phone with its provider.
+function renderPageJsonLd(source, document, language, entity) {
   assert(["en", "ja"].includes(language), "WebPage JSON-LD needs a supported page language.");
   const url = document.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
   const title = document.match(/<title>([^<]+)<\/title>/)?.[1];
@@ -411,6 +468,7 @@ function renderPageJsonLd(source, document, language, about = `${source.canonica
   assert(url && title && description,
     "WebPage JSON-LD needs the page's canonical URL, title and meta description.");
   const name = language === "en" ? title.replaceAll("&amp;", "&") : title;
+  const publisher = { "@id": `${source.canonical_url}#organization` };
   return `<script type="application/ld+json">
 ${JSON.stringify({
     "@context": "https://schema.org",
@@ -421,8 +479,9 @@ ${JSON.stringify({
     description,
     inLanguage: language,
     isPartOf: { "@id": `${source.canonical_url}#website` },
-    about: { "@id": about },
-    publisher: { "@id": `${source.canonical_url}#organization` }
+    about: entity === "phone" ? phoneNode(source, { language, description, provider: publisher }) :
+      { "@id": `${source.canonical_url}#software` },
+    publisher: entity ? organizationNode(source, language) : publisher
   }, null, 2).replaceAll("<", "\\u003c")}
 </script>`;
 }
@@ -495,6 +554,11 @@ ${howFeatures}
   <p>${statusGuidance}</p>
 ${capabilities}
 
+  <h2>${escapeHtml(source.phone.name)}</h2>
+  <p><span class="badge" data-status="${source.phone.status}">${statusLabels[source.phone.status]}</span></p>
+  <p>${escapeHtml(source.phone.description)}</p>
+  <p><a href="${escapeHtml(source.phone.url)}">${escapeHtml(source.phone.name)}</a></p>
+
   <h2>Direct questions and answers</h2>
 ${answers}
 
@@ -563,6 +627,8 @@ ${source.product.availability}
 ${statusGuidance} The Human pages listed under Pages are canonical; the English home page at ${source.canonical_url} is the primary product page. Agent-facing formats are derivatives generated from the structured JSON fact source.
 
 For ${source.audience.primary}.
+
+Made by ${source.identity.legal_name}, ${source.identity.address.locality}, ${source.identity.address.region}, Japan. Corporate number ${source.identity.corporate_number}. The same company makes [${source.phone.name}](${source.phone.url}) (${statusLabels[source.phone.status]}): ${source.phone.description}
 
 ## AI harness
 
@@ -663,27 +729,27 @@ await updateGeneratedFile(path.join(root, "index.html"), [
 ]);
 
 await updateGeneratedFile(path.join(root, "ja", "index.html"), [
-  ["JSON_LD", document => renderPageJsonLd(data, document, "ja")],
+  ["JSON_LD", document => renderPageJsonLd(data, document, "ja", "company")],
   ["CTA_HERO", renderCta(data, { centred: false, language: "ja" })],
   ["CTA_FINAL", renderCta(data, { centred: true, language: "ja" })]
 ]);
 
 for (const route of ["how-it-works", "security", "company", "privacy", "accessibility"]) {
   await updateGeneratedFile(path.join(root, route, "index.html"), [
-    ["JSON_LD", document => renderPageJsonLd(data, document, "en")]
+    ["JSON_LD", document => renderPageJsonLd(data, document, "en", route === "company" ? "company" : undefined)]
   ]);
 }
 
 for (const route of ["how-it-works", "security", "company", "privacy", "accessibility"]) {
   await updateGeneratedFile(path.join(root, "ja", route, "index.html"), [
-    ["JSON_LD", document => renderPageJsonLd(data, document, "ja")]
+    ["JSON_LD", document => renderPageJsonLd(data, document, "ja", route === "company" ? "company" : undefined)]
   ]);
 }
 
 // Both Phone pages describe the same service, separate from the Jin AI software entity.
 for (const [route, language] of [["ja/phone", "ja"], ["phone", "en"]]) {
   await updateGeneratedFile(path.join(root, route, "index.html"), [
-    ["JSON_LD", document => renderPageJsonLd(data, document, language, "https://jinai.md/ja/phone/#service")]
+    ["JSON_LD", document => renderPageJsonLd(data, document, language, "phone")]
   ]);
 }
 

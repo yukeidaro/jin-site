@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "content_version": "2.0",
-  "last_updated": "2026-12-23",
+  "last_updated": "2026-12-24",
   "language": "en",
   "canonical_url": "https://jinai.md/",
   "resources": {
@@ -12,9 +12,19 @@
     "sitemap": "https://jinai.md/sitemap.xml"
   },
   "identity": {
-    "legal_name": "Jin AI",
+    "legal_name": "Jin AI, Inc.",
+    "corporate_number": "2011001182246",
+    "address": {
+      "street": "EX Ebisu-Nishi Building 5F, 2-8-4 Ebisu-Nishi",
+      "locality": "Shibuya-ku",
+      "region": "Tokyo",
+      "postal_code": "150-0021",
+      "country": "JP"
+    },
     "same_as": [
-      "https://github.com/yukeidaro/jin-site"
+      "https://github.com/yukeidaro/jin-site",
+      "https://github.com/Jin-AI-md",
+      "https://www.houjin-bangou.nta.go.jp/henkorireki-johoto.html?selHouzinNo=2011001182246"
     ]
   },
   "product": {
@@ -22,11 +32,18 @@
     "headline": "AI GTM Agent for Earning Trust",
     "category": "AI GTM agent for marketing teams",
     "description": "Jin finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust.",
-    "meta_description": "AI agents tailored to your company find the right people, learn what they care about and when to reach out, and draft outreach. Your team builds the trust.",
+    "meta_description": "Jin AI is an AI GTM agent for B2B marketing teams. It finds the right people, learns what they care about and when to reach out, and drafts outreach.",
     "harness_definition": "An AI harness is the instructions, skills, memory and connected tools around an AI agent that make it work for a role.",
     "status": "building",
     "availability": "Jin AI is in private beta. We are working through the waitlist.",
     "industry": "B2B"
+  },
+  "phone": {
+    "name": "Jin Phone",
+    "status": "building",
+    "url": "https://jinai.md/phone/",
+    "category": "Phone service for AI assistants",
+    "description": "Jin Phone gives your AI assistant a phone number, so it can make and answer calls for you. It is for individuals who live in Japan and have a My Number card."
   },
   "audience": {
     "primary": "B2B marketing teams that need go-to-market work done without a large GTM team"
@@ -135,6 +152,16 @@
       "id": "what-is-jin-ai",
       "question": "What is Jin AI?",
       "answer": "Jin AI is an AI GTM agent for B2B marketing teams. It finds the customers you want to connect with, learns what they care about and works out when to reach out. Agents then help your team decide how to approach each one, so your team can earn their trust."
+    },
+    {
+      "id": "who-makes-jin-ai",
+      "question": "Which company makes Jin AI?",
+      "answer": "Jin AI is made by Jin AI, Inc., a company in Shibuya, Tokyo, founded by Yu Asano. Its Japanese corporate number is 2011001182246 and its website is jinai.md. Other companies and people have similar names, so check for jinai.md."
+    },
+    {
+      "id": "what-is-jin-phone",
+      "question": "What is Jin Phone?",
+      "answer": "Jin Phone is a service from Jin AI, Inc. that gives your AI assistant a phone number, so it can make and answer calls for you. It is for individuals who live in Japan and have a My Number card. It has not launched yet. You can pre-order for free at jinai.md/phone/."
     },
     {
       "id": "can-claude-or-codex-do-this",

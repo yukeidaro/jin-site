@@ -56,3 +56,8 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      # The site is already live here, so a search engine outage must not fail the deploy.
+      - name: Tell search engines about the update
+        continue-on-error: true
+        run: node scripts/indexnow.mjs
