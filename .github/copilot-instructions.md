@@ -68,7 +68,7 @@ R13e approved CTA flow (Yu, 2026-10-21): **Join the waitlist** / **ウェイト�
 - Show success only after the server confirms that the request was saved. Show an email as sent only after the server confirms it.
 - Keys and sheet IDs for the Apps Script files in `scripts/` live in Script Properties, not in the code.
 - Do not add a new outside script, tracker or form backend without Yu's OK, and update both privacy pages when what we collect changes.
-- Ask Yu before creating a PR, publishing or sending email (Yu, 2026-12-24).
+- Ask Yu before sending email. Once the change is verified, pull requests, merging and publishing need no separate OK (Yu, 2026-12-24).
 
 ## Parallel work
 
