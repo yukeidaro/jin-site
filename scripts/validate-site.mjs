@@ -42,6 +42,25 @@ function count(source, expression) {
   return source.match(expression)?.length ?? 0;
 }
 
+function checkOgLocales(source, url) {
+  const language = source.match(/<html\b[^>]*\slang\s*=\s*(["']?)(en|ja)\1(?=\s|>)/i)?.[2].toLowerCase();
+  check(language, `${url} must declare en or ja in <html lang> for its Open Graph locales.`);
+  if (!language) return;
+
+  const head = source.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] || "";
+  const metaTags = head.replace(/<!--[\s\S]*?-->/g, "").match(/<meta\s[^>]*>/gi) || [];
+  for (const [property, expected] of [
+    ["og:locale", language === "en" ? "en_US" : "ja_JP"],
+    ["og:locale:alternate", language === "en" ? "ja_JP" : "en_US"]
+  ]) {
+    const tags = metaTags.filter(tag =>
+      tag.match(/\sproperty\s*=\s*(["']?)([^\s"'>]+)\1(?=\s|\/?>)/i)?.[2] === property);
+    check(tags.length === 1 &&
+      tags[0].match(/\scontent\s*=\s*(["']?)([^\s"'>]+)\1(?=\s|\/?>)/i)?.[2] === expected,
+      `${url} must have exactly one ${property} meta tag in <head> with content="${expected}".`);
+  }
+}
+
 function decodeHtmlReferences(value) {
   const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
   return value.replace(/&([a-z][a-z0-9]*|#(?:[xX][0-9a-fA-F]+|[0-9]+));/g, (reference, entity) => {
@@ -653,6 +672,7 @@ check(!/&(?:[a-z][a-z0-9]*|#(?:[xX][0-9a-fA-F]+|[0-9]+));/i.test(llms),
   "llms.txt must contain decoded text, without HTML character references.");
 const expectedLlmsPages = `## Pages\n\n${(await Promise.all(sitemapPageUrls.map(async (url) => {
   const page = await text(path.join(...new URL(url).pathname.split("/"), "index.html"));
+  checkOgLocales(page, url);
   const title = page.match(/<title>([^<]+)<\/title>/)?.[1];
   const description = page.match(/<meta name="description" content="([^"]+)">/)?.[1];
   check(title && description, `${url} needs its title and meta description for the LLM page index.`);
