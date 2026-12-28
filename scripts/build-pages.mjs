@@ -33,6 +33,7 @@ const files = [
   "CNAME",
   "favicon.svg",
   "favicon.ico",
+  "apple-touch-icon.png",
   "index.html",
   "site.css",
   "base.css",

@@ -107,6 +107,7 @@ const expectedFiles = [
   "accessibility/index.html",
   "agent/content.json",
   "agent/index.html",
+  "apple-touch-icon.png",
   "assets/demo/app.html",
   "assets/demo/app/jin-logo.webp",
   "assets/demo/app/cursor.webp",
@@ -205,6 +206,14 @@ check(favicon.length >= 62 &&
   favicon.toString("ascii", 34, 38) === "IHDR" &&
   favicon.readUInt32BE(38) === 48 && favicon.readUInt32BE(42) === 48,
   "The favicon must be a valid ICO container with a 48 x 48, 32-bit PNG image.");
+
+const appleTouchIcon = await readFile(path.join(site, "apple-touch-icon.png"));
+check(appleTouchIcon.length >= 33 && appleTouchIcon.length < 10 * 1024 &&
+  appleTouchIcon.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) &&
+  appleTouchIcon.readUInt32BE(8) === 13 && appleTouchIcon.toString("ascii", 12, 16) === "IHDR" &&
+  appleTouchIcon.readUInt32BE(16) === 180 && appleTouchIcon.readUInt32BE(20) === 180 &&
+  appleTouchIcon[24] === 8 && appleTouchIcon[25] === 2,
+  "The Apple touch icon must be a 180 x 180, 8-bit RGB PNG (color type 2) below 10 KB.");
 
 const [home, japanese, howPage, japaneseHow, agent, humanAlias, englishAlias, robots, sitemap, llms, contentJson, privacy, accessibility, japanesePrivacy, japaneseAccessibility, security, company, harness, japaneseSecurity, japaneseCompany, japaneseHarness] = await Promise.all([
   text("index.html"),
