@@ -164,6 +164,7 @@ const expectedFiles = [
   "phone/index.html",
   "phone/apply/index.html",
   "phone/welcome/index.html",
+  "phone/privacy/index.html",
   "phone/config.js",
   "ja/resources/ai-harness/index.html",
   "language.js",
@@ -744,7 +745,7 @@ const homeCopy = [
     ["how", "a", "See how it works"],
     ["faq", "h2", "A few things people ask first"],
     ["faq", "summary", "What does Jin connect to?"],
-    ["faq", "p", "Your work email for sending approved messages, your calendar and contacts, documents you share, and your CRM."],
+    ["faq", "p", "Your work email for sending approved messages, your calendar and contacts, documents you share, and Twenty CRM, the CRM Jin supports today."],
     ["faq", "summary", "Where do leads come from?"],
     ["faq", "p", "Public company pages, job posts, news, event speaker lists and people you already know. Every lead keeps the source for each fact."],
     ["faq", "summary", "Where does the data live?"],
@@ -787,7 +788,7 @@ const homeCopy = [
     ["how", "a", "仕組みを見る"],
     ["faq", "h2", "はじめによく聞かれること"],
     ["faq", "summary", "何とつながりますか？"],
-    ["faq", "p", "承認したメールを送るための会社のメール、カレンダーと連絡先、共有した文書、CRMです。"],
+    ["faq", "p", "承認したメールを送るための会社のメール、カレンダーと連絡先、共有した文書、そして現在対応しているCRMのTwentyです。"],
     ["faq", "summary", "リードはどこから見つけますか？"],
     ["faq", "p", "会社の公開ページ、求人、ニュース、イベントの登壇者一覧、すでに知っている人です。どのリードにも、事実ごとの出典が残ります。"],
     ["faq", "summary", "データはどう扱われますか？"],
@@ -2232,6 +2233,7 @@ const phonePrivacy = await text("ja/phone/privacy/index.html");
 const englishPhone = await text("phone/index.html");
 const englishPhoneApply = await text("phone/apply/index.html");
 const englishPhoneWelcome = await text("phone/welcome/index.html");
+const englishPhonePrivacy = await text("phone/privacy/index.html");
 const phoneConfig = await text("ja/phone/config.js");
 const phoneStyles = await text("ja/phone/phone.css");
 const phoneClient = await text("ja/phone/phone.js");
@@ -2267,7 +2269,8 @@ const phonePages = [
   ["ja/phone/privacy/index.html", phonePrivacy, true],
   ["phone/index.html", englishPhone, false],
   ["phone/apply/index.html", englishPhoneApply, true],
-  ["phone/welcome/index.html", englishPhoneWelcome, true]
+  ["phone/welcome/index.html", englishPhoneWelcome, true],
+  ["phone/privacy/index.html", englishPhonePrivacy, true]
 ];
 for (const [filename, source, noindex] of phonePages) {
   const url = `https://jinai.md/${filename.replace(/index\.html$/, "")}`;
@@ -2277,7 +2280,7 @@ for (const [filename, source, noindex] of phonePages) {
     /<main\b/.test(source) && source.includes(`<link rel="canonical" href="${url}">`) &&
     count(source, /rel="canonical"/g) === 1,
     `${filename} must be a self-canonical product page with its correct language, one H1 and a main landmark.`);
-  if (filename !== "ja/phone/privacy/index.html") {
+  {
     const route = filename.replace(/^ja\//, "").replace(/index\.html$/, "");
     for (const [lang, prefix] of [["ja", "ja/"], ["en", ""], ["x-default", "ja/"]]) {
       check(source.includes(`<link rel="alternate" hreflang="${lang}" href="https://jinai.md/${prefix}${route}">`),
@@ -2287,7 +2290,7 @@ for (const [filename, source, noindex] of phonePages) {
       source.match(/<footer\b[\s\S]*?<\/footer>/)?.[0].includes(
         `<a href="/${japanese ? "" : "ja/"}${route}" lang="${japanese ? "en" : "ja"}" hreflang="${japanese ? "en" : "ja"}">${japanese ? "English" : "日本語"}</a>`),
       `${filename} needs one matching footer language link and exactly three head alternates.`);
-  } else check(!/\bhreflang=/.test(source), "Phone privacy must remain Japanese-only.");
+  }
   check(noindex ? source.includes('<meta name="robots" content="noindex,follow">') :
     source.includes('<meta name="robots" content="index,follow,max-image-preview:large">'),
     `${filename} has incorrect indexing directives.`);
@@ -2424,6 +2427,9 @@ check(!/data-step=|data-next|data-back|phone-progress/.test(phoneApply) &&
   !/<input\b[^>]*(?:type="(?:tel|date)"|name="(?:phone|address|birthday)")/.test(phoneApply),
   "Jin Phone application must have one screen, required radio-chip fields with connected errors, note limit and honeypot, without identity information.");
 check(phoneApply.includes('href="/ja/phone/privacy/" target="_blank"') &&
+  englishPhoneApply.includes('href="/phone/privacy/" target="_blank"') &&
+  englishPhonePrivacy.includes('If the two differ, the Japanese notice applies.') &&
+  !sitemap.includes("https://jinai.md/phone/privacy/") &&
   phoneHtml.includes('href="/ja/phone/privacy/"') &&
   !sitemap.includes("https://jinai.md/ja/phone/privacy/"),
   "Jin Phone consent and footer must link to its dedicated noindex privacy notice outside the sitemap.");
@@ -2483,10 +2489,10 @@ check(JSON.stringify(phoneSectionIds(englishPhone)) === JSON.stringify(phoneSect
   "English Phone must be a real twin landing page with the same section order, fixed headline, four primary CTAs, click-only quiz and seven closed FAQs.");
 for (const source of [englishPhone, englishPhoneApply, englishPhoneWelcome]) {
   check(!/ja-phrase/.test(source) &&
-    source.includes('href="/ja/phone/privacy/"') && source.includes(">Privacy (Japanese)") &&
+    source.includes('href="/phone/privacy/"') && !source.includes("Privacy (Japanese)") &&
     source.includes('<script src="/phone/config.js" defer></script>\n<script src="/ja/phone/config.js" defer></script>') &&
     source.includes(`<script src="/ja/phone/${source === englishPhoneApply ? "apply" : "phone"}.js" defer></script>`),
-    "English Phone must use English typography, Japanese privacy and the shared localized controllers.");
+    "English Phone must use English typography, the English pre-order privacy notice and the shared localized controllers.");
   for (const [, attributes] of source.matchAll(/<a\b([^>]*\bdata-cta="[^"]+"[^>]*)>/g)) {
     const from = attributes.match(/data-cta="([^"]+)"/)?.[1];
     check(attributes.includes(`href="/phone/apply/?from=${from}"`),
