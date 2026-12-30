@@ -49,7 +49,7 @@ An AI harness is the instructions, skills, memory and connected tools around an 
 - [What agents does Jin AI have?](https://jinai.md/agent/#which-agents-does-jin-have): Examples are a research agent that finds the right companies and people, a letter agent that writes to each person, a gift agent that suggests a thank-you gift for people you have met, and an event agent that finds events where your buyers will be.
 - [Is Jin AI available now?](https://jinai.md/agent/#is-jin-ai-available): Jin AI is in private beta. We are working through the waitlist.
 - [Does Jin send anything on its own?](https://jinai.md/agent/#does-jin-send-without-approval): No. Every email is approved by a person before it is sent. Sending has a daily limit, and every message has an opt-out line.
-- [What does Jin connect to?](https://jinai.md/agent/#what-does-jin-connect-to): Your work email for sending approved messages, your calendar and contacts, documents you share, and your CRM.
+- [What does Jin connect to?](https://jinai.md/agent/#what-does-jin-connect-to): Your work email for sending approved messages, your calendar and contacts, documents you share, and Twenty CRM, the CRM Jin supports today.
 - [Where do leads come from?](https://jinai.md/agent/#where-do-leads-come-from): Public company pages, job posts, news, event speaker lists and people you already know. Every lead keeps the source for each fact.
 - [Where does the data live?](https://jinai.md/agent/#where-does-the-data-live): Jin AI keeps each company's data separate. What Jin reads is used only to do that company's work and is never used to train AI models.
 

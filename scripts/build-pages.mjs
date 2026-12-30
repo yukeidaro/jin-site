@@ -67,6 +67,7 @@ const files = [
   "phone/index.html",
   "phone/apply/index.html",
   "phone/welcome/index.html",
+  "phone/privacy/index.html",
   "phone/config.js",
   "how-it-works/index.html",
   "security/index.html",

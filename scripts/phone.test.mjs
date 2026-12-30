@@ -1511,7 +1511,7 @@ test("English Phone pages are language-linked twins using shared assets and Japa
     assert.doesNotMatch(english, /ja-phrase|http-equiv="refresh"|location\.replace/);
     assert.match(english, /href="\/ja\/phone\/phone\.css"/);
     assert.match(english, /src="\/phone\/config\.js"[^>]*><\/script>\s*<script src="\/ja\/phone\/config\.js"/);
-    assert.equal(en.querySelector('a[href="/ja/phone/privacy/"]').textContent.startsWith("Privacy (Japanese)"), true);
+    assert.match(en.querySelector('a[href="/phone/privacy/"]').textContent, /pre-order privacy/i);
   }
 });
 
